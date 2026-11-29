@@ -79,6 +79,14 @@ Blitzen::Application.routes.draw do
 
   # but this doesn't, as copied from here:
   # https://github.com/rails/rails/issues/31228#issuecomment-352900551
+  # Rails 6-era image URLs signed with keys we no longer have.
+  # See LegacyActiveStorageController.
+  legacy_id = /#{LegacyActiveStorageController::LEGACY_PREFIX}[^\/]*/
+  get "rails/active_storage/representations/:signed_blob_id/:variation_key/*filename" => "legacy_active_storage#representation",
+    constraints: { signed_blob_id: legacy_id, variation_key: legacy_id }, format: false
+  get "rails/active_storage/blobs/:signed_blob_id/*filename" => "legacy_active_storage#blob",
+    constraints: { signed_blob_id: legacy_id }, format: false
+
   get "*not_found", to: "application#not_found", constraints: lambda { |req|
     req.path.exclude? "rails/active_storage"
   }
