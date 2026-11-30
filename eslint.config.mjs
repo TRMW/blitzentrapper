@@ -27,7 +27,9 @@ export default [
       sourceType: "module",
       globals: globals.browser,
     },
-    settings: { react: { version: "detect" } },
+    // eslint-plugin-react can't auto-detect the React version under
+    // ESLint 10 (it calls the removed context.getFilename), so pin it.
+    settings: { react: { version: "19.0" } },
   },
   {
     files: ["app/javascript/**/*.{js,jsx}", "test/javascript/**/*.{js,jsx}"],
