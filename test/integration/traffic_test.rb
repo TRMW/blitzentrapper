@@ -17,6 +17,7 @@ class TrafficTest < ActionDispatch::IntegrationTest
     headers = { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
     get "/", headers: headers
     get "/forum", headers: headers.merge("Referer" => "https://www.example.com/")
+    run_beacon(headers)
     assert_equal 1, count("page", "/forum", Date.current)
 
     reset!
@@ -28,6 +29,7 @@ class TrafficTest < ActionDispatch::IntegrationTest
 
   test "counts a person arriving from search and a crawler" do
     get "/", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US", "Referer" => "https://www.google.com/", "CF-IPCountry" => "DE" }
+    run_beacon("User-Agent" => BROWSER)
     get "/", headers: { "User-Agent" => "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)" }
 
     today = Date.current
@@ -42,7 +44,9 @@ class TrafficTest < ActionDispatch::IntegrationTest
   test "shows referring links and search terms on the dashboard" do
     headers = { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
     get "/", headers: headers.merge("Referer" => "https://pitchfork.com/reviews/albums/furr/?utm_source=x")
+    run_beacon(headers)
     get "/", headers: headers.merge("Referer" => "https://www.bing.com/search?q=blitzen+trapper")
+    run_beacon(headers)
 
     log_in_as("Matt")
     get "/admin/traffic"
@@ -54,7 +58,10 @@ class TrafficTest < ActionDispatch::IntegrationTest
   end
 
   test "adds to existing counters" do
-    2.times { get "/", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US" } }
+    2.times do
+      get "/", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
+      run_beacon("User-Agent" => BROWSER)
+    end
 
     assert_equal 2, count("source", "Direct", Date.current)
     assert_equal 2, count("page", "/", Date.current)
@@ -67,9 +74,37 @@ class TrafficTest < ActionDispatch::IntegrationTest
     assert_equal 0, TrafficCount.count
   end
 
+  test "counts a person's view only once their browser runs the page's script" do
+    get "/forum", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
+    assert_equal 0, TrafficCount.count
+
+    run_beacon("User-Agent" => BROWSER)
+    assert_equal 1, count("agent", "Person", Date.current)
+    assert_equal 1, count("landing", "/forum", Date.current)
+  end
+
+  test "ignores page-view posts with a forged token or from a crawler" do
+    post "/page_views", params: { token: "forged" }, headers: { "User-Agent" => BROWSER }
+    assert_response :no_content
+
+    get "/", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
+    run_beacon("User-Agent" => "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")
+
+    assert_equal 0, TrafficCount.count
+  end
+
+  test "crawler pages get no page-view script" do
+    get "/", headers: { "User-Agent" => "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)" }
+
+    assert_no_match "/page_views", response.body
+    assert_equal 1, count("agent", "GPTBot (OpenAI)", Date.current)
+  end
+
   test "a counting failure doesn't break the page" do
+    get "/", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
     TrafficCount.stub(:increment, ->(*) { raise ActiveRecord::StatementInvalid, "boom" }) do
-      get "/", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
+      run_beacon("User-Agent" => BROWSER)
+      get "/", headers: { "User-Agent" => "Zapier" }
     end
 
     assert_response :success
@@ -78,16 +113,19 @@ class TrafficTest < ActionDispatch::IntegrationTest
   test "doesn't count admins, even after they sign out" do
     log_in_as("Matt")
     get "/", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
+    assert_no_match "/page_views", response.body
     assert_equal 0, TrafficCount.count
 
     get "/logout"
     get "/", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
+    assert_no_match "/page_views", response.body
     assert_equal 0, TrafficCount.count
   end
 
   test "still counts signed-in fans" do
     log_in_as("fan")
     get "/", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
+    run_beacon("User-Agent" => BROWSER)
 
     assert_equal 1, count("agent", "Person", Date.current)
   end
@@ -116,6 +154,14 @@ class TrafficTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  # Runs the page's page-view script the way a browser would.
+  def run_beacon(headers = {})
+    token = response.body[/data\.append\("token", "([^"]+)"\)/, 1]
+    assert token, "page has no page-view script"
+    post "/page_views", params: { token: token }, headers: headers
+    assert_response :no_content
+  end
 
   def count(dimension, value, day)
     TrafficCount.find_by(dimension: dimension, value: value, day: day)&.count.to_i
