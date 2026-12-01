@@ -25,7 +25,7 @@ class ApplicationController < ActionController::Base
       view = PageView.new(
         user_agent: request.user_agent, referrer: request.referer,
         path: request.path, host: request.host,
-        ip: request.headers["X-Real-IP"].presence || request.remote_ip,
+        ip: ClientIp.for(request),
         country: request.headers["CF-IPCountry"],
         accept_language: request.format.html? ? request.headers["Accept-Language"] : :unchecked,
         session_cookie: request.cookies.key?(Rails.application.config.session_options[:key])
