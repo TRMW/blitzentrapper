@@ -96,7 +96,7 @@ class TrafficTest < ActionDispatch::IntegrationTest
   test "crawler pages get no page-view script" do
     get "/", headers: { "User-Agent" => "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)" }
 
-    assert_no_match "/page_views", response.body
+    assert_select "#page-view", 0
     assert_equal 1, count("agent", "GPTBot (OpenAI)", Date.current)
   end
 
@@ -113,12 +113,12 @@ class TrafficTest < ActionDispatch::IntegrationTest
   test "doesn't count admins, even after they sign out" do
     log_in_as("Matt")
     get "/", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
-    assert_no_match "/page_views", response.body
+    assert_select "#page-view", 0
     assert_equal 0, TrafficCount.count
 
     get "/logout"
     get "/", headers: { "User-Agent" => BROWSER, "Accept-Language" => "en-US" }
-    assert_no_match "/page_views", response.body
+    assert_select "#page-view", 0
     assert_equal 0, TrafficCount.count
   end
 
@@ -157,8 +157,8 @@ class TrafficTest < ActionDispatch::IntegrationTest
 
   # Runs the page's page-view script the way a browser would.
   def run_beacon(headers = {})
-    token = response.body[/data\.append\("token", "([^"]+)"\)/, 1]
-    assert token, "page has no page-view script"
+    token = css_select("#page-view").first&.[]("data-token")
+    assert token, "page has no page-view token"
     post "/page_views", params: { token: token }, headers: headers
     assert_response :no_content
   end

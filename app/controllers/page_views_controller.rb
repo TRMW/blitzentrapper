@@ -1,7 +1,8 @@
-# Counts a person's page view once their browser has run the script that
-# ApplicationController#add_page_view_beacon adds to the page. The page's
-# counters travel in a signed token, so this only confirms that a real
-# browser loaded the page; it can't be used to make up page views.
+# Counts a person's page view once their browser has loaded the site's
+# JavaScript and run page_view.js (see ApplicationController#
+# add_page_view_beacon). The page's counters travel in a signed token, so this
+# only confirms that a real browser loaded the page; it can't be used to make
+# up page views.
 class PageViewsController < ApplicationController
   skip_forgery_protection
   skip_after_action :count_page_view

@@ -50,23 +50,18 @@ class ApplicationController < ActionController::Base
       log_page_view_to_sentry(counters)
     end
 
-    # Adds a script before </body> that posts the page's counters, signed so
-    # they can't be made up, back to PageViewsController.
+    # Adds the page's counters, signed so they can't be made up, before
+    # </body>. page_view.js (part of application.js) posts them back to
+    # PageViewsController. It lives in the external script on purpose:
+    # scrapers that run JavaScript but skip loading the page's scripts and
+    # stylesheets never send it.
     def add_page_view_beacon(counters)
       body = response.body
       return unless (index = body.rindex("</body>"))
 
-      token = PageViewsController.token_for(counters)
-      script = helpers.javascript_tag(<<~JS)
-        (function () {
-          var data = new FormData();
-          data.append("token", #{token.to_json});
-          if (!(navigator.sendBeacon && navigator.sendBeacon("#{page_views_path}", data))) {
-            fetch("#{page_views_path}", { method: "POST", body: data, keepalive: true, credentials: "same-origin" });
-          }
-        })();
-      JS
-      response.body = body.dup.insert(index, script)
+      tag = helpers.tag.div(hidden: true, id: "page-view",
+                            data: { token: PageViewsController.token_for(counters), url: page_views_path })
+      response.body = body.dup.insert(index, tag)
     end
 
     # Admins (band and team) don't count as traffic. Once an admin signs in,
