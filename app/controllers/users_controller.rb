@@ -95,7 +95,7 @@ class UsersController < ApplicationController
       elsif Time.current.to_i - started_at < MINIMUM_SIGNUP_SECONDS
         "too_fast"
       end
-    Rails.logger.info("Blocked automated signup (#{reason}) from #{request.remote_ip}") if reason
+    Rails.logger.info("Blocked automated signup (#{reason}) from #{ClientIp.for(request)}") if reason
     reason.present?
   end
 
