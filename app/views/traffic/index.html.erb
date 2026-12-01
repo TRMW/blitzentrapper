@@ -112,7 +112,9 @@
     which Google never does; Google's are in
     <%= link_to "Search Console", TrafficController::SEARCH_CONSOLE_URL, target: "_blank", rel: "noopener" %>. No IP addresses are stored. "Hidden bots" send a normal browser name but come from a cloud
     server, claim a years-old browser, or leave out headers every browser sends;
-    they're counted as crawlers. Counting started on <%= TrafficCount.minimum(:day)&.strftime("%b %-d, %Y") || "today" %>.
+    they're counted as crawlers. Since Nov 30, 2026 a person's page only counts
+    once their browser runs the page's script, so scrapers that fetch pages
+    without running JavaScript aren't counted at all. Counting started on <%= TrafficCount.minimum(:day)&.strftime("%b %-d, %Y") || "today" %>.
     <a href="https://db-ip.com">IP Geolocation by DB-IP</a>.
   </p>
 </div>

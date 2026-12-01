@@ -17,6 +17,11 @@ class ApplicationController < ActionController::Base
     # report: counts successful page and feed views in TrafficCount and sends
     # the same counters to Sentry as a "Page view" log. Never lets a counting
     # problem break the page.
+    #
+    # Crawlers are counted right away. A page that looks like a person's view
+    # is only counted once the browser runs the small script added to the
+    # page (see PageViewsController): scrapers that pose as browsers fetch
+    # the HTML but don't run JavaScript.
     def count_page_view
       return unless request.get? && response.status == 200 && !request.xhr?
       return unless request.format.html? || request.format.atom?
@@ -31,10 +36,37 @@ class ApplicationController < ActionController::Base
         session_cookie: request.cookies.key?(Rails.application.config.session_options[:key])
       )
       counters = view.counters
-      TrafficCount.increment(counters)
-      log_page_view_to_sentry(counters)
+      if view.person? && request.format.html?
+        add_page_view_beacon(counters)
+      else
+        record_page_view(counters)
+      end
     rescue StandardError => e
       Rails.logger.warn("count_page_view failed: #{e.class}: #{e.message}")
+    end
+
+    def record_page_view(counters)
+      TrafficCount.increment(counters)
+      log_page_view_to_sentry(counters)
+    end
+
+    # Adds a script before </body> that posts the page's counters, signed so
+    # they can't be made up, back to PageViewsController.
+    def add_page_view_beacon(counters)
+      body = response.body
+      return unless (index = body.rindex("</body>"))
+
+      token = PageViewsController.token_for(counters)
+      script = helpers.javascript_tag(<<~JS)
+        (function () {
+          var data = new FormData();
+          data.append("token", #{token.to_json});
+          if (!(navigator.sendBeacon && navigator.sendBeacon("#{page_views_path}", data))) {
+            fetch("#{page_views_path}", { method: "POST", body: data, keepalive: true, credentials: "same-origin" });
+          }
+        })();
+      JS
+      response.body = body.dup.insert(index, script)
     end
 
     # Admins (band and team) don't count as traffic. Once an admin signs in,
