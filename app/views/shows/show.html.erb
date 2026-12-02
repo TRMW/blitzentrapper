@@ -45,12 +45,13 @@
     <div class="setlist"></div>
   <% end %>
 
-  <% for show_post in @show.posts %>
+  <% for show_post in @posts %>
     <div class="post show-post">
       <div class="post__header">
         <%= avatar_image(show_post.user, :tiny) %>
         <strong><%= link_to show_post.user.name, show_post.user %></strong>
         <%= show_post.created_at.strftime("%D") %>
+        <%= render "posts/held_callout", post: show_post %>
       </div>
 
       <div class="trix-content">

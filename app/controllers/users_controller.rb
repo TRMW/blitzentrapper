@@ -12,7 +12,7 @@ class UsersController < ApplicationController
     @user = User.find_by_slug(params[:id])
     return render_404 unless @user
 
-    posts = @user.posts.includes(:postable).select(&:postable)
+    posts = @user.posts.includes(:postable).select { |post| post.postable && post.visible_to?(current_user, admin: is_admin) }
     @posts_by_postable = posts.group_by(&:postable)
     @first_post_ids = Post.first_post_ids_for(@posts_by_postable.keys)
   end

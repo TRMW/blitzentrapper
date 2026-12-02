@@ -73,3 +73,20 @@ $pagination-padding: 6px;
 .post-actions__hint {
   float: right;
 }
+
+// Moderation queue (/admin/moderation)
+.moderation__item {
+  margin-bottom: 2em;
+}
+
+.moderation__reason,
+.moderation__profile {
+  margin: 0.5em 0;
+}
+
+.moderation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  margin-top: 1em;
+}

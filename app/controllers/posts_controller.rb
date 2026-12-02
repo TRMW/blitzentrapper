@@ -6,7 +6,7 @@ class PostsController < ApplicationController
 
   # for the atom feed
   def index
-    @posts = Post.includes(:user, :postable).order(created_at: :desc).limit(30)
+    @posts = Post.visible.includes(:user, :postable).order(created_at: :desc).limit(30)
     respond_to do |format|
       format.atom # feed.atom.builder
     end
@@ -21,7 +21,7 @@ class PostsController < ApplicationController
 
     @post = Post.new(post_params.merge(user: current_user))
     if @post.save
-      redirect_to @post.postable, notice: "Posted!"
+      redirect_to @post.postable, notice: held_notice(@post) || "Posted!"
     else
       render :new
     end

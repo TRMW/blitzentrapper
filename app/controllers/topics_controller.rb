@@ -11,7 +11,10 @@ class TopicsController < ApplicationController
 
   def show
     @topic = Topic.find_by_slug(params[:id]) or raise ActiveRecord::RecordNotFound
-    @posts = @topic.posts.visible.includes(user: { avatar_attachment: :blob })
+    @posts = @topic.posts.includes(user: { avatar_attachment: :blob })
+      .select { |post| post.visible_to?(current_user, admin: is_admin) }
+    return render_404 if @posts.empty?
+
     @post = Post.new
   end
 
@@ -31,7 +34,7 @@ class TopicsController < ApplicationController
     @topic = Topic.new(topic_params)
     @topic.posts.each { |post| post.user = current_user }
     if @topic.save
-      redirect_to @topic, notice: "Topic posted!"
+      redirect_to @topic, notice: held_notice(@topic.posts.first) || "Topic posted!"
     else
       render :new
     end
@@ -66,7 +69,7 @@ class TopicsController < ApplicationController
         redirect_to topics_url and return
       end
     else
-      @topics = Topic.includes(:posts).where("title ILIKE ? AND posts.postable_id IS NOT NULL", "%#{@query}%").references(:posts).paginate(page: params[:page], per_page: 40)
+      @topics = Topic.with_visible_posts.includes(:posts).where("title ILIKE ? AND posts.postable_id IS NOT NULL", "%#{@query}%").references(:posts).paginate(page: params[:page], per_page: 40)
     end
 
     if request.xhr?
@@ -96,6 +99,6 @@ class TopicsController < ApplicationController
   end
 
   def index_topics
-    Topic.includes(posts: :user).paginate(page: params[:page], per_page: 20)
+    Topic.with_visible_posts.includes(posts: :user).paginate(page: params[:page], per_page: 20)
   end
 end

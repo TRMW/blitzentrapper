@@ -1,0 +1,46 @@
+<% title "Moderation" %>
+
+<div class="moderation">
+  <h1>Posts waiting for review</h1>
+  <p>
+    A new member's first post waits here when it, or their profile, has links or words spammers use.
+    Approve it and they post freely from then on.
+  </p>
+
+  <% if @posts.empty? %>
+    <p><strong>Nothing to review.</strong></p>
+  <% end %>
+
+  <% @posts.each do |post| %>
+    <div class="moderation__item topic-post-layout">
+      <%= render partial: "users/avatar", locals: { user: post.user } %>
+
+      <div class="post">
+        <div class="post__header">
+          <strong class="author"><%= link_to post.user.login, post.user %></strong>
+          on <%= title_or_venue(post) %>,
+          <em><%= nice_date(post.created_at) %></em>
+        </div>
+
+        <p class="moderation__reason"><strong>Held because:</strong> <%= post.held_reason %></p>
+        <p class="moderation__profile">
+          Signed up <%= nice_date(post.user.created_at) %>
+          <% if post.user.url.present? %> · website: <%= post.user.url %><% end %>
+          <% %i[location occupation interests].each do |field| %>
+            <% if post.user.public_send(field).present? %> · <%= field %>: <%= post.user.public_send(field) %><% end %>
+          <% end %>
+        </p>
+
+        <div class="trix-content">
+          <%= post_body(post) %>
+        </div>
+
+        <div class="moderation__actions">
+          <%= button_to "Approve", approve_held_post_path(post), form_class: "button_to" %>
+          <%= button_to "Reject", reject_held_post_path(post), form_class: "button_to button_to--destructive", data: { confirm: "Delete this post?" } %>
+          <%= button_to "Reject and delete user", reject_held_post_path(post, delete_user: 1), form_class: "button_to button_to--destructive", data: { confirm: "Delete this post and #{post.user.login}'s account?" } %>
+        </div>
+      </div>
+    </div>
+  <% end %>
+</div>

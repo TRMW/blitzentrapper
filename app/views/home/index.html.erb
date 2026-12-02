@@ -72,14 +72,15 @@
       <h2>Active Topics</h2>
       <ul>
         <% for topic in @topics do %>
+          <% last_post = topic.posts.visible.last or next %>
           <li class="home__sidebar__list-item">
             <div>
               <strong><%= link_to topic.title, topic %></strong>
             </div>
             <div class="home__sidebar__meta-line">
-              <%= avatar_image(topic.posts.last.user, :tiny) %>
-              <%= topic.posts.last.user.login %>
-              <span class="meta"><a href="<%= topic_path(topic, :anchor => topic.posts.last.id) %>"><%= nice_date(topic.posts.last.created_at) %></a></span>
+              <%= avatar_image(last_post.user, :tiny) %>
+              <%= last_post.user.login %>
+              <span class="meta"><a href="<%= topic_path(topic, :anchor => last_post.id) %>"><%= nice_date(last_post.created_at) %></a></span>
             </div>
           </li>
         <% end %>
@@ -90,14 +91,15 @@
       <h2>Latest Show Posts</h2>
       <ul>
         <% for postedshow in @postedshows do %>
+          <% last_post = postedshow.posts.visible.last or next %>
           <li class="home__sidebar__list-item">
             <div>
               <strong><%= link_to postedshow.venue, postedshow %></strong>
             </div>
             <div class="home__sidebar__meta-line">
-              <%= avatar_image(postedshow.posts.last.user, :tiny) %>
-              <%= postedshow.posts.last.user.login %>
-              <span class="meta"><%= nice_date(postedshow.posts.last.created_at) %></span>
+              <%= avatar_image(last_post.user, :tiny) %>
+              <%= last_post.user.login %>
+              <span class="meta"><%= nice_date(last_post.created_at) %></span>
             </div>
           </li>
         <% end %>

@@ -7,8 +7,8 @@
           <% if show.setlistings.present? && show.setlistings.first.song.present? %>
             <span class="callout">setlist!</span>
           <% end %>
-          <% if show.posts.present? %>
-            <span class="callout"><%= show.posts.length %> comments!</span>
+          <% if (comment_count = show.posts.count(&:visible?)).positive? %>
+            <span class="callout"><%= comment_count %> comments!</span>
           <% end %>
         </div>
         <div class="shows-table__show__info__cell">

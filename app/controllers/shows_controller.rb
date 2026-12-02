@@ -35,6 +35,7 @@ class ShowsController < ApplicationController
 
   def show
     @show = Show.includes(setlistings: :song, posts: { user: { avatar_attachment: :blob } }).find(params[:id])
+    @posts = @show.posts.select { |post| post.visible_to?(current_user, admin: is_admin) }
     @user = User.new
   end
 

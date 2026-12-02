@@ -151,6 +151,14 @@ class ApplicationController < ActionController::Base
       redirect_to topics_url
     end
 
+    # What to tell someone whose post went to the moderation queue.
+    def held_notice(post)
+      return unless post&.held?
+
+      logger.info "Held post #{post.id} by #{post.user.login} for review: #{post.held_reason}"
+      "Thanks! Since this is your first post, a moderator will check it before everyone can see it. That usually takes less than a day."
+    end
+
     def render_404
       render file: Rails.public_path.join("404.html"), status: :not_found, layout: false
     end
