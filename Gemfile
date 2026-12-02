@@ -46,7 +46,7 @@ gem "dartsass-sprockets"
 # Minifies Sprockets JS in production; unlike uglifier it parses modern
 # JavaScript such as the esbuild bundle in app/assets/builds
 gem "terser"
-gem "pg", ">=  1.6.0"
+gem "pg", ">= 1.6.0"
 gem "authlogic"
 # json 2.10+ no longer loads ostruct (removed from default gems in Ruby 4)
 gem "json", "~> 2.21"
