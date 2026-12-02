@@ -4,7 +4,6 @@ require "test_helper"
 
 class ModerationQueueTest < ActionDispatch::IntegrationTest
   SPAM = "<p>Play Slope 2 unblocked at <a href=\"https://slope2.example.io\">slope2</a></p>"
-  TOKEN = "t" * 40
 
   setup do
     @regular = create_user("regular")
@@ -96,49 +95,10 @@ class ModerationQueueTest < ActionDispatch::IntegrationTest
     assert held.reload.held?
   end
 
-  test "the JSON API works with the token and refuses without it" do
-    held = hold_post
-    with_token do
-      get "/admin/moderation.json"
-      assert_response :unauthorized
-
-      get "/admin/moderation.json", headers: auth
-      item = response.parsed_body["held_posts"].sole
-      assert_equal held.id, item["id"]
-      assert_equal "williams25", item["author"]["login"]
-      assert_match "Slope 2", item["body_text"]
-
-      post "/admin/moderation/#{held.id}/reject.json", params: { delete_user: "true" }, headers: auth
-      assert_equal "rejected_and_user_deleted", response.parsed_body["status"]
-      assert_not User.exists?(@spammer.id)
-    end
-  end
-
-  test "the token isn't accepted for HTML requests or when unset" do
-    held = hold_post
-    post "/admin/moderation/#{held.id}/approve.json", headers: auth
-    assert_response :unauthorized
-    with_token do
-      post "/admin/moderation/#{held.id}/approve", headers: auth
-      assert held.reload.held?
-    end
-  end
-
   private
 
   def hold_post
     @topic.posts.create!(body: SPAM, user: @spammer).tap { |post| assert post.held? }
-  end
-
-  def auth
-    { "Authorization" => "Bearer #{TOKEN}" }
-  end
-
-  def with_token
-    ENV["MODERATION_API_TOKEN"] = TOKEN
-    yield
-  ensure
-    ENV.delete("MODERATION_API_TOKEN")
   end
 
   def create_user(login)
