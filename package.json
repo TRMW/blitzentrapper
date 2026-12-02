@@ -20,7 +20,7 @@
     "globals": "^17.14.0",
     "happy-dom": "^21.0.4",
     "vite": "^8.3.8",
-    "vitest": "^5.1.1"
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "build": "esbuild app/javascript/setlist.jsx --bundle --minify --jsx=automatic --target=es2020 --outdir=app/assets/builds",
