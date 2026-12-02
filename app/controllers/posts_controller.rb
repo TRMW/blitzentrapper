@@ -17,6 +17,8 @@ class PostsController < ApplicationController
   end
 
   def create
+    return head :bad_request unless POSTABLE_TYPES.include?(params.dig(:post, :postable_type))
+
     @post = Post.new(post_params.merge(user: current_user))
     if @post.save
       redirect_to @post.postable, notice: "Posted!"
@@ -69,8 +71,6 @@ class PostsController < ApplicationController
   # can't be moved to another topic or show once it exists.
   def post_params
     permitted = action_name == "create" ? %i[body postable_id postable_type] : %i[body]
-    params.require(:post).permit(*permitted).tap do |attrs|
-      attrs.delete(:postable_type) unless POSTABLE_TYPES.include?(attrs[:postable_type])
-    end
+    params.require(:post).permit(*permitted)
   end
 end

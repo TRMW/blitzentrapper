@@ -32,6 +32,14 @@ class ForumPostingTest < ActionDispatch::IntegrationTest
     assert_equal @other, Post.order(:id).last.user
   end
 
+  test "posts can only go on topics and shows" do
+    log_in("other")
+    assert_no_difference -> { Post.count } do
+      post "/posts", params: { post: { body: "Hi", postable_id: @other.id, postable_type: "User" } }
+    end
+    assert_response :bad_request
+  end
+
   test "a logged-in user's new topic is always their own" do
     log_in("other")
     assert_difference -> { Topic.count }, 1 do
