@@ -1,5 +1,7 @@
 class TopicsController < ApplicationController
   before_action :store_location, only: [ :index, :show ]
+  before_action :require_user, only: %i[new create]
+  before_action :require_admin, only: %i[edit update destroy]
 
   def index
     @topics = index_topics
@@ -27,6 +29,7 @@ class TopicsController < ApplicationController
     end
 
     @topic = Topic.new(topic_params)
+    @topic.posts.each { |post| post.user = current_user }
     if @topic.save
       redirect_to @topic, notice: "Topic posted!"
     else
@@ -88,7 +91,8 @@ class TopicsController < ApplicationController
     # It's mandatory to specify the nested attributes that should be permitted.
     # If you use `permit` with just the key that points to the nested attributes hash,
     # it will return an empty hash.
-    params.require(:topic).permit(:title, posts_attributes: [ :body, :user_id ])
+    # The author comes from the session, not the form (see create).
+    params.require(:topic).permit(:title, posts_attributes: [ :body ])
   end
 
   def index_topics

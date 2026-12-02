@@ -1,4 +1,9 @@
 class PostsController < ApplicationController
+  POSTABLE_TYPES = %w[Topic Show].freeze
+
+  before_action :require_user, except: :index
+  before_action :load_own_post, only: %i[edit update destroy]
+
   # for the atom feed
   def index
     @posts = Post.includes(:user, :postable).order(created_at: :desc).limit(30)
@@ -12,7 +17,7 @@ class PostsController < ApplicationController
   end
 
   def create
-    @post = Post.new(post_params)
+    @post = Post.new(post_params.merge(user: current_user))
     if @post.save
       redirect_to @post.postable, notice: "Posted!"
     else
@@ -27,12 +32,9 @@ class PostsController < ApplicationController
   end
 
   def edit
-    @post = Post.find(params[:id])
   end
 
   def update
-    @post = Post.find(params[:id])
-
     if params[:topic]
       @post.postable.update(topic_params)
     end
@@ -45,18 +47,30 @@ class PostsController < ApplicationController
   end
 
   def destroy
-    @post = Post.find(params[:id])
     @post.destroy
     redirect_to @post.postable, alert: "Post deleted."
   end
 
   private
 
+  # Only the post's author or an admin may change or delete it.
+  def load_own_post
+    @post = Post.find(params[:id])
+    return if is_current_user(@post.user) || is_admin
+
+    redirect_to @post.postable || root_path, alert: "You can only change your own posts."
+  end
+
   def topic_params
     params.require(:topic).permit(:title)
   end
 
+  # The author is always the signed-in user, never a form field. A post
+  # can't be moved to another topic or show once it exists.
   def post_params
-    params.require(:post).permit(:body, :user_id, :postable_id, :postable_type)
+    permitted = action_name == "create" ? %i[body postable_id postable_type] : %i[body]
+    params.require(:post).permit(*permitted).tap do |attrs|
+      attrs.delete(:postable_type) unless POSTABLE_TYPES.include?(attrs[:postable_type])
+    end
   end
 end
