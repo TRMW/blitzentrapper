@@ -5,6 +5,8 @@ class Topic < ActiveRecord::Base
   accepts_nested_attributes_for :posts, allow_destroy: true
   before_create :set_permalink
   default_scope { order(last_post_date: :desc) }
+  # Topics anyone can see: ones whose posts aren't all waiting for a moderator.
+  scope :with_visible_posts, -> { where(id: Post.visible.where(postable_type: "Topic").select(:postable_id)) }
 
   def set_permalink
     self.slug = generate_unique_slug(title.parameterize, false)
