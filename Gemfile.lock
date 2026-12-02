@@ -146,9 +146,7 @@ GEM
       rake (~> 13.3)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    image_processing (1.14.0)
-      mini_magick (>= 4.9.5, < 6)
-      ruby-vips (>= 2.0.17, < 3)
+    image_processing (2.2.2)
     io-console (0.9.5)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -186,8 +184,6 @@ GEM
       net-smtp
     marcel (1.2.1)
     maxmind-db (1.5.0)
-    mini_magick (5.4.0)
-      logger
     mini_mime (1.1.5)
     minitest (6.1.0)
       drb (~> 2.0)
@@ -320,9 +316,6 @@ GEM
       rubocop-performance (>= 1.24)
       rubocop-rails (>= 2.30)
     ruby-progressbar (1.13.0)
-    ruby-vips (2.3.0)
-      ffi (~> 1.12)
-      logger
     sass-embedded (1.108.2-arm64-darwin)
       google-protobuf (~> 4.31)
     sass-embedded (1.108.2-x86_64-darwin)
@@ -387,7 +380,7 @@ DEPENDENCIES
   bootsnap (>= 1.1.0)
   dartsass-sprockets
   dotenv-rails
-  image_processing (~> 1.2)
+  image_processing (~> 2.2)
   jquery-rails
   jsbundling-rails
   json (~> 2.21)
