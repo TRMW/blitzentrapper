@@ -1,6 +1,9 @@
 require_relative "boot"
 
 require "rails/all"
+# Controllers and Show use URI.open / OpenURI::HTTPError. mini_magick used to
+# load open-uri for us (via image_processing 1.x); require it explicitly.
+require "open-uri"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
