@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh api -X PUT repos/TRMW/blitzentrapper/pulls/*/merge *)",
+      "Bash(gh api -X PUT repos/TRMW/blitzentrapper/pulls/*/ccr/auto_merge *)"
+    ]
+  }
+}
