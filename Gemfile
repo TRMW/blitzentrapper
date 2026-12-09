@@ -59,7 +59,7 @@ gem "acts_as_list"
 gem "jsbundling-rails"
 # Rails 6.1+ resizes Active Storage variants through image_processing
 # (using mini_magick here; see config.active_storage.variant_processor).
-gem "image_processing", "~> 2.2"
+gem "image_processing", "~> 2.3"
 # image_processing 2.x no longer depends on mini_magick itself.
 gem "mini_magick", "~> 5.0"
 gem "recaptcha"
