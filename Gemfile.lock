@@ -146,7 +146,7 @@ GEM
       rake (~> 13.3)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    image_processing (2.2.2)
+    image_processing (2.3.0)
     io-console (0.9.5)
     irb (1.19.0)
       pp (>= 0.6.0)
@@ -382,7 +382,7 @@ DEPENDENCIES
   bootsnap (>= 1.1.0)
   dartsass-sprockets
   dotenv-rails
-  image_processing (~> 2.2)
+  image_processing (~> 2.3)
   jquery-rails
   jsbundling-rails
   json (~> 2.21)
