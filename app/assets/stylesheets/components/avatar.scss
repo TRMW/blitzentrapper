@@ -2,6 +2,9 @@
 
 .avatar-image {
   width: $avatar-width;
+  // The width and height attributes give the aspect ratio, so the box is
+  // reserved before the image loads.
+  height: auto;
   border-radius: 10px;
 }
 
