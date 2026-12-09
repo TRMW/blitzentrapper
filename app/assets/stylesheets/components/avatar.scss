@@ -6,6 +6,8 @@
   // reserved before the image loads.
   height: auto;
   border-radius: 10px;
+  // Shows in the reserved box until the image arrives.
+  background-color: $avatar-placeholder-color;
 }
 
 .avatar-image--tiny {
