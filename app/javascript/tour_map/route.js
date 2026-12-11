@@ -64,3 +64,107 @@ export function partialRoute(coordinates, cumulative, progress) {
 export function animationDuration(stopCount) {
   return Math.min(9000, Math.max(2500, stopCount * 150));
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Splits stops (in date order) into runs where each show is at most
+// `maxGapDays` after the one before. A run of two or more is a tour and gets
+// a line; a run of one is a one-off show and is just a dot. `days` are ISO
+// dates ("2024-05-02"). Returns arrays of stop indices.
+export function groupTours(days, maxGapDays) {
+  const groups = [];
+  days.forEach((day, index) => {
+    const previous = days[index - 1];
+    const gap = previous === undefined ? Infinity : (Date.parse(day) - Date.parse(previous)) / DAY_MS;
+    if (gap <= maxGapDays) {
+      groups[groups.length - 1].push(index);
+    } else {
+      groups.push([ index ]);
+    }
+  });
+  return groups;
+}
+
+// A gentle arc from `from` to `to`: a quadratic Bézier whose control point
+// sits off the middle of the leg, always to the left of the direction of
+// travel, so a tour reads as one flowing line. Includes both ends.
+export function curveLeg(from, to, bend = 0.2, samples = 24) {
+  const [ x1, y1 ] = from;
+  const [ x2, y2 ] = to;
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  if (dx === 0 && dy === 0) return [ from, to ];
+  const cx = (x1 + x2) / 2 - dy * bend;
+  const cy = (y1 + y2) / 2 + dx * bend;
+  const points = [];
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples;
+    const u = 1 - t;
+    points.push([
+      u * u * x1 + 2 * u * t * cx + t * t * x2,
+      u * u * y1 + 2 * u * t * cy + t * t * y2,
+    ]);
+  }
+  return points;
+}
+
+// Lays the groups out for the animation. Each group gets its curved line,
+// the line vertex each of its stops sits on, and a share of the animation:
+// its line length plus a short beat for its first stop to appear, so one-off
+// shows still take a moment to pop in.
+export function buildTimeline(coordinates, groups) {
+  const entries = groups.map((indices) => {
+    const line = [ coordinates[indices[0]] ];
+    const stopVertices = [ 0 ];
+    for (let k = 1; k < indices.length; k++) {
+      const leg = curveLeg(coordinates[indices[k - 1]], coordinates[indices[k]]);
+      line.push(...leg.slice(1));
+      stopVertices.push(line.length - 1);
+    }
+    const cumulative = cumulativeLengths(line);
+    return { indices, line, cumulative, stopVertices, length: cumulative[cumulative.length - 1] };
+  });
+
+  const totalLength = entries.reduce((sum, entry) => sum + entry.length, 0);
+  const beat = totalLength > 0 ? (totalLength / coordinates.length) * 0.5 : 1;
+  const total = totalLength + beat * entries.length;
+  let start = 0;
+  entries.forEach((entry) => {
+    entry.start = start / total;
+    entry.beat = beat / total;
+    entry.draw = entry.length / total;
+    start += beat + entry.length;
+  });
+  return entries;
+}
+
+// The state of the animation at `progress` (0 to 1): the part of each tour's
+// line drawn so far (keyed by group index; groups not yet started are left
+// out) and the index of the last stop reached overall, or -1 before the first.
+export function timelineFrame(timeline, progress) {
+  const lines = [];
+  let reached = -1;
+  timeline.forEach((entry, group) => {
+    if (progress < 1 && progress < entry.start) return;
+    reached = entry.indices[0];
+    if (entry.indices.length === 1) return;
+
+    const drawn = progress >= 1 || entry.draw === 0
+      ? 1
+      : Math.min(1, Math.max(0, (progress - entry.start - entry.beat) / entry.draw));
+    const { line, reached: vertex } = partialRoute(entry.line, entry.cumulative, drawn);
+    lines.push({ group, line });
+    const stopsReached = entry.stopVertices.filter((v) => v <= vertex).length;
+    reached = entry.indices[stopsReached - 1];
+  });
+  return { lines, reached };
+}
+
+// A colour per group: tours take the palette's colours in turn, one-off shows
+// all share `oneOffColor`.
+export function groupColors(groups, palette, oneOffColor) {
+  let tour = 0;
+  return groups.map((indices) => (
+    indices.length > 1 ? palette[tour++ % palette.length] : oneOffColor
+  ));
+}

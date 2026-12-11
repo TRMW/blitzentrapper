@@ -4,7 +4,7 @@
       <div class="shows-table__show__info">
         <div class="shows-table__show__info__cell shows-table__show__info__cell--venue">
           <strong><%= link_to show.venue, show %></strong>
-          <% if show.setlistings.present? && show.setlistings.first.song.present? %>
+          <% if setlist?(show) %>
             <span class="callout">setlist!</span>
           <% end %>
           <% if (comment_count = show.posts.count(&:visible?)).positive? %>

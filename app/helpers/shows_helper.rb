@@ -11,6 +11,10 @@ module ShowsHelper
     show.status == "available" && (show.enddate? ? show.enddate : show.date) >= Date.today
   end
 
+  def setlist?(show)
+    show.setlistings.present? && show.setlistings.first.song.present?
+  end
+
   # only show for shows that are today or older
   def should_show_setlist_editor(show)
     (show.enddate? ? show.enddate : show.date) <= Date.today
@@ -28,6 +32,8 @@ module ShowsHelper
         venue: show.venue,
         place: [ show.city, show_state_or_country(show) ].compact_blank.join(", "),
         date: show.date.strftime("%b %-d, %Y"),
+        day: show.date.iso8601,
+        setlist: setlist?(show),
         url: show_path(show)
       }
     end
