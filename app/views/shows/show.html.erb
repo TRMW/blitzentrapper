@@ -41,6 +41,10 @@
     <p><%= link_to "Edit Show", edit_show_path(@show) %></p>
   <% end %>
 
+  <% if show_setlistfm?(@show) %>
+    <div class="setlistfm" data-setlistfm-url="<%= show_setlistfm_path(@show) %>"></div>
+  <% end %>
+
   <% if should_show_setlist_editor(@show) %>
     <div class="setlist"></div>
   <% end %>

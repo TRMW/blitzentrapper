@@ -1,0 +1,32 @@
+<%# A setlist from setlist.fm. Their API terms require a link back wherever
+    their data is shown, without rel="nofollow". %>
+<div class="setlist setlist--setlistfm">
+  <div class="setlist__header">
+    <div class="setlist__header__title">Setlist</div>
+    <%= link_to "via setlist.fm", setlist.url.presence || "https://www.setlist.fm/", class: "setlist__header__action", target: "_blank" %>
+  </div>
+  <div class="setlist__tracks">
+    <% number = 0 %>
+    <% setlist.sets.each_with_index do |set, index| %>
+      <% if set.encore %>
+        <div class="setlist__encore-display"><%= set.name || (setlist.sets.count(&:encore) > 1 ? "Encore #{set.encore}" : "Encore") %></div>
+      <% elsif set.name || index.positive? %>
+        <div class="setlist__encore-display"><%= set.name || "Set #{index + 1}" %></div>
+      <% end %>
+      <ul>
+        <% set.songs.each do |song| %>
+          <li class="setlist__track<%= " setlist__track--tape" if song.tape %>">
+            <div class="setlist__track__position"><%= "#{number += 1}." unless song.tape %></div>
+            <div class="setlist__track__display-title">
+              <%= song.name %>
+              <% notes = [ ("#{song.cover} cover" if song.cover), ("with #{song.with}" if song.with), song.info, ("played from tape" if song.tape) ].compact %>
+              <% if notes.any? %>
+                <span class="setlist__track__note">(<%= notes.join("; ") %>)</span>
+              <% end %>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </div>
+</div>

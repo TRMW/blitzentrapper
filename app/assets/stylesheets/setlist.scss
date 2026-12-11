@@ -116,3 +116,19 @@ $track-element-padding: 8px;
   margin: 20px 0 10px;
   padding-bottom: 5px;
 }
+
+// setlist.fm setlists (shows/_setlistfm) come with notes: covers, guests,
+// songs played from tape.
+.setlist--setlistfm .setlist__track {
+  height: auto;
+  min-height: $track-row-height;
+}
+
+.setlist__track__note {
+  color: #666;
+  font-size: 0.9em;
+}
+
+.setlist__track--tape .setlist__track__display-title {
+  font-style: italic;
+}
