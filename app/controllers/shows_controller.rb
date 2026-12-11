@@ -6,7 +6,7 @@ class ShowsController < ApplicationController
   SHOWS_TABLE_PRELOADS = [ :posts, { setlistings: :song } ].freeze
 
   before_action :store_location, only: :show
-  # setlistfm is a fragment the show page fetches, not a page view.
+  # setlistfm is data the show page fetches, not a page view.
   skip_after_action :count_page_view, only: :setlistfm
   before_action :require_admin, only: [ :new, :create, :edit, :destroy, :admin, :refresh ]
   # Any signed-in user can edit a setlist; see #show_params for what else
@@ -41,17 +41,17 @@ class ShowsController < ApplicationController
     @user = User.new
   end
 
-  # The show's setlist from setlist.fm, loaded by the show page
-  # (setlistfm.js) when we have no setlist of our own. Empty when there's
-  # nothing to show.
+  # The show's setlist from setlist.fm as JSON, fetched by the setlist
+  # widget (app/javascript/setlist) after the page loads, so the page never
+  # waits on setlist.fm. 204 when there's nothing to show.
   def setlistfm
     show = Show.find(params[:id])
     response.set_header("X-Robots-Tag", "noindex")
-    @setlist = SetlistFm.setlist_for(show) if helpers.show_setlistfm?(show)
-    return head :no_content unless @setlist
+    setlist = SetlistFm.setlist_for(show) if helpers.show_setlistfm?(show)
+    return head :no_content unless setlist
 
     expires_in 1.hour, public: true
-    render partial: "setlistfm", locals: { setlist: @setlist }
+    render json: setlist
   end
 
   def new

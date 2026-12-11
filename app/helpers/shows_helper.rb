@@ -16,10 +16,9 @@ module ShowsHelper
     (show.enddate? ? show.enddate : show.date) <= Date.today
   end
 
-  # Past shows with no setlist of our own borrow setlist.fm's (see SetlistFm).
+  # Past shows also show setlist.fm's setlist, next to ours (see SetlistFm).
   def show_setlistfm?(show)
-    SetlistFm.enabled? && should_show_setlist_editor(show) &&
-      show.setlistings.none? { |setlisting| setlisting.song_id.present? }
+    SetlistFm.enabled? && should_show_setlist_editor(show)
   end
 
   # Stops for the tour map on the archive pages (app/javascript/tour_map.js),

@@ -23,37 +23,41 @@ class ShowSetlistfmTest < ActionDispatch::IntegrationTest
     ENV["SETLISTFM_API_KEY"] = @previous_key
   end
 
-  test "a past show without a setlist asks for the setlist.fm one" do
+  test "a past show tells the setlist widget where to get the setlist.fm setlist" do
     get show_path(@show)
-    assert_select "[data-setlistfm-url=?]", show_setlistfm_path(@show)
+    assert_select "meta[name='blitzen-setlist-data-setlistfm-url'][content=?]", show_setlistfm_path(@show)
   end
 
-  test "a show with its own setlist doesn't" do
+  test "so does a show with its own setlist, to show both" do
     @show.setlistings.create!(song: Song.create!(title: "Furr"), position: 1)
     get show_path(@show)
-    assert_select "[data-setlistfm-url]", count: 0
+    assert_select "meta[name='blitzen-setlist-data-setlistfm-url']"
+  end
+
+  test "upcoming shows don't" do
+    @show.update!(date: Date.today + 30)
+    get show_path(@show)
+    assert_select "meta[name='blitzen-setlist-data-setlistfm-url']", count: 0
   end
 
   test "nothing is asked for without an API key" do
     ENV["SETLISTFM_API_KEY"] = nil
     get show_path(@show)
-    assert_select "[data-setlistfm-url]", count: 0
+    assert_select "meta[name='blitzen-setlist-data-setlistfm-url']", count: 0
   end
 
-  test "renders the setlist with a followable link back to setlist.fm" do
+  test "returns the setlist as JSON, with setlist.fm's link" do
     SetlistFm.stub(:setlist_for, @setlist) do
       get show_setlistfm_path(@show)
     end
 
     assert_response :success
     assert_equal "noindex", response.headers["X-Robots-Tag"]
-    assert_select ".setlist__track__display-title", count: 3
-    assert_select ".setlist__track__note", text: "(Dolly Parton cover)"
-    assert_select ".setlist__encore-display", text: "Encore"
-    link = css_select("a[href='#{@setlist.url}']").first
-    assert link, "needs the attribution link"
-    assert_nil link["rel"]
-    assert_no_match "page-view", response.body
+    data = response.parsed_body
+    assert_equal @setlist.url, data["url"]
+    assert_equal [ "Black River Killer", "Jolene" ], data["sets"][0]["songs"].map { |song| song["name"] }
+    assert_equal "Dolly Parton", data["sets"][0]["songs"][1]["cover"]
+    assert_equal 1, data["sets"][1]["encore"]
   end
 
   test "answers 204 when setlist.fm has nothing" do

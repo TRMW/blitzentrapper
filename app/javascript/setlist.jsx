@@ -15,9 +15,10 @@ function mount() {
   const show = JSON.parse(readMeta("blitzen-setlist-data-show"));
   const allSongs = JSON.parse(readMeta("blitzen-setlist-data-all-songs"));
   const signedIn = readMeta("blitzen-setlist-data-signed-in") === "true";
+  const setlistfmUrl = readMeta("blitzen-setlist-data-setlistfm-url");
 
   createRoot(container).render(
-    <Setlist initialShow={show} allSongs={allSongs} signedIn={signedIn} />
+    <Setlist initialShow={show} allSongs={allSongs} signedIn={signedIn} setlistfmUrl={setlistfmUrl} />
   );
 }
 
