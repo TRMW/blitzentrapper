@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   animationDuration,
+  buildTimeline,
+  frameAt,
+  popScale,
   cumulativeLengths,
   groupColor,
   groupIntoTours,
@@ -117,5 +120,74 @@ describe("groupColor", () => {
     const colors = Array.from({ length: 200 }, (_, n) => groupColor(n));
     expect(new Set(colors).size).toBe(200);
     expect(colors[0]).toBe("hsl(0, 75%, 44%)");
+  });
+});
+
+describe("buildTimeline and frameAt", () => {
+  // A one-off show, a three-stop tour, then two more one-offs, in date order.
+  const stops = [
+    { start: "2024-01-01" },
+    { start: "2024-02-01" }, { start: "2024-02-02" }, { start: "2024-02-03" },
+    { start: "2024-03-01" },
+    { start: "2024-04-01" },
+  ];
+  const coordinates = [ [ 0, 0 ], [ 10, 0 ], [ 20, 0 ], [ 20, 10 ], [ 30, 10 ], [ 40, 10 ] ];
+  const timeline = buildTimeline(stops, coordinates);
+  const at = (step) => frameAt(timeline, step / timeline.total);
+
+  it("gives every show one equal step", () => {
+    expect(timeline.items.map((item) => item.steps)).toEqual([ 1, 3, 1, 1 ]);
+    expect(timeline.total).toBe(6);
+  });
+
+  it("shows the dots one at a time in date order, never two at once", () => {
+    const shown = [];
+    for (let i = 0; i <= 600; i++) {
+      const { reached } = frameAt(timeline, i / 600);
+      if (shown[shown.length - 1] !== reached) shown.push(reached);
+    }
+    expect(shown).toEqual([ -1, 0, 1, 2, 3, 4, 5 ]);
+  });
+
+  it("starts with an empty map", () => {
+    expect(at(0)).toEqual({ lines: [], reached: -1 });
+  });
+
+  it("draws a tour leg before showing the stop it leads to", () => {
+    // Halfway through the tour's first leg: its line has started, but the
+    // second stop's dot isn't showing yet.
+    const { lines, reached } = at(2.5);
+    expect(reached).toBe(1);
+    expect(lines).toHaveLength(1);
+    const head = lines[0].geometry.coordinates.at(-1);
+    expect(head[0]).toBeGreaterThan(10);
+    expect(head[0]).toBeLessThan(20);
+    expect(at(3).reached).toBe(2);
+  });
+
+  it("keeps later one-off shows hidden until their turn", () => {
+    expect(at(4.9).reached).toBe(3);
+    expect(at(5).reached).toBe(4);
+    expect(at(5.9).reached).toBe(4);
+    expect(at(6).reached).toBe(5);
+  });
+
+  it("shows everything at the end", () => {
+    const { lines, reached } = at(6);
+    expect(reached).toBe(5);
+    expect(lines[0].geometry.coordinates.at(-1)).toEqual([ 20, 10 ]);
+  });
+});
+
+describe("popScale", () => {
+  it("grows from nothing to full size", () => {
+    expect(popScale(0)).toBe(0);
+    expect(popScale(1)).toBe(1);
+  });
+
+  it("overshoots full size a little before settling", () => {
+    const peak = Math.max(...Array.from({ length: 99 }, (_, i) => popScale((i + 1) / 100)));
+    expect(peak).toBeGreaterThan(1.05);
+    expect(peak).toBeLessThan(1.15);
   });
 });
