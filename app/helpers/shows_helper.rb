@@ -15,4 +15,21 @@ module ShowsHelper
   def should_show_setlist_editor(show)
     (show.enddate? ? show.enddate : show.date) <= Date.today
   end
+
+  # Stops for the tour map on the archive pages (app/javascript/tour_map.js),
+  # in date order. Shows without coordinates are left off the map.
+  def tour_map_stops(shows)
+    shows.select { |show| show.latitude.present? && show.longitude.present? }
+         .sort_by { |show| [ show.date, show.id ] }
+         .map do |show|
+      {
+        lat: show.latitude.to_f,
+        lng: show.longitude.to_f,
+        venue: show.venue,
+        place: [ show.city, show_state_or_country(show) ].compact_blank.join(", "),
+        date: show.date.strftime("%b %-d, %Y"),
+        url: show_path(show)
+      }
+    end
+  end
 end

@@ -10,6 +10,15 @@
   </div>
 <%- end -%>
 
+<% tour_stops = tour_map_stops(@shows_months.values.flatten) %>
+<% if tour_stops.any? %>
+  <%- content_for :head do -%>
+    <%= stylesheet_link_tag "tour_map" %>
+    <%= javascript_include_tag "tour_map", defer: true %>
+  <%- end -%>
+  <div class="tour-map" data-stops="<%= tour_stops.to_json %>" data-worker-url="<%= asset_path("maplibre-gl-worker.js") %>" role="region" aria-label="Map of <%= pluralize(tour_stops.size, "show") %> played in <%= @year %>, joined in date order"></div>
+<% end %>
+
 <div class="shows-content">
   <h1><%= @year %></h1>
 

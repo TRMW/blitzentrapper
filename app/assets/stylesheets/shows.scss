@@ -55,3 +55,31 @@ $show-padding: 10px;
     color: $background-color;
   }
 }
+
+// Tour map on the archive pages (app/javascript/tour_map.js)
+
+.tour-map {
+  height: 360px;
+  margin-bottom: $padding-medium;
+  border: solid 1px $border-color-light;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f2efe9;
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    height: 260px;
+  }
+}
+
+.tour-map__replay {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.tour-map__popup {
+  font: 13px/1.4 Arial, sans-serif;
+
+  a {
+    font-weight: bold;
+  }
+}
