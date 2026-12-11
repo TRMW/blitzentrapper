@@ -1,6 +1,6 @@
 <div class="shows-table">
   <% for show in shows %>
-    <div class="shows-table__show">
+    <div class="shows-table__show" data-show-id="<%= show.id %>">
       <div class="shows-table__show__info">
         <div class="shows-table__show__info__cell shows-table__show__info__cell--venue">
           <strong><%= link_to show.venue, show %></strong>

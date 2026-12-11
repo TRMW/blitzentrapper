@@ -7,7 +7,7 @@ class ShowsController < ApplicationController
 
   before_action :store_location, only: :show
   # setlistfm is data the show page fetches, not a page view.
-  skip_after_action :count_page_view, only: :setlistfm
+  skip_after_action :count_page_view, only: [ :setlistfm, :year_setlistfm ]
   before_action :require_admin, only: [ :new, :create, :edit, :destroy, :admin, :refresh ]
   # Any signed-in user can edit a setlist; see #show_params for what else
   # only admins can change.
@@ -52,6 +52,19 @@ class ShowsController < ApplicationController
 
     expires_in 1.hour, public: true
     render json: setlist
+  end
+
+  # Which of a year's archived shows have a setlist on setlist.fm but none of
+  # our own, as JSON, so the archive page can add their "setlist!" badges
+  # after it loads (app/javascript/tour_map.js).
+  def year_setlistfm
+    response.set_header("X-Robots-Tag", "noindex")
+    shows = Show.by_year(Date.new(params[:year].to_i)).includes(setlistings: :song)
+                .reject { |show| show.setlistings.first&.song.present? }
+    matches = SetlistFm.shows_with_setlists(shows).map { |show| { id: show.id, url: show_path(show) } }
+
+    expires_in 1.hour, public: true
+    render json: { shows: matches }
   end
 
   def new

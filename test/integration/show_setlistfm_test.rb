@@ -66,4 +66,26 @@ class ShowSetlistfmTest < ActionDispatch::IntegrationTest
     end
     assert_response :no_content
   end
+
+  test "archive pages tell the map where to find setlist.fm badges" do
+    @show.update!(latitude: 45.52, longitude: -122.68)
+    get show_year_path(2010)
+    assert_select ".tour-map[data-setlistfm-url=?]", show_year_setlistfm_path(2010)
+  end
+
+  test "lists the year's shows with a setlist.fm setlist but none of our own" do
+    ours = Show.create!(city: "Seattle", venue: "Neumos", date: Date.new(2010, 6, 1))
+    ours.setlistings.create!(song: Song.create!(title: "Furr"), position: 1)
+    asked = nil
+    lookup = lambda do |shows|
+      asked = shows
+      shows
+    end
+
+    SetlistFm.stub(:shows_with_setlists, lookup) { get show_year_setlistfm_path(2010) }
+
+    assert_response :success
+    assert_equal [ @show ], asked
+    assert_equal({ "shows" => [ { "id" => @show.id, "url" => show_path(@show) } ] }, response.parsed_body)
+  end
 end

@@ -120,4 +120,73 @@ class SetlistFmTest < ActiveSupport::TestCase
     fake = with_http(ok_response(SETLISTS)) { assert_nil SetlistFm.setlist_for(@show) }
     assert_empty fake.requests
   end
+
+  # Stands in for Net::HTTP across several calls, one response per call.
+  class SequenceHTTP
+    attr_reader :requests
+
+    def initialize(responses)
+      @responses = responses
+      @requests = []
+    end
+
+    def request(req)
+      @requests << req
+      @responses.shift || raise("unexpected request")
+    end
+  end
+
+  def year_setlist(date, venue, songs: [ "Furr" ])
+    {
+      "eventDate" => date, "url" => "https://www.setlist.fm/x",
+      "venue" => { "name" => venue },
+      "sets" => { "set" => songs.any? ? [ { "song" => songs.map { |name| { "name" => name } } } ] : [] }
+    }
+  end
+
+  def with_http_sequence(responses, &block)
+    fake = SequenceHTTP.new(responses)
+    Net::HTTP.stub(:start, ->(*_args, **_opts, &blk) { blk.call(fake) }) { block.call(fake) }
+    fake
+  end
+
+  test "finds a year's shows with setlists, a page of the year at a time" do
+    page1 = { "itemsPerPage" => 2, "total" => 3, "setlist" => [
+      year_setlist("04-05-2010", "Crystal Ballroom"),
+      year_setlist("05-05-2010", "Doug Fir", songs: [])
+    ] }
+    page2 = { "itemsPerPage" => 2, "total" => 3, "setlist" => [ year_setlist("13-03-2010", "Mohawk") ] }
+    no_songs = Show.create!(city: "Portland", venue: "Doug Fir", date: Date.new(2010, 5, 5))
+    sxsw = Show.create!(city: "Austin", venue: "Mohawk", date: Date.new(2010, 3, 13))
+    other_sxsw = Show.create!(city: "Austin", venue: "Emo's", date: Date.new(2010, 3, 13))
+    none = Show.create!(city: "Seattle", venue: "Neumos", date: Date.new(2010, 6, 1))
+
+    found = nil
+    fake = with_http_sequence([ ok_response(page1), ok_response(page2) ]) do
+      found = SetlistFm.shows_with_setlists([ @show, no_songs, sxsw, other_sxsw, none ])
+    end
+
+    assert_equal [ @show, sxsw ], found
+    assert_equal [ "1", "2" ], fake.requests.map { |r| Rack::Utils.parse_query(r.uri.query)["p"] }
+    assert_equal "2010", Rack::Utils.parse_query(fake.requests.first.uri.query)["year"]
+  end
+
+  test "caches a year's lookup" do
+    body = { "itemsPerPage" => 20, "total" => 1, "setlist" => [ year_setlist("04-05-2010", "Crystal Ballroom") ] }
+    fake = with_http_sequence([ ok_response(body) ]) do
+      2.times { assert_equal [ @show ], SetlistFm.shows_with_setlists([ @show ]) }
+    end
+    assert_equal 1, fake.requests.size
+  end
+
+  test "a year with no setlists is a 404" do
+    not_found = Net::HTTPNotFound.new("1.1", "404", "Not Found")
+    with_http_sequence([ not_found ]) { assert_empty SetlistFm.shows_with_setlists([ @show ]) }
+  end
+
+  test "finds nothing without an API key" do
+    ENV["SETLISTFM_API_KEY"] = nil
+    fake = with_http_sequence([]) { assert_empty SetlistFm.shows_with_setlists([ @show ]) }
+    assert_empty fake.requests
+  end
 end

@@ -249,7 +249,31 @@ export function initTourMap(element) {
     }
   });
 
+  if (element.dataset.setlistfmUrl) addSetlistFmBadges(element.dataset.setlistfmUrl, stops);
   return map;
+}
+
+// setlist.fm's setlists can't be stored with our shows (their API terms), so
+// archive pages ask which shows have one after the page loads, then badge
+// them in the list below the map and in the map's hover cards.
+function addSetlistFmBadges(url, stops) {
+  fetch(url, { headers: { Accept: "application/json" } })
+    .then((response) => (response.ok ? response.json() : { shows: [] }))
+    .then(({ shows }) => shows.forEach(({ id, url: showUrl }) => {
+      stops.forEach((stop) => {
+        if (stop.url === showUrl) stop.setlist = true;
+      });
+      const venue = document.querySelector(
+        `.shows-table__show[data-show-id="${id}"] .shows-table__show__info__cell--venue strong`
+      );
+      if (!venue) return;
+      const badge = document.createElement("span");
+      badge.className = "callout";
+      badge.title = "Setlist on setlist.fm";
+      badge.textContent = "setlist!";
+      venue.after(" ", badge);
+    }))
+    .catch(() => {});
 }
 
 document.addEventListener("DOMContentLoaded", () => {
