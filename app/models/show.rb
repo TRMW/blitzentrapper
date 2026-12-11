@@ -62,16 +62,27 @@ class Show < ActiveRecord::Base
     archive_year ? Date.today.year : Date.today.year - 1
   end
 
-  def self.fetch_bandsintown_shows(date)
-    if date
-      url = "https://rest.bandsintown.com/artists/Blitzen%20Trapper/events?" \
-            "app_id=blitzentrapper&date=#{date}"
-    else
-      url = "https://rest.bandsintown.com/artists/Blitzen%20Trapper/events?" \
-            "app_id=blitzentrapper"
-    end
+  BANDSINTOWN_EVENTS_URL =
+    "https://rest.bandsintown.com/artists/Blitzen%20Trapper/events".freeze
 
-    JSON.parse(URI.open(url).read)
+  # Raised when the Bandsintown API key isn't configured.
+  class BandsintownNotConfigured < StandardError; end
+
+  # Bandsintown only answers requests that carry the API key it issued for
+  # the artist (Bandsintown for Artists > Settings > General > Get API Key).
+  # Any other app_id gets a 403.
+  def self.bandsintown_app_id
+    ENV["BANDSINTOWN_APP_ID"].presence ||
+      raise(BandsintownNotConfigured, "BANDSINTOWN_APP_ID is not set")
+  end
+
+  # date can be "upcoming" (the default), "past", "all" or a range such as
+  # "2015-05-05,2017-05-05".
+  def self.fetch_bandsintown_shows(date)
+    query = { app_id: bandsintown_app_id, date: date.presence }.compact.to_query
+    response = URI.open("#{BANDSINTOWN_EVENTS_URL}?#{query}",
+                        open_timeout: 10, read_timeout: 30).read
+    JSON.parse(response)
   end
 
   def self.process_bandsintown_shows(bit_shows, saved_shows)
@@ -80,16 +91,24 @@ class Show < ActiveRecord::Base
 
       next if show.manual?
 
+      new_show = show.new_record?
       update_show_from_bandsintown(show, received_show)
-      record_new_show(show, saved_shows)
-      show.save!
+      saved = save_imported_show(show, received_show)
+      saved_shows << show.id if new_show && saved
     end
   end
 
-  def self.record_new_show(show, saved_shows)
-    return if !show.new_record? || saved_shows.include?(show.id)
+  # One bad event (say, a livestream with no city) shouldn't stop the rest
+  # of the import: log it, report it, and carry on.
+  def self.save_imported_show(show, received_show)
+    return true if show.save
 
-    saved_shows << show.id
+    message = "Skipped Bandsintown event #{received_show["id"]}: " \
+              "#{show.errors.full_messages.to_sentence}"
+    logger.warn message
+    Rails.error.report(ActiveRecord::RecordInvalid.new(show), handled: true,
+                       context: { bandsintown_event_id: received_show["id"] })
+    false
   end
 
   def self.update_show_from_bandsintown(show, received_show)
@@ -104,13 +123,15 @@ class Show < ActiveRecord::Base
   end
 
   def self.update_ticket_link(show, received_show)
-    ticket_offer = received_show["offers"].find do |offer|
+    ticket_offer = Array(received_show["offers"]).find do |offer|
       offer["type"] == "Tickets"
     end
 
     return unless ticket_offer
 
-    show.ticket_link = ticket_offer["url"] + "?affil_code=blitzentrapper"
+    url = ticket_offer["url"]
+    separator = url.include?("?") ? "&" : "?"
+    show.ticket_link = "#{url}#{separator}affil_code=blitzentrapper"
     show.status = ticket_offer["status"]
   end
 
@@ -134,6 +155,6 @@ class Show < ActiveRecord::Base
   end
 
   private_class_method :fetch_bandsintown_shows, :process_bandsintown_shows,
-                       :record_new_show, :update_show_from_bandsintown,
-                       :log_import_summary
+                       :save_imported_show,
+                       :update_show_from_bandsintown, :log_import_summary
 end
