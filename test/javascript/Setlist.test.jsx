@@ -93,7 +93,7 @@ describe("Setlist with a setlist.fm setlist", () => {
     expect(tabs.map((tab) => tab.textContent)).toEqual([ "Setlist (via setlist.fm)", "Add Setlist" ]);
     expect(screen.getByText(/Dolly Parton cover/)).toBeTruthy();
     expect(screen.getByText("Encore")).toBeTruthy();
-    expect(screen.getByText("View this setlist on setlist.fm").getAttribute("href")).toBe(setlistfm.url);
+    expect(screen.getByRole("link", { name: "setlist.fm" }).getAttribute("href")).toBe(setlistfm.url);
 
     fireEvent.click(screen.getByText("Add Setlist"));
     expect(screen.getByText("Save Setlist")).toBeTruthy();
@@ -116,12 +116,33 @@ describe("Setlist with a setlist.fm setlist", () => {
     expect(screen.getByText("Furr")).toBeTruthy();
     expect(screen.queryByText("Wild Mountain Nation")).toBeNull();
 
-    fireEvent.click(screen.getByText("Setlist (via setlist.fm)"));
+    fireEvent.click(screen.getAllByRole("tab")[1]);
     expect(screen.getByText("Wild Mountain Nation")).toBeTruthy();
     expect(screen.queryByText("Furr")).toBeNull();
 
     fireEvent.click(screen.getByText("edit"));
     expect(screen.getByText("Save Setlist")).toBeTruthy();
+  });
+
+  it("shows a loading tab until setlist.fm answers", async () => {
+    let respond;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { respond = resolve; })));
+    render(<Setlist initialShow={emptyShow} allSongs={songs} signedIn={false} setlistfmUrl="/x" />);
+
+    expect(screen.getByRole("status").textContent).toMatch(/Loading setlist from setlist.fm/);
+    expect(screen.getByRole("tab").getAttribute("aria-busy")).toBe("true");
+
+    respond({ status: 200, json: async () => setlistfm });
+    await waitFor(() => expect(screen.getByText("Wild Mountain Nation")).toBeTruthy());
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("drops the loading tab when setlist.fm has nothing", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ status: 204 }));
+    const { container } = render(<Setlist initialShow={emptyShow} allSongs={songs} signedIn={false} setlistfmUrl="/x" />);
+
+    await waitFor(() => expect(screen.queryByRole("tab")).toBeNull());
+    expect(container.textContent).toBe("");
   });
 
   it("keeps the plain header when setlist.fm has nothing", async () => {

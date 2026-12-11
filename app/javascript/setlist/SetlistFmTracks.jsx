@@ -21,8 +21,8 @@ function trackNumbers(sets) {
   return sets.map((set) => set.songs.map((song) => (song.tape ? null : ++played)));
 }
 
-// A setlist from setlist.fm (see SetlistFm on the server). Their API terms
-// require a followable link back wherever their data is shown.
+// A setlist from setlist.fm (see SetlistFm on the server). The link back
+// that setlist.fm's API terms require is in the tab (see Setlist).
 export default function SetlistFmTracks({ setlist }) {
   const encoreCount = setlist.sets.filter((set) => set.encore).length;
   const numbers = trackNumbers(setlist.sets);
@@ -54,9 +54,6 @@ export default function SetlistFmTracks({ setlist }) {
           </ul>
         </Fragment>
       ))}
-      <a className="setlist__source" href={setlist.url || "https://www.setlist.fm/"} target="_blank" rel="noreferrer">
-        View this setlist on setlist.fm
-      </a>
     </div>
   );
 }

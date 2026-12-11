@@ -119,8 +119,9 @@ $track-element-padding: 8px;
 
 // Tabs replace the header when setlist.fm also has a setlist
 // (app/javascript/setlist/SetlistTabs.jsx). The active tab matches the
-// normal header; the others sit a shade darker, toward the border color.
-$inactive-tab-yellow: mix($medium-yellow, $puke-yellow, 55%);
+// normal header; the others are paler and quieter, so they read as
+// secondary.
+$inactive-tab-yellow: mix($light-yellow, white, 45%);
 
 .setlist__tabs {
   display: flex;
@@ -129,26 +130,31 @@ $inactive-tab-yellow: mix($medium-yellow, $puke-yellow, 55%);
 .setlist__tab {
   flex: 1;
   padding: $padding-small;
-  font-weight: bold;
   background-color: $inactive-tab-yellow;
-  border-bottom: solid 1px $puke-yellow;
+  border-bottom: solid 1px $medium-yellow;
+  color: #666;
   cursor: pointer;
-  text-decoration: underline;
 
   & + & {
-    border-left: solid 1px $puke-yellow;
+    border-left: solid 1px $medium-yellow;
   }
 
   &:hover {
-    background-color: mix($medium-yellow, $puke-yellow, 75%);
+    background-color: $light-yellow;
+    color: black;
+  }
+
+  .setlist__tab__action {
+    color: inherit;
   }
 }
 
 .setlist__tab--active {
   background-color: $medium-yellow;
-  border-bottom-color: transparent;
+  border-bottom-color: $medium-yellow;
+  color: black;
+  font-weight: bold;
   cursor: default;
-  text-decoration: none;
 
   &:hover {
     background-color: $medium-yellow;
@@ -159,6 +165,19 @@ $inactive-tab-yellow: mix($medium-yellow, $puke-yellow, 55%);
   color: black;
   text-decoration: underline;
   cursor: pointer;
+}
+
+@keyframes setlist-loading-pulse {
+  50% { opacity: 0.4; }
+}
+
+.setlist__tab--loading,
+.setlist__loading {
+  animation: setlist-loading-pulse 1.2s ease-in-out infinite;
+}
+
+.setlist__loading {
+  color: #666;
 }
 
 // setlist.fm setlists come with notes: covers, guests, songs played from
@@ -177,9 +196,9 @@ $inactive-tab-yellow: mix($medium-yellow, $puke-yellow, 55%);
   font-style: italic;
 }
 
-.setlist__source {
-  display: block;
-  margin-top: $padding-small;
-  color: black;
-  font-size: 0.9em;
+@media (prefers-reduced-motion: reduce) {
+  .setlist__tab--loading,
+  .setlist__loading {
+    animation: none;
+  }
 }
