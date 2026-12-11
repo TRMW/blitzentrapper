@@ -91,3 +91,13 @@ $show-padding: 10px;
 .city-history {
   margin-top: 40px;
 }
+
+.year-pager {
+  display: flex;
+  margin-top: 40px;
+  font-weight: bold;
+
+  .year-pager__next {
+    margin-left: auto;
+  }
+}
