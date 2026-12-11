@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   animationDuration,
   cumulativeLengths,
+  groupColor,
   groupIntoTours,
   partialRoute,
   smoothPath,
@@ -108,5 +109,13 @@ describe("smoothPath", () => {
     path.forEach(([ x, y ]) => {
       expect(Number.isFinite(x) && Number.isFinite(y)).toBe(true);
     });
+  });
+});
+
+describe("groupColor", () => {
+  it("never repeats a color", () => {
+    const colors = Array.from({ length: 200 }, (_, n) => groupColor(n));
+    expect(new Set(colors).size).toBe(200);
+    expect(colors[0]).toBe("hsl(0, 75%, 44%)");
   });
 });
