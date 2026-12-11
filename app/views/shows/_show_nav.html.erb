@@ -1,4 +1,5 @@
-<nav class="header__subnav header__subnav--stacking">
+<%# Every shows page has this nav, so it carries setlistfm_badges.js. %>
+<nav class="header__subnav header__subnav--stacking"<% if SetlistFm.enabled? %> data-setlistfm-year-url="<%= show_year_setlistfm_path("YEAR") %>"<% end %>>
   <ul>
     <% if current_page?(shows_path) %>
       <li><strong>Viewing Upcoming Shows</strong></li>
@@ -17,3 +18,6 @@
     <%= text_field_tag "query", params[:query], :class => "live-search", "data-action" => url_for(:controller => "shows", :action => "search"), "data-target" => ".shows-content", :placeholder => "Venue or City" %>
   </div>
 </nav>
+<% if SetlistFm.enabled? %>
+  <%= javascript_include_tag "setlistfm_badges", defer: true %>
+<% end %>

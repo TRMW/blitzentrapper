@@ -1,10 +1,12 @@
 <div class="shows-table">
   <% for show in shows %>
-    <div class="shows-table__show" data-show-id="<%= show.id %>">
+    <% our_setlist = show.setlistings.present? && show.setlistings.first.song.present? %>
+    <%# setlistfm_badges.js asks setlist.fm about past shows without our own setlist. %>
+    <div class="shows-table__show" data-show-id="<%= show.id %>"<% if show.date&.past? && !our_setlist %> data-setlistfm-year="<%= show.date.year %>"<% end %>>
       <div class="shows-table__show__info">
         <div class="shows-table__show__info__cell shows-table__show__info__cell--venue">
           <strong><%= link_to show.venue, show %></strong>
-          <% if show.setlistings.present? && show.setlistings.first.song.present? %>
+          <% if our_setlist %>
             <span class="callout">setlist!</span>
           <% end %>
           <% if (comment_count = show.posts.count(&:visible?)).positive? %>

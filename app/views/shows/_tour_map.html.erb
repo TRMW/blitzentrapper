@@ -5,5 +5,5 @@
     <%= stylesheet_link_tag "tour_map" %>
     <%= javascript_include_tag "tour_map", defer: true %>
   <%- end -%>
-  <div class="tour-map" data-stops="<%= tour_stops.to_json %>" data-worker-url="<%= asset_path("maplibre-gl-worker.js") %>"<% if local_assigns[:setlistfm_url] %> data-setlistfm-url="<%= setlistfm_url %>"<% end %> role="region" aria-label="Map of <%= pluralize(tour_stops.size, "show") %> <%= label %>, tours joined in date order"></div>
+  <div class="tour-map" data-stops="<%= tour_stops.to_json %>" data-worker-url="<%= asset_path("maplibre-gl-worker.js") %>" role="region" aria-label="Map of <%= pluralize(tour_stops.size, "show") %> <%= label %>, tours joined in date order"></div>
 <% end %>

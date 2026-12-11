@@ -249,54 +249,14 @@ export function initTourMap(element) {
     }
   });
 
-  if (element.dataset.setlistfmUrl) addSetlistFmBadges(element.dataset.setlistfmUrl, stops);
-  return map;
-}
-
-// setlist.fm's setlists can't be stored with our shows (their API terms), so
-// archive pages ask which shows have one after the page loads, then badge
-// them in the list below the map and in the map's hover cards.
-// A cached answer comes back at once and the badges just appear. A slower
-// one would pop them in after the reader has started reading, so they fade in
-// one after another, top to bottom.
-const BADGE_DELAY_THRESHOLD = 150;
-const BADGE_STAGGER = 60;
-
-function addSetlistFmBadges(url, stops) {
-  const started = performance.now();
-  fetch(url, { headers: { Accept: "application/json" } })
-    .then((response) => (response.ok ? response.json() : { shows: [] }))
-    .then(({ shows }) => {
-      const badges = [];
-      shows.forEach(({ id, url: showUrl }) => {
-        stops.forEach((stop) => {
-          if (stop.url === showUrl) stop.setlist = true;
-        });
-        const venue = document.querySelector(
-          `.shows-table__show[data-show-id="${id}"] .shows-table__show__info__cell--venue strong`
-        );
-        if (!venue) return;
-        const badge = document.createElement("span");
-        badge.className = "callout";
-        badge.title = "Setlist on setlist.fm";
-        badge.textContent = "setlist!";
-        venue.after(" ", badge);
-        badges.push(badge);
-      });
-      const delayed = performance.now() - started > BADGE_DELAY_THRESHOLD;
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (delayed && !reduced) fadeInInOrder(badges);
-    })
-    .catch(() => {});
-}
-
-function fadeInInOrder(badges) {
-  badges
-    .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
-    .forEach((badge, index) => {
-      badge.classList.add("callout--fade-in");
-      badge.style.animationDelay = `${index * BADGE_STAGGER}ms`;
+  // Shows with a setlist on setlist.fm get the "setlist!" badge in their hover
+  // cards too, once setlistfm_badges.js hears back about them.
+  document.addEventListener("setlistfm:badges", ({ detail }) => {
+    stops.forEach((stop) => {
+      if (detail.urls.includes(stop.url)) stop.setlist = true;
     });
+  });
+  return map;
 }
 
 document.addEventListener("DOMContentLoaded", () => {

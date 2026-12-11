@@ -67,10 +67,38 @@ class ShowSetlistfmTest < ActionDispatch::IntegrationTest
     assert_response :no_content
   end
 
-  test "archive pages tell the map where to find setlist.fm badges" do
-    @show.update!(latitude: 45.52, longitude: -122.68)
+  test "shows pages say where to ask about setlist.fm badges, and load the script" do
     get show_year_path(2010)
-    assert_select ".tour-map[data-setlistfm-url=?]", show_year_setlistfm_path(2010)
+    assert_select "nav[data-setlistfm-year-url=?]", show_year_setlistfm_path("YEAR")
+    assert_select "script[src*='setlistfm_badges']"
+  end
+
+  test "archive rows without our own setlist are marked for a setlist.fm check" do
+    ours = Show.create!(city: "Seattle", venue: "Neumos", date: Date.new(2010, 6, 1))
+    ours.setlistings.create!(song: Song.create!(title: "Furr"), position: 1)
+    get show_year_path(2010)
+    assert_select ".shows-table__show[data-show-id='#{@show.id}'][data-setlistfm-year='2010']"
+    assert_select ".shows-table__show[data-show-id='#{ours.id}']:not([data-setlistfm-year])"
+  end
+
+  test "so are the past shows in the same city on a show page" do
+    Show.create!(city: "Portland", venue: "Doug Fir", date: Date.new(2008, 3, 1))
+    get show_path(@show)
+    assert_select ".city-history .shows-table__show[data-setlistfm-year='2008']"
+  end
+
+  test "and search results, but not upcoming shows" do
+    Show.create!(city: "Portland", venue: "Revolution Hall", date: Date.today + 30)
+    post "/shows/search", params: { query: "Portland" }, xhr: true
+    assert_select ".shows-table__show[data-setlistfm-year='2010']"
+    assert_select ".shows-table__show[data-setlistfm-year]", count: 1
+  end
+
+  test "no setlist.fm badges without an API key" do
+    ENV["SETLISTFM_API_KEY"] = nil
+    get show_year_path(2010)
+    assert_select "nav[data-setlistfm-year-url]", count: 0
+    assert_select "script[src*='setlistfm_badges']", count: 0
   end
 
   test "lists the year's shows with a setlist.fm setlist but none of our own" do
