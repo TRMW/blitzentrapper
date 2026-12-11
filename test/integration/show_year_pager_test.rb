@@ -29,6 +29,6 @@ class ShowYearPagerTest < ActionDispatch::IntegrationTest
 
     get shows_path
 
-    assert_select ".year-pager a[href=?]", archive_index_path, text: "Browse past shows →"
+    assert_select ".year-pager a[href=?]", archive_index_path, text: "← Browse past shows"
   end
 end
