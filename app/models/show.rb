@@ -10,6 +10,27 @@ class Show < ActiveRecord::Base
   scope :today_forward, -> { where("(date >= ? OR enddate >= ?) AND visible = ? AND festival_dupe = ?", Date.today, Date.today, true, false).order(:date) }
   scope :by_year, ->(d) { where("(date >= ? AND date <= ? AND date <= ?) AND visible = ? AND festival_dupe = ?", d, d.end_of_year, Date.today, true, false).order(:date) }
 
+  def coordinates?
+    Show.real_coordinates?(latitude, longitude)
+  end
+
+  # Two shows this far apart (km) aren't in the same city, even with the same
+  # name: Portland, OR and Portland, ME.
+  SAME_CITY_KM = 80
+
+  # Other shows already played in this show's city, newest first.
+  def past_shows_in_same_city
+    return Show.none if city.blank?
+
+    candidates = Show.where(visible: true, festival_dupe: false)
+      .where("LOWER(TRIM(city)) = ?", city.strip.downcase)
+      .where("date < ?", Date.today)
+      .where.not(id: id)
+      .includes(:posts, setlistings: :song)
+      .order(date: :desc, id: :desc)
+    candidates.select { |show| near?(show) }
+  end
+
   # Returns saved setlistings plus in-memory blank setlistings to fill up to 25 total
   # This provides a UI-friendly view with blank rows for users to fill in without
   # persisting empty rows to the database
@@ -32,6 +53,13 @@ class Show < ActiveRecord::Base
   end
 
   private
+
+  def near?(other)
+    return true unless coordinates? && other.coordinates?
+
+    coords = [ latitude, longitude, other.latitude, other.longitude ]
+    Show.distance_km(*coords.map(&:to_f)) <= SAME_CITY_KM
+  end
 
   def should_use_blanks?(options)
     options[:include] && options[:include][:setlistings]
@@ -151,8 +179,35 @@ class Show < ActiveRecord::Base
     show.city = received_show["venue"]["city"]
     show.country = received_show["venue"]["country"]
     show.region = received_show["venue"]["region"]
-    show.latitude = received_show["venue"]["latitude"]
-    show.longitude = received_show["venue"]["longitude"]
+    lat, lng = received_show["venue"].values_at("latitude", "longitude")
+    # Bandsintown sends 0,0 for venues it can't place. Keep coordinates we
+    # already have, or else look the venue up on OpenStreetMap.
+    unless real_coordinates?(lat, lng)
+      return if show.coordinates?
+
+      lat, lng = VenueGeocoder.locate(venue: show.venue, city: show.city,
+                                      region: show.region, country: show.country)
+      return if lat.nil?
+    end
+
+    show.latitude = lat
+    show.longitude = lng
+  end
+
+  # Great-circle distance in km.
+  def self.distance_km(lat1, lng1, lat2, lng2)
+    rad = Math::PI / 180
+    a = Math.sin((lat2 - lat1) * rad / 2)**2 +
+      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+      Math.sin((lng2 - lng1) * rad / 2)**2
+    6371 * 2 * Math.asin(Math.sqrt(a))
+  end
+
+  # 0,0 ("Null Island", off West Africa) means the venue was never placed.
+  def self.real_coordinates?(lat, lng)
+    return false if lat.blank? || lng.blank?
+
+    !(lat.to_f.abs < 0.01 && lng.to_f.abs < 0.01)
   end
 
   def self.update_bandsintown_id(show, received_show)

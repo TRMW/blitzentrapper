@@ -20,9 +20,11 @@
             <%= show.date.strftime(format) %>
           <% end %>
         </div>
-        <div class="shows-table__show__info__cell">
-          <strong><%= show.city %>, <%= show_state_or_country(show) %></strong>
-        </div>
+        <% unless local_assigns[:hide_place?] %>
+          <div class="shows-table__show__info__cell">
+            <strong><%= show.city %>, <%= show_state_or_country(show) %></strong>
+          </div>
+        <% end %>
         <%- if should_show_ticket_link?(show) %>
           <div class="shows-table__show__info__cell">
             <%= link_to "Buy Tickets", show.ticket_link, :target => "_blank" %>
