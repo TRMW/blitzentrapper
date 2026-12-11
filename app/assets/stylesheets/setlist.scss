@@ -116,3 +116,89 @@ $track-element-padding: 8px;
   margin: 20px 0 10px;
   padding-bottom: 5px;
 }
+
+// Tabs replace the header when setlist.fm also has a setlist
+// (app/javascript/setlist/SetlistTabs.jsx). The active tab matches the
+// normal header; the others are paler and quieter, so they read as
+// secondary.
+$inactive-tab-yellow: mix($light-yellow, white, 45%);
+
+.setlist__tabs {
+  display: flex;
+}
+
+.setlist__tab {
+  flex: 1;
+  padding: $padding-small;
+  background-color: $inactive-tab-yellow;
+  border-bottom: solid 1px $medium-yellow;
+  color: #666;
+  cursor: pointer;
+
+  & + & {
+    border-left: solid 1px $medium-yellow;
+  }
+
+  &:hover {
+    background-color: $light-yellow;
+    color: black;
+  }
+
+  .setlist__tab__action {
+    color: inherit;
+  }
+}
+
+.setlist__tab--active {
+  background-color: $medium-yellow;
+  border-bottom-color: $medium-yellow;
+  color: black;
+  font-weight: bold;
+  cursor: default;
+
+  &:hover {
+    background-color: $medium-yellow;
+  }
+}
+
+.setlist__tab__action {
+  color: black;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@keyframes setlist-loading-pulse {
+  50% { opacity: 0.4; }
+}
+
+.setlist__tab--loading,
+.setlist__loading {
+  animation: setlist-loading-pulse 1.2s ease-in-out infinite;
+}
+
+.setlist__loading {
+  color: #666;
+}
+
+// setlist.fm setlists come with notes: covers, guests, songs played from
+// tape.
+.setlist__tracks--setlistfm .setlist__track {
+  height: auto;
+  min-height: $track-row-height;
+}
+
+.setlist__track__note {
+  color: #666;
+  font-size: 0.9em;
+}
+
+.setlist__track--tape .setlist__track__display-title {
+  font-style: italic;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setlist__tab--loading,
+  .setlist__loading {
+    animation: none;
+  }
+}

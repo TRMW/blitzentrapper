@@ -4,6 +4,9 @@
   <%= tag(:meta, name: 'blitzen-setlist-data-show', content: @show.to_json(:include => { :setlistings => { :include => :song } })) %>
   <%= tag(:meta, name: 'blitzen-setlist-data-all-songs', content: Song.all.order(:title).to_json) %>
   <%= tag(:meta, name: 'blitzen-setlist-data-signed-in', content: current_user.present?) %>
+  <% if show_setlistfm?(@show) %>
+    <%= tag(:meta, name: 'blitzen-setlist-data-setlistfm-url', content: show_setlistfm_path(@show)) %>
+  <% end %>
   <% if should_show_setlist_editor(@show) %>
     <%= javascript_include_tag "setlist", defer: true %>
   <% end %>

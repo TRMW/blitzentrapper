@@ -16,6 +16,11 @@ module ShowsHelper
     (show.enddate? ? show.enddate : show.date) <= Date.today
   end
 
+  # Past shows also show setlist.fm's setlist, next to ours (see SetlistFm).
+  def show_setlistfm?(show)
+    SetlistFm.enabled? && should_show_setlist_editor(show)
+  end
+
   # Stops for the tour map on the archive pages (app/javascript/tour_map.js),
   # in date order. `start`/`end` let the map group shows into tours, and
   # `setlist` and `comments` match the callouts in shows/_shows_table. Shows without coordinates are left off the map.
