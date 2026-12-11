@@ -4,6 +4,8 @@
   <%= render partial: "show_nav" %>
 <%- end -%>
 
+<%= render partial: "tour_map", locals: { shows: @shows_months.values.flatten, label: "coming up" } %>
+
 <div class="shows-content">
   <% if @shows_months.empty? %>
     <p>Looks like there are no upcoming shows right now. You can check out past shows <%= link_to("here", archive_index_path) %>.</p>

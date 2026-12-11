@@ -7,6 +7,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import {
   animationDuration,
   cumulativeLengths,
+  groupColor,
   groupIntoTours,
   partialRoute,
   smoothPath,
@@ -14,9 +15,6 @@ import {
 } from "./tour_map/route";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
-// Each tour, and each one-off show (no other show within a couple of days,
-// so just a dot), takes the next color in order; they repeat after the last.
-const COLORS = [ "#d7191c", "#2b83ba", "#1a9641", "#e66101", "#7b3294", "#00898a", "#c51b7d", "#8c510a" ];
 
 function featureCollection(features) {
   return { type: "FeatureCollection", features };
@@ -28,7 +26,9 @@ function featureCollection(features) {
 // order.
 function buildTimeline(stops, coordinates) {
   const items = groupIntoTours(stops).map((indexes, number) => {
-    const color = COLORS[number % COLORS.length];
+    // Every tour and every one-off show (no other show within a couple of
+    // days, so just a dot) gets a color of its own.
+    const color = groupColor(number);
     if (indexes.length === 1) return { indexes, color, single: true };
     const { path, stopPoints } = smoothPath(indexes.map((i) => coordinates[i]));
     return { indexes, path, stopPoints, cumulative: cumulativeLengths(path), color, single: false };

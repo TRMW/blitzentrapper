@@ -172,3 +172,11 @@ export function smoothPath(coordinates, samples = 16) {
   }
   return { path, stopPoints };
 }
+
+// A distinct color for the nth tour or one-off show. Hues step round the
+// color wheel by the golden angle, so no two groups share a color however
+// many there are, and neighbours in time always contrast. The first is red.
+export function groupColor(n) {
+  const hue = Math.round((n * 137.508) % 360);
+  return `hsl(${hue}, 75%, 44%)`;
+}

@@ -49,6 +49,18 @@ class TourMapTest < ActionDispatch::IntegrationTest
     assert_select ".shows-table .callout", text: "1 comment!"
   end
 
+  test "upcoming shows page has a map of the upcoming shows" do
+    Show.create!(city: "Portland", region: "OR", country: "United States", venue: "Doug Fir", date: Date.today + 30,
+                 latitude: 45.52, longitude: -122.66)
+    Show.create!(city: "Paris", country: "France", venue: "La Cigale", date: Date.today - 30, latitude: 48.88, longitude: 2.34)
+
+    get shows_path
+
+    assert_response :success
+    stops = JSON.parse(css_select(".tour-map").first["data-stops"])
+    assert_equal [ "Doug Fir" ], stops.map { |stop| stop["venue"] }
+  end
+
   test "no map when no show that year has coordinates" do
     Show.create!(city: "Nowhere", region: "OR", venue: "No Coords Hall", date: Date.new(2023, 5, 3))
 
