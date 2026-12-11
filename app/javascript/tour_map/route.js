@@ -94,7 +94,7 @@ export function groupIntoTours(stops, maxGapDays = 2) {
 
 // A gentle arc between two points, bowing to the left of the direction of
 // travel by `bend` of the distance between them.
-function arc(a, b, samples, bend = 0.18) {
+function arc(a, b, samples, bend = 0.25) {
   const [ x1, y1 ] = a;
   const [ x2, y2 ] = b;
   const cx = (x1 + x2) / 2 - (y2 - y1) * bend;
@@ -111,49 +111,63 @@ function arc(a, b, samples, bend = 0.18) {
   return points;
 }
 
-// Centripetal Catmull-Rom point between p1 and p2 (alpha 0.5 avoids loops and
-// overshoot on uneven spacing).
-function catmullRom(p0, p1, p2, p3, t) {
-  const knot = (a, b, ti) => ti + Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]) ** 0.5, 1e-6);
-  const t0 = 0;
-  const t1 = knot(p0, p1, t0);
-  const t2 = knot(p1, p2, t1);
-  const t3 = knot(p2, p3, t2);
-  const tt = t1 + (t2 - t1) * t;
-  const lerp = (a, b, ta, tb) => {
-    const w = tb === ta ? 0 : (tt - ta) / (tb - ta);
-    return [ a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w ];
-  };
-  const a1 = lerp(p0, p1, t0, t1);
-  const a2 = lerp(p1, p2, t1, t2);
-  const a3 = lerp(p2, p3, t2, t3);
-  const b1 = lerp(a1, a2, t0, t2);
-  const b2 = lerp(a2, a3, t1, t3);
-  return lerp(b1, b2, t1, t2);
+function rotate([ x, y ], radians) {
+  const c = Math.cos(radians);
+  const sn = Math.sin(radians);
+  return [ x * c - y * sn, x * sn + y * c ];
 }
 
-// A smooth curve through a tour's stops. Returns the curve's points and, for
-// each stop, the index of its point on the curve, so the animation knows when
-// the line has reached it.
+function scaleTo(vector, length) {
+  const current = Math.hypot(vector[0], vector[1]);
+  return current === 0 ? [ 0, 0 ] : [ vector[0] / current * length, vector[1] / current * length ];
+}
+
+// Unit directions for a flowing curve through the stops: at each stop the
+// line runs parallel to the chord from the stop before to the stop after. At
+// the ends it leans off the first and last legs so those bow too.
+function directions(points, endLean = 0.5) {
+  const last = points.length - 1;
+  return points.map((p, i) => {
+    let d;
+    if (i === 0) d = rotate([ points[1][0] - p[0], points[1][1] - p[1] ], endLean);
+    else if (i === last) d = rotate([ p[0] - points[i - 1][0], p[1] - points[i - 1][1] ], -endLean);
+    else d = [ points[i + 1][0] - points[i - 1][0], points[i + 1][1] - points[i - 1][1] ];
+    return scaleTo(d, 1);
+  });
+}
+
+function bezier(p0, c1, c2, p1, t) {
+  const u = 1 - t;
+  const a = u * u * u;
+  const b = 3 * u * u * t;
+  const c = 3 * u * t * t;
+  const d = t * t * t;
+  return [ a * p0[0] + b * c1[0] + c * c2[0] + d * p1[0], a * p0[1] + b * c1[1] + c * c2[1] + d * p1[1] ];
+}
+
+// A smooth, flowing curve through a tour's stops. Returns the curve's points
+// and, for each stop, the index of its point on the curve, so the animation
+// knows when the line has reached it.
 export function smoothPath(coordinates, samples = 16) {
   if (coordinates.length < 2) return { path: coordinates.slice(), stopPoints: coordinates.map((_, i) => i) };
   if (coordinates.length === 2) {
     return { path: arc(coordinates[0], coordinates[1], samples), stopPoints: [ 0, samples ] };
   }
 
+  // Each leg is a cubic Bézier whose handles follow those directions and are
+  // a fixed share (`flow`) of that leg's own length, so long legs swing wide
+  // and short hops stay tight instead of looping.
+  const flow = 0.4;
+  const dirs = directions(coordinates);
   const path = [ coordinates[0] ];
   const stopPoints = [ 0 ];
   for (let i = 0; i < coordinates.length - 1; i++) {
-    const p1 = coordinates[i];
-    const p2 = coordinates[i + 1];
-    // Mirror the end points so the curve leaves the first stop and reaches
-    // the last one smoothly.
-    const p0 = coordinates[i - 1] || [ 2 * p1[0] - p2[0], 2 * p1[1] - p2[1] ];
-    const p3 = coordinates[i + 2] || [ 2 * p2[0] - p1[0], 2 * p2[1] - p1[1] ];
-    const same = p1[0] === p2[0] && p1[1] === p2[1];
-    for (let s = 1; s <= samples; s++) {
-      path.push(same ? p2 : catmullRom(p0, p1, p2, p3, s / samples));
-    }
+    const p0 = coordinates[i];
+    const p1 = coordinates[i + 1];
+    const handle = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * flow;
+    const c1 = [ p0[0] + dirs[i][0] * handle, p0[1] + dirs[i][1] * handle ];
+    const c2 = [ p1[0] - dirs[i + 1][0] * handle, p1[1] - dirs[i + 1][1] * handle ];
+    for (let step = 1; step <= samples; step++) path.push(bezier(p0, c1, c2, p1, step / samples));
     stopPoints.push(path.length - 1);
   }
   return { path, stopPoints };

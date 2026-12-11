@@ -18,7 +18,7 @@ module ShowsHelper
 
   # Stops for the tour map on the archive pages (app/javascript/tour_map.js),
   # in date order. `start`/`end` let the map group shows into tours, and
-  # `setlist` matches the "setlist!" callout in shows/_shows_table. Shows without coordinates are left off the map.
+  # `setlist` and `comments` match the callouts in shows/_shows_table. Shows without coordinates are left off the map.
   def tour_map_stops(shows)
     shows.select { |show| show.latitude.present? && show.longitude.present? }
          .sort_by { |show| [ show.date, show.id ] }
@@ -32,6 +32,7 @@ module ShowsHelper
         start: show.date.iso8601,
         end: show.enddate&.iso8601,
         setlist: show.setlistings.first&.song.present?,
+        comments: show.posts.count(&:visible?),
         url: show_path(show)
       }
     end

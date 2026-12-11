@@ -14,10 +14,9 @@ import {
 } from "./tour_map/route";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
-// One color per tour, in order; they repeat after the last. One-off shows
-// (no other show within a couple of days) are dark dots with no line.
-const TOUR_COLORS = [ "#d7191c", "#2b83ba", "#1a9641", "#e66101", "#7b3294", "#00898a", "#c51b7d", "#8c510a" ];
-const SINGLE_COLOR = "#333";
+// Each tour, and each one-off show (no other show within a couple of days,
+// so just a dot), takes the next color in order; they repeat after the last.
+const COLORS = [ "#d7191c", "#2b83ba", "#1a9641", "#e66101", "#7b3294", "#00898a", "#c51b7d", "#8c510a" ];
 
 function featureCollection(features) {
   return { type: "FeatureCollection", features };
@@ -28,11 +27,10 @@ function featureCollection(features) {
 // one-off show gets a short beat of its own, so everything appears in date
 // order.
 function buildTimeline(stops, coordinates) {
-  let tourNumber = 0;
-  const items = groupIntoTours(stops).map((indexes) => {
-    if (indexes.length === 1) return { indexes, color: SINGLE_COLOR, single: true };
+  const items = groupIntoTours(stops).map((indexes, number) => {
+    const color = COLORS[number % COLORS.length];
+    if (indexes.length === 1) return { indexes, color, single: true };
     const { path, stopPoints } = smoothPath(indexes.map((i) => coordinates[i]));
-    const color = TOUR_COLORS[tourNumber++ % TOUR_COLORS.length];
     return { indexes, path, stopPoints, cumulative: cumulativeLengths(path), color, single: false };
   });
 
@@ -90,12 +88,15 @@ function popupContent(stop, { link }) {
   if (link) venue.href = stop.url;
   venue.textContent = stop.venue;
   const lines = [ venue ];
-  if (stop.setlist) {
+  const badges = [];
+  if (stop.setlist) badges.push("setlist!");
+  if (stop.comments > 0) badges.push(`${stop.comments} ${stop.comments === 1 ? "comment" : "comments"}!`);
+  badges.forEach((text) => {
     const badge = document.createElement("span");
     badge.className = "callout";
-    badge.textContent = "setlist!";
+    badge.textContent = text;
     lines.push(" ", badge);
-  }
+  });
   const city = document.createElement("div");
   city.textContent = stop.place;
   const date = document.createElement("div");
