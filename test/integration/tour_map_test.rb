@@ -17,8 +17,20 @@ class TourMapTest < ActionDispatch::IntegrationTest
     stops = JSON.parse(map["data-stops"])
     assert_equal [ "Scala", "La Cigale" ], stops.map { |stop| stop["venue"] }
     assert_equal({ "lat" => 51.53, "lng" => -0.12, "venue" => "Scala", "place" => "London, United Kingdom",
-                   "date" => "May 2, 2024", "url" => show_path(earlier) }, stops.first)
+                   "date" => "May 2, 2024", "start" => "2024-05-02", "end" => nil, "setlist" => false,
+                   "url" => show_path(earlier) }, stops.first)
     assert_equal show_path(later), stops.last["url"]
+  end
+
+  test "flags shows that have a setlist" do
+    show = Show.create!(city: "Paris", country: "France", venue: "La Cigale", date: Date.new(2024, 5, 4),
+                        latitude: 48.88, longitude: 2.34)
+    show.setlistings.create!(song: Song.create!(title: "Furr"), position: 1)
+
+    get show_year_path(2024)
+
+    stops = JSON.parse(css_select(".tour-map").first["data-stops"])
+    assert_equal true, stops.first["setlist"]
   end
 
   test "no map when no show that year has coordinates" do

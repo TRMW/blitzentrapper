@@ -78,8 +78,12 @@ $show-padding: 10px;
 
 .tour-map__popup {
   font: 13px/1.4 Arial, sans-serif;
+}
 
-  a {
-    font-weight: bold;
-  }
+.tour-map__popup__venue {
+  font-weight: bold;
+}
+
+.tour-map__popup__date {
+  color: #666;
 }

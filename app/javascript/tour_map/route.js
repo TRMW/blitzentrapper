@@ -64,3 +64,97 @@ export function partialRoute(coordinates, cumulative, progress) {
 export function animationDuration(stopCount) {
   return Math.min(9000, Math.max(2500, stopCount * 150));
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function dayNumber(isoDate) {
+  const [ y, m, d ] = isoDate.split("-").map(Number);
+  return Date.UTC(y, m - 1, d) / DAY_MS;
+}
+
+// Splits date-ordered stops into runs where each show starts within
+// `maxGapDays` of the previous one ending: a tour. Returns arrays of stop
+// indexes; a run of one is a one-off show.
+export function groupIntoTours(stops, maxGapDays = 2) {
+  const groups = [];
+  stops.forEach((stop, index) => {
+    const current = groups[groups.length - 1];
+    if (current) {
+      const previous = stops[current[current.length - 1]];
+      const gap = dayNumber(stop.start) - dayNumber(previous.end || previous.start);
+      if (gap <= maxGapDays) {
+        current.push(index);
+        return;
+      }
+    }
+    groups.push([ index ]);
+  });
+  return groups;
+}
+
+// A gentle arc between two points, bowing to the left of the direction of
+// travel by `bend` of the distance between them.
+function arc(a, b, samples, bend = 0.18) {
+  const [ x1, y1 ] = a;
+  const [ x2, y2 ] = b;
+  const cx = (x1 + x2) / 2 - (y2 - y1) * bend;
+  const cy = (y1 + y2) / 2 + (x2 - x1) * bend;
+  const points = [];
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples;
+    const u = 1 - t;
+    points.push([
+      u * u * x1 + 2 * u * t * cx + t * t * x2,
+      u * u * y1 + 2 * u * t * cy + t * t * y2,
+    ]);
+  }
+  return points;
+}
+
+// Centripetal Catmull-Rom point between p1 and p2 (alpha 0.5 avoids loops and
+// overshoot on uneven spacing).
+function catmullRom(p0, p1, p2, p3, t) {
+  const knot = (a, b, ti) => ti + Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]) ** 0.5, 1e-6);
+  const t0 = 0;
+  const t1 = knot(p0, p1, t0);
+  const t2 = knot(p1, p2, t1);
+  const t3 = knot(p2, p3, t2);
+  const tt = t1 + (t2 - t1) * t;
+  const lerp = (a, b, ta, tb) => {
+    const w = tb === ta ? 0 : (tt - ta) / (tb - ta);
+    return [ a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w ];
+  };
+  const a1 = lerp(p0, p1, t0, t1);
+  const a2 = lerp(p1, p2, t1, t2);
+  const a3 = lerp(p2, p3, t2, t3);
+  const b1 = lerp(a1, a2, t0, t2);
+  const b2 = lerp(a2, a3, t1, t3);
+  return lerp(b1, b2, t1, t2);
+}
+
+// A smooth curve through a tour's stops. Returns the curve's points and, for
+// each stop, the index of its point on the curve, so the animation knows when
+// the line has reached it.
+export function smoothPath(coordinates, samples = 16) {
+  if (coordinates.length < 2) return { path: coordinates.slice(), stopPoints: coordinates.map((_, i) => i) };
+  if (coordinates.length === 2) {
+    return { path: arc(coordinates[0], coordinates[1], samples), stopPoints: [ 0, samples ] };
+  }
+
+  const path = [ coordinates[0] ];
+  const stopPoints = [ 0 ];
+  for (let i = 0; i < coordinates.length - 1; i++) {
+    const p1 = coordinates[i];
+    const p2 = coordinates[i + 1];
+    // Mirror the end points so the curve leaves the first stop and reaches
+    // the last one smoothly.
+    const p0 = coordinates[i - 1] || [ 2 * p1[0] - p2[0], 2 * p1[1] - p2[1] ];
+    const p3 = coordinates[i + 2] || [ 2 * p2[0] - p1[0], 2 * p2[1] - p1[1] ];
+    const same = p1[0] === p2[0] && p1[1] === p2[1];
+    for (let s = 1; s <= samples; s++) {
+      path.push(same ? p2 : catmullRom(p0, p1, p2, p3, s / samples));
+    }
+    stopPoints.push(path.length - 1);
+  }
+  return { path, stopPoints };
+}
