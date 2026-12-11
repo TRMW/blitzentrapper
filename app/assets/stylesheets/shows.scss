@@ -91,3 +91,13 @@ $show-padding: 10px;
 .city-history {
   margin-top: 40px;
 }
+
+// Boxes come from the forum's .pagination styles.
+.year-pager {
+  margin-top: 40px;
+
+  > .year-pager__next {
+    margin-left: auto;
+    margin-right: 0;
+  }
+}

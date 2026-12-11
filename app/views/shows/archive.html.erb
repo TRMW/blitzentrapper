@@ -16,7 +16,7 @@
   <h1><%= @year %></h1>
 
   <% if @shows_months.empty? %>
-    <p>Woops, looks like we haven’t played any shows (yet!!) in <strong><%= @year %></strong>. Try selecting a different year.</p>
+    <p>Woops, looks like we didn’t play any shows in <strong><%= @year %></strong>. Try selecting a different year.</p>
   <% else %>
     <% @shows_months.sort.each do |month, shows| %>
       <h2><%= month.strftime("%B") %></h2>
@@ -24,4 +24,13 @@
       <%= render partial: "shows_table", locals: { shows: shows } %>
     <% end %>
   <% end %>
+
+  <nav class="pagination year-pager" aria-label="Other years">
+    <% if @years.include?(@year - 1) %>
+      <%= link_to "← #{@year - 1}", show_year_path(@year - 1), class: "year-pager__prev", rel: "prev" %>
+    <% end %>
+    <% if @years.include?(@year + 1) %>
+      <%= link_to "#{@year + 1} →", show_year_path(@year + 1), class: "year-pager__next", rel: "next" %>
+    <% end %>
+  </nav>
 </div>
