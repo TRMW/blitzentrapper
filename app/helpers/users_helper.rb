@@ -22,28 +22,23 @@ module UsersHelper
     avatar_class = avatar_size == :tiny ? "avatar-image avatar-image--tiny" : "avatar-image"
     box = AVATAR_SIZES[avatar_size == :tiny ? :tiny : :default]
 
-    if user.fbid?
-      # Facebook profile pictures are square.
-      if avatar_size == :tiny
-        link_to image_tag("https://graph.facebook.com/#{user.fbid}/picture", class: avatar_class, width: box, height: box), user_path(user)
-      else
-        link_to image_tag("https://graph.facebook.com/#{user.fbid}/picture?type=large", class: avatar_class, width: box, height: box), user_path(user)
+    # Former Facebook login users used to show their Facebook profile picture
+    # here, but Facebook now answers token-less picture requests with a grey
+    # silhouette, so they get an uploaded avatar (or one imported by
+    # `bin/rails facebook_avatars:import`) like everyone else.
+    if user.avatar.attached?
+      begin
+        image_path = user.avatar.variant(resize: "#{box}x#{box}")
+        dimensions = avatar_dimensions(user.avatar.blob, box)
+      rescue ActiveStorage::InvariableError
+        # Some old Paperclip attachments (BMPs, animated GIFs) seem to barf when
+        # generating variants, so fall back to unresized
+        image_path = user.avatar
+        dimensions = avatar_dimensions(user.avatar.blob)
       end
+      link_to image_tag(image_path, class: avatar_class, **dimensions.to_h), user_path(user)
     else
-      if user.avatar.attached?
-        begin
-          image_path = user.avatar.variant(resize: "#{box}x#{box}")
-          dimensions = avatar_dimensions(user.avatar.blob, box)
-        rescue ActiveStorage::InvariableError
-          # Some old Paperclip attachments (BMPs, animated GIFs) seem to barf when
-          # generating variants, so fall back to unresized
-          image_path = user.avatar
-          dimensions = avatar_dimensions(user.avatar.blob)
-        end
-        link_to image_tag(image_path, class: avatar_class, **dimensions.to_h), user_path(user)
-      else
-        link_to image_tag(DEFAULT_AVATAR, class: avatar_class, **DEFAULT_AVATAR_DIMENSIONS), user_path(user)
-      end
+      link_to image_tag(DEFAULT_AVATAR, class: avatar_class, **DEFAULT_AVATAR_DIMENSIONS), user_path(user)
     end
   end
 
