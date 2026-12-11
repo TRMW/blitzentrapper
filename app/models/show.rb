@@ -58,15 +58,7 @@ class Show < ActiveRecord::Base
     return true unless coordinates? && other.coordinates?
 
     coords = [ latitude, longitude, other.latitude, other.longitude ]
-    distance_km(*coords.map(&:to_f)) <= SAME_CITY_KM
-  end
-
-  def distance_km(lat1, lng1, lat2, lng2)
-    rad = Math::PI / 180
-    a = Math.sin((lat2 - lat1) * rad / 2)**2 +
-      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
-      Math.sin((lng2 - lng1) * rad / 2)**2
-    6371 * 2 * Math.asin(Math.sqrt(a))
+    Show.distance_km(*coords.map(&:to_f)) <= SAME_CITY_KM
   end
 
   def should_use_blanks?(options)
@@ -188,11 +180,27 @@ class Show < ActiveRecord::Base
     show.country = received_show["venue"]["country"]
     show.region = received_show["venue"]["region"]
     lat, lng = received_show["venue"].values_at("latitude", "longitude")
-    # Bandsintown sends 0,0 for venues it can't place: keep what we have.
-    return unless real_coordinates?(lat, lng)
+    # Bandsintown sends 0,0 for venues it can't place. Keep coordinates we
+    # already have, or else look the venue up on OpenStreetMap.
+    unless real_coordinates?(lat, lng)
+      return if show.coordinates?
+
+      lat, lng = VenueGeocoder.locate(venue: show.venue, city: show.city,
+                                      region: show.region, country: show.country)
+      return if lat.nil?
+    end
 
     show.latitude = lat
     show.longitude = lng
+  end
+
+  # Great-circle distance in km.
+  def self.distance_km(lat1, lng1, lat2, lng2)
+    rad = Math::PI / 180
+    a = Math.sin((lat2 - lat1) * rad / 2)**2 +
+      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+      Math.sin((lng2 - lng1) * rad / 2)**2
+    6371 * 2 * Math.asin(Math.sqrt(a))
   end
 
   # 0,0 ("Null Island", off West Africa) means the venue was never placed.

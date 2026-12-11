@@ -65,10 +65,38 @@ class ShowBandsintownTest < ActiveSupport::TestCase
                         latitude: 42.35, longitude: -71.13)
     unplaced = event(1).tap { |e| e["venue"].merge!("latitude" => "0.0", "longitude" => "0.0") }
 
-    with_response([ unplaced ]) { Show.get_shows }
+    no_lookup = ->(**) { flunk "looked up a show that already had coordinates" }
+    VenueGeocoder.stub(:locate, no_lookup) { with_response([ unplaced ]) { Show.get_shows } }
 
     assert_in_delta 42.35, show.reload.latitude.to_f
     assert_in_delta(-71.13, show.longitude.to_f)
+  end
+
+  test "looks up a new show's venue when Bandsintown sends 0,0" do
+    unplaced = event(1, venue: "Great Scott", city: "Allston")
+    unplaced["venue"].merge!("latitude" => "0.0", "longitude" => "0.0", "region" => "MA")
+    asked = nil
+    lookup = lambda do |**args|
+      asked = args
+      [ 42.3501, -71.1306 ]
+    end
+
+    VenueGeocoder.stub(:locate, lookup) { with_response([ unplaced ]) { Show.get_shows } }
+
+    show = Show.find_by!(bit_id: 1)
+    assert_equal({ venue: "Great Scott", city: "Allston", region: "MA", country: "United States" }, asked)
+    assert_in_delta 42.3501, show.latitude.to_f
+    assert_in_delta(-71.1306, show.longitude.to_f)
+  end
+
+  test "imports the show without coordinates when the lookup finds nothing" do
+    unplaced = event(1).tap { |e| e["venue"].merge!("latitude" => "0", "longitude" => "0") }
+
+    VenueGeocoder.stub(:locate, nil) { with_response([ unplaced ]) { Show.get_shows } }
+
+    show = Show.find_by!(bit_id: 1)
+    assert_nil show.latitude
+    assert_not show.coordinates?
   end
 
   test "sends the API key and date to Bandsintown" do

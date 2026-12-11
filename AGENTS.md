@@ -64,6 +64,7 @@ Shows come from the Bandsintown events API (`Show.get_shows`). Admins can run it
 - `BANDSINTOWN_APP_ID` must be the API key Bandsintown issued for the artist (Bandsintown for Artists > Settings > General > Get API Key). Any other value gets a 403.
 - `BANDSINTOWN_SYNC_SCHEDULE` (optional) is the crontab Sentry expects; keep it equal to the cron service's schedule.
 - Shows marked `manual` are never overwritten by the sync.
+- Bandsintown sends 0,0 for venues it can't place. The sync then keeps a show's existing coordinates, or looks the venue (else the city) up on OpenStreetMap Nominatim (`VenueGeocoder`, one request a second).
 
 ### Gotchas
 
