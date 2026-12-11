@@ -16,7 +16,7 @@
       <%= render partial: "shows_table", locals: { shows: shows } %>
     <% end %>
 
-    <nav class="year-pager" aria-label="Past shows">
+    <nav class="pagination year-pager" aria-label="Past shows">
       <%= link_to "Browse past shows →", archive_index_path, class: "year-pager__next" %>
     </nav>
   <% end %>

@@ -92,12 +92,12 @@ $show-padding: 10px;
   margin-top: 40px;
 }
 
+// Boxes come from the forum's .pagination styles.
 .year-pager {
-  display: flex;
   margin-top: 40px;
-  font-weight: bold;
 
-  .year-pager__next {
+  > .year-pager__next {
     margin-left: auto;
+    margin-right: 0;
   }
 }

@@ -25,7 +25,7 @@
     <% end %>
   <% end %>
 
-  <nav class="year-pager" aria-label="Other years">
+  <nav class="pagination year-pager" aria-label="Other years">
     <% if @years.include?(@year - 1) %>
       <%= link_to "← #{@year - 1}", show_year_path(@year - 1), class: "year-pager__prev", rel: "prev" %>
     <% end %>
