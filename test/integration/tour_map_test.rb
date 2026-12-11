@@ -7,6 +7,8 @@ class TourMapTest < ActionDispatch::IntegrationTest
     earlier = Show.create!(city: "London", country: "United Kingdom", venue: "Scala", date: Date.new(2024, 5, 2),
                            latitude: 51.53, longitude: -0.12)
     Show.create!(city: "Nowhere", region: "OR", venue: "No Coords Hall", date: Date.new(2024, 5, 3))
+    Show.create!(city: "Allston", region: "MA", venue: "Null Island Club", date: Date.new(2024, 5, 3),
+                 latitude: 0, longitude: 0)
     Show.create!(city: "Hidden", venue: "Hidden Club", date: Date.new(2024, 5, 5), latitude: 1, longitude: 1, visible: false)
 
     get show_year_path(2024)

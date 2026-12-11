@@ -60,6 +60,17 @@ class ShowBandsintownTest < ActiveSupport::TestCase
     assert Show.find_by(bit_id: 2)
   end
 
+  test "keeps existing coordinates when Bandsintown sends 0,0" do
+    show = Show.create!(bit_id: 1, venue: "Great Scott", city: "Allston", date: "2027-01-01",
+                        latitude: 42.35, longitude: -71.13)
+    unplaced = event(1).tap { |e| e["venue"].merge!("latitude" => "0.0", "longitude" => "0.0") }
+
+    with_response([ unplaced ]) { Show.get_shows }
+
+    assert_in_delta 42.35, show.reload.latitude.to_f
+    assert_in_delta(-71.13, show.longitude.to_f)
+  end
+
   test "sends the API key and date to Bandsintown" do
     requested = nil
     opener = lambda do |url, **_options|

@@ -20,7 +20,7 @@ module ShowsHelper
   # in date order. `start`/`end` let the map group shows into tours, and
   # `setlist` and `comments` match the callouts in shows/_shows_table. Shows without coordinates are left off the map.
   def tour_map_stops(shows)
-    shows.select { |show| show.latitude.present? && show.longitude.present? }
+    shows.select(&:coordinates?)
          .sort_by { |show| [ show.date, show.id ] }
          .map do |show|
       {

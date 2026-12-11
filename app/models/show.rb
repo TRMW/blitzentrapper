@@ -10,6 +10,10 @@ class Show < ActiveRecord::Base
   scope :today_forward, -> { where("(date >= ? OR enddate >= ?) AND visible = ? AND festival_dupe = ?", Date.today, Date.today, true, false).order(:date) }
   scope :by_year, ->(d) { where("(date >= ? AND date <= ? AND date <= ?) AND visible = ? AND festival_dupe = ?", d, d.end_of_year, Date.today, true, false).order(:date) }
 
+  def coordinates?
+    Show.real_coordinates?(latitude, longitude)
+  end
+
   # Two shows this far apart (km) aren't in the same city, even with the same
   # name: Portland, OR and Portland, ME.
   SAME_CITY_KM = 80
@@ -51,9 +55,9 @@ class Show < ActiveRecord::Base
   private
 
   def near?(other)
-    coords = [ latitude, longitude, other.latitude, other.longitude ]
-    return true if coords.any?(&:nil?)
+    return true unless coordinates? && other.coordinates?
 
+    coords = [ latitude, longitude, other.latitude, other.longitude ]
     distance_km(*coords.map(&:to_f)) <= SAME_CITY_KM
   end
 
@@ -183,8 +187,19 @@ class Show < ActiveRecord::Base
     show.city = received_show["venue"]["city"]
     show.country = received_show["venue"]["country"]
     show.region = received_show["venue"]["region"]
-    show.latitude = received_show["venue"]["latitude"]
-    show.longitude = received_show["venue"]["longitude"]
+    lat, lng = received_show["venue"].values_at("latitude", "longitude")
+    # Bandsintown sends 0,0 for venues it can't place: keep what we have.
+    return unless real_coordinates?(lat, lng)
+
+    show.latitude = lat
+    show.longitude = lng
+  end
+
+  # 0,0 ("Null Island", off West Africa) means the venue was never placed.
+  def self.real_coordinates?(lat, lng)
+    return false if lat.blank? || lng.blank?
+
+    !(lat.to_f.abs < 0.01 && lng.to_f.abs < 0.01)
   end
 
   def self.update_bandsintown_id(show, received_show)
