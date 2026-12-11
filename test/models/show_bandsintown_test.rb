@@ -31,6 +31,12 @@ class ShowBandsintownTest < ActiveSupport::TestCase
     assert_equal "Doug Fir", existing.reload.venue
   end
 
+  test "keeps the API key out of ticket links" do
+    with_response([ event(1) ]) { Show.get_shows }
+
+    assert_not_includes Show.find_by!(bit_id: 1).ticket_link, "secret-key"
+  end
+
   test "counts every new show, not just the first" do
     message = with_response([ event(1), event(2), event(3) ]) { Show.get_shows }
 
@@ -91,7 +97,7 @@ class ShowBandsintownTest < ActiveSupport::TestCase
       },
       "offers" => [
         { "type" => "Tickets", "status" => "available",
-          "url" => "https://www.bandsintown.com/t/#{id}?came_from=267" }
+          "url" => "https://www.bandsintown.com/t/#{id}?app_id=secret-key&came_from=267&" }
       ]
     }
   end

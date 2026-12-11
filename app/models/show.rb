@@ -129,10 +129,22 @@ class Show < ActiveRecord::Base
 
     return unless ticket_offer
 
-    url = ticket_offer["url"]
-    separator = url.include?("?") ? "&" : "?"
-    show.ticket_link = "#{url}#{separator}affil_code=blitzentrapper"
+    show.ticket_link = public_ticket_link(ticket_offer["url"])
     show.status = ticket_offer["status"]
+  end
+
+  # Bandsintown puts our API key in its ticket URLs (?app_id=...). Those
+  # links are shown on the site, so drop the key and add our affiliate code.
+  def self.public_ticket_link(url)
+    uri = URI.parse(url)
+    params = URI.decode_www_form(uri.query.to_s).reject do |key, _|
+      key == "app_id" || key == "affil_code"
+    end
+    params << [ "affil_code", "blitzentrapper" ]
+    uri.query = URI.encode_www_form(params)
+    uri.to_s
+  rescue URI::InvalidURIError
+    url
   end
 
   def self.update_location_info(show, received_show)
