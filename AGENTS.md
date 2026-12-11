@@ -57,6 +57,14 @@ Run `bin/lint` before opening or updating a PR and fix everything it reports. Th
 
 `bin/lint` uses `bundle exec rubocop` when the bundle loads. If your Ruby doesn't match the Gemfile's pinned version, it installs the RuboCop gem versions from `Gemfile.lock` as standalone gems. It runs `yarn install` first if ESLint isn't installed.
 
+### Bandsintown sync
+
+Shows come from the Bandsintown events API (`Show.get_shows`). Admins can run it from "Refresh Shows" on `/shows/admin`, and `bin/rails update_shows` runs it from the command line. In production a separate Railway cron service, `bandsintown-sync`, runs `bin/rails update_shows` nightly (10:00 UTC) and reports Sentry cron check-ins under the monitor `bandsintown-sync`.
+
+- `BANDSINTOWN_APP_ID` must be the API key Bandsintown issued for the artist (Bandsintown for Artists > Settings > General > Get API Key). Any other value gets a 403.
+- `BANDSINTOWN_SYNC_SCHEDULE` (optional) is the crontab Sentry expects; keep it equal to the cron service's schedule.
+- Shows marked `manual` are never overwritten by the sync.
+
 ### Gotchas
 
 - reCAPTCHA is enabled on user signup and contact pages. The injected `RECAPTCHA_SITE_KEY`/`RECAPTCHA_SECRET_KEY` are for the production domain, not localhost. To create users locally, use `bin/rails console` (e.g. `User.new(login: "name", email: "e@x.com", password: "pw").save!`).

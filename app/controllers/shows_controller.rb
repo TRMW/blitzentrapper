@@ -102,7 +102,7 @@ class ShowsController < ApplicationController
   # message instead of a 500 page.
   BANDSINTOWN_ERRORS = [
     OpenURI::HTTPError, SocketError, Timeout::Error, SystemCallError,
-    OpenSSL::SSL::SSLError, JSON::ParserError
+    OpenSSL::SSL::SSLError, JSON::ParserError, Show::BandsintownNotConfigured
   ].freeze
 
   def refresh
