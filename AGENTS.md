@@ -65,6 +65,7 @@ Shows come from the Bandsintown events API (`Show.get_shows`). Admins can run it
 - `BANDSINTOWN_SYNC_SCHEDULE` (optional) is the crontab Sentry expects; keep it equal to the cron service's schedule.
 - Shows marked `manual` are never overwritten by the sync.
 - Bandsintown sends 0,0 for venues it can't place. The sync then keeps a show's existing coordinates, or looks the venue (else the city) up on OpenStreetMap Nominatim (`VenueGeocoder`, one request a second).
+- Each run imports past shows as well as upcoming ones (Bandsintown's past list goes back about a year), so shows missed while the sync was down still come in.
 
 ### Gotchas
 

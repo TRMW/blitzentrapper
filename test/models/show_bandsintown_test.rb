@@ -112,6 +112,19 @@ class ShowBandsintownTest < ActiveSupport::TestCase
                  "?app_id=secret-key&date=past", requested
   end
 
+  test "by default imports past shows as well as upcoming ones" do
+    requested = []
+    opener = lambda do |url, **_options|
+      requested << url[/date=(\w+)/, 1]
+      StringIO.new([ event(url.include?("past") ? 1 : 2), event(3) ].to_json)
+    end
+
+    message = URI.stub(:open, opener) { Show.get_shows }
+
+    assert_equal %w[upcoming past], requested
+    assert_equal "Grabbed 3 shows from Bandsintown and created 3 new shows.", message
+  end
+
   test "raises a clear error when the API key is missing" do
     ENV.delete("BANDSINTOWN_APP_ID")
 
