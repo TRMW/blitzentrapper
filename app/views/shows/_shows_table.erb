@@ -8,7 +8,7 @@
             <span class="callout">setlist!</span>
           <% end %>
           <% if (comment_count = show.posts.count(&:visible?)).positive? %>
-            <span class="callout"><%= comment_count %> comments!</span>
+            <span class="callout"><%= pluralize(comment_count, "comment") %>!</span>
           <% end %>
         </div>
         <div class="shows-table__show__info__cell">

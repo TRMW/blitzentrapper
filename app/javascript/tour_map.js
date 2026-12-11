@@ -1,46 +1,108 @@
 // Tour map at the top of the show archive pages (shows/archive.html.erb).
-// Draws a red line through the period's shows in date order. Map tiles come
+// Draws each tour (shows a couple of days apart or less) as a curved line in
+// its own color, in date order, and one-off shows as dots. Map tiles come
 // from OpenFreeMap, which is free and needs no API key.
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   animationDuration,
   cumulativeLengths,
+  groupIntoTours,
   partialRoute,
+  smoothPath,
   unwrapLongitudes,
 } from "./tour_map/route";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
-const ROUTE_COLOR = "#d7191c";
+// Each tour, and each one-off show (no other show within a couple of days,
+// so just a dot), takes the next color in order; they repeat after the last.
+const COLORS = [ "#d7191c", "#2b83ba", "#1a9641", "#e66101", "#7b3294", "#00898a", "#c51b7d", "#8c510a" ];
 
-function lineFeature(coordinates) {
-  return {
-    type: "Feature",
-    properties: {},
-    geometry: { type: "LineString", coordinates },
-  };
+function featureCollection(features) {
+  return { type: "FeatureCollection", features };
 }
 
-function stopsCollection(stops, coordinates) {
-  return {
-    type: "FeatureCollection",
-    features: stops.map((stop, index) => ({
+// Groups the stops into tours and one-off shows and lays them out on one
+// timeline: each tour's line takes time in proportion to its length, and each
+// one-off show gets a short beat of its own, so everything appears in date
+// order.
+function buildTimeline(stops, coordinates) {
+  const items = groupIntoTours(stops).map((indexes, number) => {
+    const color = COLORS[number % COLORS.length];
+    if (indexes.length === 1) return { indexes, color, single: true };
+    const { path, stopPoints } = smoothPath(indexes.map((i) => coordinates[i]));
+    return { indexes, path, stopPoints, cumulative: cumulativeLengths(path), color, single: false };
+  });
+
+  const tourLength = items.reduce((sum, item) => sum + (item.single ? 0 : item.cumulative[item.cumulative.length - 1]), 0);
+  const beat = tourLength > 0 ? tourLength * 0.03 : 1;
+  let offset = 0;
+  items.forEach((item) => {
+    item.weight = item.single ? beat : Math.max(item.cumulative[item.cumulative.length - 1], beat);
+    item.offset = offset;
+    offset += item.weight;
+  });
+  return { items, total: offset };
+}
+
+// The lines drawn and the latest stop reached at `progress` (0 to 1).
+function frameAt(timeline, progress) {
+  const position = Math.min(1, Math.max(0, progress)) * timeline.total;
+  const lines = [];
+  let reached = -1;
+  for (const item of timeline.items) {
+    const local = item.weight === 0 ? 1 : (position - item.offset) / item.weight;
+    if (local <= 0 && progress < 1) break;
+    if (item.single) {
+      reached = item.indexes[0];
+      continue;
+    }
+    const { line, reached: point } = partialRoute(item.path, item.cumulative, progress >= 1 ? 1 : local);
+    lines.push({
       type: "Feature",
-      properties: { index },
-      geometry: { type: "Point", coordinates: coordinates[index] },
-    })),
-  };
+      properties: { color: item.color },
+      geometry: { type: "LineString", coordinates: line },
+    });
+    item.stopPoints.forEach((stopPoint, k) => {
+      if (stopPoint <= point) reached = Math.max(reached, item.indexes[k]);
+    });
+  }
+  return { lines: featureCollection(lines), reached };
 }
 
-function popupContent(stop) {
+function stopsCollection(stops, coordinates, timeline) {
+  const colors = [];
+  timeline.items.forEach((item) => item.indexes.forEach((i) => { colors[i] = item.color; }));
+  return featureCollection(stops.map((stop, index) => ({
+    type: "Feature",
+    properties: { index, color: colors[index] },
+    geometry: { type: "Point", coordinates: coordinates[index] },
+  })));
+}
+
+function popupContent(stop, { link }) {
   const container = document.createElement("div");
   container.className = "tour-map__popup";
-  const venue = document.createElement("a");
-  venue.href = stop.url;
+  const venue = document.createElement(link ? "a" : "strong");
+  venue.className = "tour-map__popup__venue";
+  if (link) venue.href = stop.url;
   venue.textContent = stop.venue;
-  const details = document.createElement("div");
-  details.textContent = `${stop.date} · ${stop.place}`;
-  container.append(venue, details);
+  const lines = [ venue ];
+  const badges = [];
+  if (stop.setlist) badges.push("setlist!");
+  if (stop.comments > 0) badges.push(`${stop.comments} ${stop.comments === 1 ? "comment" : "comments"}!`);
+  badges.forEach((text) => {
+    const badge = document.createElement("span");
+    badge.className = "callout";
+    badge.textContent = text;
+    lines.push(" ", badge);
+  });
+  const city = document.createElement("div");
+  city.textContent = stop.place;
+  const date = document.createElement("div");
+  date.className = "tour-map__popup__date";
+  date.textContent = stop.date;
+  container.append(...lines, city, date);
   return container;
 }
 
@@ -61,12 +123,9 @@ function fitToStops(map, coordinates) {
   });
 }
 
-function addLayers(map, stops, coordinates) {
-  map.addSource("tour-route", { type: "geojson", data: lineFeature([]) });
-  map.addSource("tour-stops", {
-    type: "geojson",
-    data: stopsCollection(stops, coordinates),
-  });
+function addLayers(map, stopFeatures) {
+  map.addSource("tour-route", { type: "geojson", data: featureCollection([]) });
+  map.addSource("tour-stops", { type: "geojson", data: stopFeatures, promoteId: "index" });
 
   map.addLayer({
     id: "tour-route-casing",
@@ -80,7 +139,7 @@ function addLayers(map, stops, coordinates) {
     type: "line",
     source: "tour-route",
     layout: { "line-join": "round", "line-cap": "round" },
-    paint: { "line-color": ROUTE_COLOR, "line-width": 3 },
+    paint: { "line-color": [ "get", "color" ], "line-width": 3 },
   });
   map.addLayer({
     id: "tour-stops",
@@ -88,23 +147,18 @@ function addLayers(map, stops, coordinates) {
     source: "tour-stops",
     filter: [ "<=", [ "get", "index" ], -1 ],
     paint: {
-      "circle-radius": 4,
-      "circle-color": ROUTE_COLOR,
+      "circle-radius": [ "case", [ "boolean", [ "feature-state", "hover" ], false ], 7, 5 ],
+      "circle-color": [ "get", "color" ],
       "circle-stroke-color": "#fff",
       "circle-stroke-width": 1.5,
     },
   });
 }
 
-function showStopsUpTo(map, reached) {
-  map.setFilter("tour-stops", [ "<=", [ "get", "index" ], reached ]);
-}
-
-function animateRoute(map, coordinates) {
-  const cumulative = cumulativeLengths(coordinates);
+function animateRoute(map, timeline, stopCount) {
   const source = map.getSource("tour-route");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const duration = reducedMotion ? 0 : animationDuration(coordinates.length);
+  const duration = reducedMotion ? 0 : animationDuration(stopCount);
   let start = null;
   let lastReached = null;
   let frame = null;
@@ -112,10 +166,10 @@ function animateRoute(map, coordinates) {
   const draw = (timestamp) => {
     if (start === null) start = timestamp;
     const progress = duration === 0 ? 1 : (timestamp - start) / duration;
-    const { line, reached } = partialRoute(coordinates, cumulative, progress);
-    source.setData(lineFeature(line));
+    const { lines, reached } = frameAt(timeline, progress);
+    source.setData(lines);
     if (reached !== lastReached) {
-      showStopsUpTo(map, reached);
+      map.setFilter("tour-stops", [ "<=", [ "get", "index" ], reached ]);
       lastReached = reached;
     }
     if (progress < 1) frame = requestAnimationFrame(draw);
@@ -171,10 +225,11 @@ export function initTourMap(element) {
   map.touchZoomRotate.disableRotation();
   fitToStops(map, coordinates);
 
+  const timeline = buildTimeline(stops, coordinates);
   let cancel = () => {};
   const replay = () => {
     cancel();
-    cancel = animateRoute(map, coordinates);
+    cancel = animateRoute(map, timeline, stops.length);
   };
 
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
@@ -184,19 +239,47 @@ export function initTourMap(element) {
     // Start the attribution collapsed to its (i) button so it doesn't cover
     // the route; MapLibre opens it on first load.
     element.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
-    addLayers(map, stops, coordinates);
+    addLayers(map, stopsCollection(stops, coordinates, timeline));
     replay();
   });
 
+  // Hovering a dot shows the show's details and clicking it opens the show.
+  // Touch screens can't hover, so there a tap shows the details, with a link.
+  const canHover = window.matchMedia("(hover: hover)").matches;
+  const popup = new maplibregl.Popup({ offset: 10, closeButton: !canHover, closeOnClick: !canHover, maxWidth: "240px" });
+  let hovered = null;
+  const setHovered = (index) => {
+    if (hovered !== null) map.setFeatureState({ source: "tour-stops", id: hovered }, { hover: false });
+    hovered = index;
+    if (hovered !== null) map.setFeatureState({ source: "tour-stops", id: hovered }, { hover: true });
+  };
+  const showPopup = (index) => {
+    popup.setLngLat(coordinates[index])
+      .setDOMContent(popupContent(stops[index], { link: !canHover }))
+      .addTo(map);
+  };
+
+  map.on("mousemove", "tour-stops", (event) => {
+    const index = event.features[0].properties.index;
+    map.getCanvas().style.cursor = "pointer";
+    if (!canHover || index === hovered) return;
+    setHovered(index);
+    showPopup(index);
+  });
+  map.on("mouseleave", "tour-stops", () => {
+    map.getCanvas().style.cursor = "";
+    if (!canHover) return;
+    setHovered(null);
+    popup.remove();
+  });
   map.on("click", "tour-stops", (event) => {
     const index = event.features[0].properties.index;
-    new maplibregl.Popup({ offset: 8, closeButton: false })
-      .setLngLat(coordinates[index])
-      .setDOMContent(popupContent(stops[index]))
-      .addTo(map);
+    if (canHover) {
+      window.location.href = stops[index].url;
+    } else {
+      showPopup(index);
+    }
   });
-  map.on("mouseenter", "tour-stops", () => { map.getCanvas().style.cursor = "pointer"; });
-  map.on("mouseleave", "tour-stops", () => { map.getCanvas().style.cursor = ""; });
 
   return map;
 }

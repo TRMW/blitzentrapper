@@ -64,3 +64,111 @@ export function partialRoute(coordinates, cumulative, progress) {
 export function animationDuration(stopCount) {
   return Math.min(9000, Math.max(2500, stopCount * 150));
 }
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function dayNumber(isoDate) {
+  const [ y, m, d ] = isoDate.split("-").map(Number);
+  return Date.UTC(y, m - 1, d) / DAY_MS;
+}
+
+// Splits date-ordered stops into runs where each show starts within
+// `maxGapDays` of the previous one ending: a tour. Returns arrays of stop
+// indexes; a run of one is a one-off show.
+export function groupIntoTours(stops, maxGapDays = 2) {
+  const groups = [];
+  stops.forEach((stop, index) => {
+    const current = groups[groups.length - 1];
+    if (current) {
+      const previous = stops[current[current.length - 1]];
+      const gap = dayNumber(stop.start) - dayNumber(previous.end || previous.start);
+      if (gap <= maxGapDays) {
+        current.push(index);
+        return;
+      }
+    }
+    groups.push([ index ]);
+  });
+  return groups;
+}
+
+// A gentle arc between two points, bowing to the left of the direction of
+// travel by `bend` of the distance between them.
+function arc(a, b, samples, bend = 0.25) {
+  const [ x1, y1 ] = a;
+  const [ x2, y2 ] = b;
+  const cx = (x1 + x2) / 2 - (y2 - y1) * bend;
+  const cy = (y1 + y2) / 2 + (x2 - x1) * bend;
+  const points = [];
+  for (let i = 0; i <= samples; i++) {
+    const t = i / samples;
+    const u = 1 - t;
+    points.push([
+      u * u * x1 + 2 * u * t * cx + t * t * x2,
+      u * u * y1 + 2 * u * t * cy + t * t * y2,
+    ]);
+  }
+  return points;
+}
+
+function rotate([ x, y ], radians) {
+  const c = Math.cos(radians);
+  const sn = Math.sin(radians);
+  return [ x * c - y * sn, x * sn + y * c ];
+}
+
+function scaleTo(vector, length) {
+  const current = Math.hypot(vector[0], vector[1]);
+  return current === 0 ? [ 0, 0 ] : [ vector[0] / current * length, vector[1] / current * length ];
+}
+
+// Unit directions for a flowing curve through the stops: at each stop the
+// line runs parallel to the chord from the stop before to the stop after. At
+// the ends it leans off the first and last legs so those bow too.
+function directions(points, endLean = 0.5) {
+  const last = points.length - 1;
+  return points.map((p, i) => {
+    let d;
+    if (i === 0) d = rotate([ points[1][0] - p[0], points[1][1] - p[1] ], endLean);
+    else if (i === last) d = rotate([ p[0] - points[i - 1][0], p[1] - points[i - 1][1] ], -endLean);
+    else d = [ points[i + 1][0] - points[i - 1][0], points[i + 1][1] - points[i - 1][1] ];
+    return scaleTo(d, 1);
+  });
+}
+
+function bezier(p0, c1, c2, p1, t) {
+  const u = 1 - t;
+  const a = u * u * u;
+  const b = 3 * u * u * t;
+  const c = 3 * u * t * t;
+  const d = t * t * t;
+  return [ a * p0[0] + b * c1[0] + c * c2[0] + d * p1[0], a * p0[1] + b * c1[1] + c * c2[1] + d * p1[1] ];
+}
+
+// A smooth, flowing curve through a tour's stops. Returns the curve's points
+// and, for each stop, the index of its point on the curve, so the animation
+// knows when the line has reached it.
+export function smoothPath(coordinates, samples = 16) {
+  if (coordinates.length < 2) return { path: coordinates.slice(), stopPoints: coordinates.map((_, i) => i) };
+  if (coordinates.length === 2) {
+    return { path: arc(coordinates[0], coordinates[1], samples), stopPoints: [ 0, samples ] };
+  }
+
+  // Each leg is a cubic Bézier whose handles follow those directions and are
+  // a fixed share (`flow`) of that leg's own length, so long legs swing wide
+  // and short hops stay tight instead of looping.
+  const flow = 0.4;
+  const dirs = directions(coordinates);
+  const path = [ coordinates[0] ];
+  const stopPoints = [ 0 ];
+  for (let i = 0; i < coordinates.length - 1; i++) {
+    const p0 = coordinates[i];
+    const p1 = coordinates[i + 1];
+    const handle = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) * flow;
+    const c1 = [ p0[0] + dirs[i][0] * handle, p0[1] + dirs[i][1] * handle ];
+    const c2 = [ p1[0] - dirs[i + 1][0] * handle, p1[1] - dirs[i + 1][1] * handle ];
+    for (let step = 1; step <= samples; step++) path.push(bezier(p0, c1, c2, p1, step / samples));
+    stopPoints.push(path.length - 1);
+  }
+  return { path, stopPoints };
+}
