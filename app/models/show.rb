@@ -10,6 +10,23 @@ class Show < ActiveRecord::Base
   scope :today_forward, -> { where("(date >= ? OR enddate >= ?) AND visible = ? AND festival_dupe = ?", Date.today, Date.today, true, false).order(:date) }
   scope :by_year, ->(d) { where("(date >= ? AND date <= ? AND date <= ?) AND visible = ? AND festival_dupe = ?", d, d.end_of_year, Date.today, true, false).order(:date) }
 
+  # Two shows this far apart (km) aren't in the same city, even with the same
+  # name: Portland, OR and Portland, ME.
+  SAME_CITY_KM = 80
+
+  # Other shows already played in this show's city, newest first.
+  def past_shows_in_same_city
+    return Show.none if city.blank?
+
+    candidates = Show.where(visible: true, festival_dupe: false)
+      .where("LOWER(TRIM(city)) = ?", city.strip.downcase)
+      .where("date < ?", Date.today)
+      .where.not(id: id)
+      .includes(:posts, setlistings: :song)
+      .order(date: :desc, id: :desc)
+    candidates.select { |show| near?(show) }
+  end
+
   # Returns saved setlistings plus in-memory blank setlistings to fill up to 25 total
   # This provides a UI-friendly view with blank rows for users to fill in without
   # persisting empty rows to the database
@@ -32,6 +49,21 @@ class Show < ActiveRecord::Base
   end
 
   private
+
+  def near?(other)
+    coords = [ latitude, longitude, other.latitude, other.longitude ]
+    return true if coords.any?(&:nil?)
+
+    distance_km(*coords.map(&:to_f)) <= SAME_CITY_KM
+  end
+
+  def distance_km(lat1, lng1, lat2, lng2)
+    rad = Math::PI / 180
+    a = Math.sin((lat2 - lat1) * rad / 2)**2 +
+      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+      Math.sin((lng2 - lng1) * rad / 2)**2
+    6371 * 2 * Math.asin(Math.sqrt(a))
+  end
 
   def should_use_blanks?(options)
     options[:include] && options[:include][:setlistings]
