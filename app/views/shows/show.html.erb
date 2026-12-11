@@ -100,7 +100,7 @@
   <% if (past_shows = @show.past_shows_in_same_city).any? %>
     <section class="city-history">
       <h2>Past shows in <%= @show.city %></h2>
-      <%= render partial: "shows_table", locals: { shows: past_shows, include_year?: true } %>
+      <%= render partial: "shows_table", locals: { shows: past_shows, include_year?: true, hide_place?: true } %>
     </section>
   <% end %>
 </div>

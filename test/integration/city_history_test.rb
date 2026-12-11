@@ -29,6 +29,7 @@ class CityHistoryTest < ActionDispatch::IntegrationTest
     assert_select ".city-history a[href=?]", show_path(newer)
     assert_select ".city-history a[href=?]", show_path(older)
     assert_select ".city-history", text: /2009/
+    assert_select ".city-history", text: /Portland, OR/, count: 0
   end
 
   test "show page has no city history when it's the only show there" do
