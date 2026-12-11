@@ -24,7 +24,7 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "build": "esbuild app/javascript/setlist.jsx app/javascript/tour_map.js --bundle --minify --jsx=automatic --target=es2020 --outdir=app/assets/builds && esbuild node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs --bundle --minify --format=iife --target=es2020 --outfile=app/assets/builds/maplibre-gl-worker.js",
+    "build": "esbuild app/javascript/setlist.jsx app/javascript/tour_map.js app/javascript/setlistfm_badges.js --bundle --minify --jsx=automatic --target=es2020 --outdir=app/assets/builds && esbuild node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs --bundle --minify --format=iife --target=es2020 --outfile=app/assets/builds/maplibre-gl-worker.js",
     "test": "vitest run"
   }
 }

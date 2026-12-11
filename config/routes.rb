@@ -23,6 +23,7 @@ Blitzen::Application.routes.draw do
   get "shows/admin" => "shows#admin", :as => :shows_admin
   get "shows/archive" => "shows#archive_index", :as => :archive_index
   get "shows/archive/:year" => "shows#year", :as => :show_year
+  get "shows/archive/:year/setlistfm" => "shows#year_setlistfm", :as => :show_year_setlistfm
   post "shows/search" => "shows#search"
   get "shows/:id/setlistfm" => "shows#setlistfm", :as => :show_setlistfm
   get "shows/edit_setlist/:id" => "shows#edit_setlist", :as => :edit_setlist

@@ -180,3 +180,67 @@ export function groupColor(n) {
   const hue = Math.round((n * 137.508) % 360);
   return `hsl(${hue}, 75%, 44%)`;
 }
+
+// Lays the tours and one-off shows out on one timeline in date order, one
+// step per show: each step ends with that show's dot appearing. Within a tour
+// the step draws the line to the stop before its dot appears; for a one-off
+// show, or a tour's first stop, it's a short pause.
+export function buildTimeline(stops, coordinates) {
+  let offset = 0;
+  const items = groupIntoTours(stops).map((indexes, number) => {
+    // Every tour and every one-off show gets a color of its own.
+    const item = { indexes, color: groupColor(number), offset, steps: indexes.length };
+    if (indexes.length > 1) {
+      const { path, stopPoints } = smoothPath(indexes.map((i) => coordinates[i]));
+      Object.assign(item, { path, stopPoints, cumulative: cumulativeLengths(path) });
+    }
+    offset += item.steps;
+    return item;
+  });
+  return { items, total: offset };
+}
+
+// The tour lines drawn at `progress` (0 to 1) and the latest stop whose dot
+// is showing (-1 for none). Stops are numbered in date order, so every stop
+// up to `reached` is showing.
+export function frameAt(timeline, progress) {
+  const position = Math.min(1, Math.max(0, progress)) * timeline.total;
+  const lines = [];
+  let reached = -1;
+  for (const item of timeline.items) {
+    // Steps since this item's first dot appeared.
+    const local = position - item.offset - 1;
+    if (local < 0) break;
+    reached = item.indexes[0];
+    if (!item.path) continue;
+
+    const legs = item.steps - 1;
+    const done = Math.min(local, legs);
+    const leg = Math.floor(done);
+    reached = item.indexes[leg];
+    const { path, stopPoints, cumulative } = item;
+    const total = cumulative[cumulative.length - 1];
+    let distance = total;
+    if (leg < legs) {
+      const from = cumulative[stopPoints[leg]];
+      distance = from + (done - leg) * (cumulative[stopPoints[leg + 1]] - from);
+    }
+    const { line } = partialRoute(path, cumulative, total > 0 ? distance / total : 1);
+    lines.push({
+      type: "Feature",
+      properties: { color: item.color },
+      geometry: { type: "LineString", coordinates: line },
+    });
+  }
+  return { lines, reached };
+}
+
+// A dot's size while it pops in, `t` from 0 to 1 of the pop: it grows from
+// nothing, overshoots its full size a little, and settles back.
+export function popScale(t) {
+  if (t >= 1) return 1;
+  if (t <= 0) return 0;
+  const overshoot = 1.70158;
+  const u = t - 1;
+  return 1 + (overshoot + 1) * u * u * u + overshoot * u * u;
+}

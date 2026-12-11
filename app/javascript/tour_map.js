@@ -6,11 +6,9 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import {
   animationDuration,
-  cumulativeLengths,
-  groupColor,
-  groupIntoTours,
-  partialRoute,
-  smoothPath,
+  buildTimeline,
+  frameAt,
+  popScale,
   unwrapLongitudes,
 } from "./tour_map/route";
 
@@ -18,56 +16,6 @@ const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 
 function featureCollection(features) {
   return { type: "FeatureCollection", features };
-}
-
-// Groups the stops into tours and one-off shows and lays them out on one
-// timeline: each tour's line takes time in proportion to its length, and each
-// one-off show gets a short beat of its own, so everything appears in date
-// order.
-function buildTimeline(stops, coordinates) {
-  const items = groupIntoTours(stops).map((indexes, number) => {
-    // Every tour and every one-off show (no other show within a couple of
-    // days, so just a dot) gets a color of its own.
-    const color = groupColor(number);
-    if (indexes.length === 1) return { indexes, color, single: true };
-    const { path, stopPoints } = smoothPath(indexes.map((i) => coordinates[i]));
-    return { indexes, path, stopPoints, cumulative: cumulativeLengths(path), color, single: false };
-  });
-
-  const tourLength = items.reduce((sum, item) => sum + (item.single ? 0 : item.cumulative[item.cumulative.length - 1]), 0);
-  const beat = tourLength > 0 ? tourLength * 0.03 : 1;
-  let offset = 0;
-  items.forEach((item) => {
-    item.weight = item.single ? beat : Math.max(item.cumulative[item.cumulative.length - 1], beat);
-    item.offset = offset;
-    offset += item.weight;
-  });
-  return { items, total: offset };
-}
-
-// The lines drawn and the latest stop reached at `progress` (0 to 1).
-function frameAt(timeline, progress) {
-  const position = Math.min(1, Math.max(0, progress)) * timeline.total;
-  const lines = [];
-  let reached = -1;
-  for (const item of timeline.items) {
-    const local = item.weight === 0 ? 1 : (position - item.offset) / item.weight;
-    if (local <= 0 && progress < 1) break;
-    if (item.single) {
-      reached = item.indexes[0];
-      continue;
-    }
-    const { line, reached: point } = partialRoute(item.path, item.cumulative, progress >= 1 ? 1 : local);
-    lines.push({
-      type: "Feature",
-      properties: { color: item.color },
-      geometry: { type: "LineString", coordinates: line },
-    });
-    item.stopPoints.forEach((stopPoint, k) => {
-      if (stopPoint <= point) reached = Math.max(reached, item.indexes[k]);
-    });
-  }
-  return { lines: featureCollection(lines), reached };
 }
 
 function stopsCollection(stops, coordinates, timeline) {
@@ -147,32 +95,52 @@ function addLayers(map, stopFeatures) {
     source: "tour-stops",
     filter: [ "<=", [ "get", "index" ], -1 ],
     paint: {
-      "circle-radius": [ "case", [ "boolean", [ "feature-state", "hover" ], false ], 7, 5 ],
+      // "scale" grows each dot in as it appears (see animateRoute).
+      "circle-radius": [
+        "*",
+        [ "case", [ "boolean", [ "feature-state", "hover" ], false ], 7, 5 ],
+        [ "coalesce", [ "feature-state", "scale" ], 1 ],
+      ],
       "circle-color": [ "get", "color" ],
       "circle-stroke-color": "#fff",
-      "circle-stroke-width": 1.5,
+      "circle-stroke-width": [ "*", 1.5, [ "min", 1, [ "coalesce", [ "feature-state", "scale" ], 1 ] ] ],
     },
   });
 }
+
+// How long a dot takes to pop in once the line reaches it.
+const POP_DURATION = 450;
 
 function animateRoute(map, timeline, stopCount) {
   const source = map.getSource("tour-route");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const duration = reducedMotion ? 0 : animationDuration(stopCount);
+  const setScale = (index, scale) => map.setFeatureState({ source: "tour-stops", id: index }, { scale });
+  // Dots still popping in, by stop index, with the time each appeared.
+  const popping = new Map();
   let start = null;
-  let lastReached = null;
+  let lastReached = -1;
   let frame = null;
+
+  map.setFilter("tour-stops", [ "<=", [ "get", "index" ], -1 ]);
+  for (let index = 0; index < stopCount; index++) setScale(index, reducedMotion ? 1 : 0);
 
   const draw = (timestamp) => {
     if (start === null) start = timestamp;
     const progress = duration === 0 ? 1 : (timestamp - start) / duration;
     const { lines, reached } = frameAt(timeline, progress);
-    source.setData(lines);
+    source.setData(featureCollection(lines));
     if (reached !== lastReached) {
       map.setFilter("tour-stops", [ "<=", [ "get", "index" ], reached ]);
+      if (!reducedMotion) for (let index = lastReached + 1; index <= reached; index++) popping.set(index, timestamp);
       lastReached = reached;
     }
-    if (progress < 1) frame = requestAnimationFrame(draw);
+    popping.forEach((appeared, index) => {
+      const t = (timestamp - appeared) / POP_DURATION;
+      setScale(index, popScale(t));
+      if (t >= 1) popping.delete(index);
+    });
+    if (progress < 1 || popping.size > 0) frame = requestAnimationFrame(draw);
   };
 
   frame = requestAnimationFrame(draw);
@@ -281,6 +249,13 @@ export function initTourMap(element) {
     }
   });
 
+  // Shows with a setlist on setlist.fm get the "setlist!" badge in their hover
+  // cards too, once setlistfm_badges.js hears back about them.
+  document.addEventListener("setlistfm:badges", ({ detail }) => {
+    stops.forEach((stop) => {
+      if (detail.urls.includes(stop.url)) stop.setlist = true;
+    });
+  });
   return map;
 }
 

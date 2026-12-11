@@ -76,6 +76,16 @@ ul {
   padding: 3px;
 }
 
+// setlist.fm badges that arrive after the page has loaded (tour_map.js)
+.callout--fade-in {
+  animation: callout-fade-in 400ms ease-out both;
+}
+
+@keyframes callout-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 .meta,
 .meta a {
   color: $text-color // was darken(black, 30%), which is black

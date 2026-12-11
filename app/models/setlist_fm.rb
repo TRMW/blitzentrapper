@@ -52,6 +52,73 @@ class SetlistFm
     setlist
   end
 
+  # The shows, from those given, that have a setlist on setlist.fm. Looks
+  # up whole years at a time (a few calls each, cached like single
+  # setlists) so a page of shows doesn't make a call per show. A show
+  # matches a setlist on its date; when several shows share that date
+  # (festivals, SXSW), only the one at the setlist's venue does.
+  def self.shows_with_setlists(shows)
+    return [] unless enabled?
+
+    shows.select(&:date).group_by { |show| show.date.year }.flat_map do |year, list|
+      dates = setlist_dates(year)
+      same_day = list.group_by(&:date)
+      list.select do |show|
+        venues = dates[show.date.iso8601]
+        next false unless venues
+        same_day[show.date].size == 1 || venues.include?(show.venue.to_s.downcase.squish)
+      end
+    end
+  end
+
+  # Dates (ISO 8601) in `year` that have a setlist with songs on
+  # setlist.fm, each with its venues' names in lower case.
+  def self.setlist_dates(year)
+    key = "setlistfm/v1/year/#{year}"
+    cached = Rails.cache.read(key)
+    return cached[:dates] if cached
+
+    dates, ttl = lookup_year(year)
+    Rails.cache.write(key, { dates: dates }, expires_in: ttl)
+    dates
+  end
+
+  # setlist.fm pages its search 20 setlists at a time; a busy year is 5 or so.
+  MAX_YEAR_PAGES = 10
+  # setlist.fm allows 2 calls a second.
+  PAGE_GAP = 0.6
+
+  def self.lookup_year(year)
+    dates = {}
+    (1..MAX_YEAR_PAGES).each do |page|
+      return [ {}, ERROR_TTL ] unless within_daily_limit?
+
+      sleep(PAGE_GAP) if page > 1 && !Rails.env.test?
+      response = get(artistMbid: ARTIST_MBID, year: year, p: page)
+      break if response.is_a?(Net::HTTPNotFound) # no (more) setlists
+      unless response.is_a?(Net::HTTPSuccess)
+        Rails.logger.warn "setlist.fm returned #{response.code} for #{year}, page #{page}"
+        return [ {}, ERROR_TTL ]
+      end
+
+      body = JSON.parse(response.body)
+      body.fetch("setlist", []).each do |data|
+        next if parse(data).songs.empty?
+
+        date = Date.strptime(data["eventDate"].to_s, "%d-%m-%Y").iso8601
+        (dates[date] ||= []) << data.dig("venue", "name").to_s.downcase.squish
+      rescue Date::Error
+        next
+      end
+      break if page * body["itemsPerPage"].to_i >= body["total"].to_i
+    end
+    [ dates, CACHE_TTL ]
+  rescue Net::OpenTimeout, Net::ReadTimeout, SocketError, SystemCallError,
+         OpenSSL::SSL::SSLError, JSON::ParserError => e
+    Rails.logger.warn "setlist.fm lookup failed for #{year}: #{e.class}: #{e.message}"
+    [ {}, ERROR_TTL ]
+  end
+
   def self.lookup(show)
     return [ nil, ERROR_TTL ] unless within_daily_limit?
 
@@ -112,5 +179,5 @@ class SetlistFm
     end
   end
 
-  private_class_method :lookup, :get, :within_daily_limit?, :parse, :best_match
+  private_class_method :lookup, :lookup_year, :get, :within_daily_limit?, :parse, :best_match
 end
