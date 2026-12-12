@@ -22,10 +22,9 @@ module UsersHelper
     avatar_class = avatar_size == :tiny ? "avatar-image avatar-image--tiny" : "avatar-image"
     box = AVATAR_SIZES[avatar_size == :tiny ? :tiny : :default]
 
-    # Former Facebook login users used to show their Facebook profile picture
-    # here, but Facebook now answers token-less picture requests with a grey
-    # silhouette, so they get an uploaded avatar (or one imported by
-    # `bin/rails facebook_avatars:import`) like everyone else.
+    # Former Facebook login users used to show their Facebook profile picture,
+    # but Facebook disabled the forum's app, so they get an uploaded avatar or
+    # the default like everyone else.
     if user.avatar.attached?
       begin
         image_path = user.avatar.variant(resize: "#{box}x#{box}")
