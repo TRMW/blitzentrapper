@@ -124,20 +124,21 @@ describe("Setlist with a setlist.fm setlist", () => {
     expect(screen.getByText("Save Setlist")).toBeTruthy();
   });
 
-  it("shows a loading tab until setlist.fm answers", async () => {
+  it("shows nothing for setlist.fm until its setlist has loaded", async () => {
     let respond;
     vi.stubGlobal("fetch", vi.fn(() => new Promise((resolve) => { respond = resolve; })));
-    render(<Setlist initialShow={emptyShow} allSongs={songs} signedIn={false} setlistfmUrl="/x" />);
+    render(<Setlist initialShow={show} allSongs={songs} signedIn={true} setlistfmUrl="/x" />);
 
-    expect(screen.getByRole("status").textContent).toMatch(/Loading setlist from setlist.fm/);
-    expect(screen.getByRole("tab").getAttribute("aria-busy")).toBe("true");
+    expect(screen.queryByRole("tab")).toBeNull();
+    expect(screen.queryByText(/setlist\.fm/)).toBeNull();
+    expect(screen.getByText("Furr")).toBeTruthy();
 
     respond({ status: 200, json: async () => setlistfm });
-    await waitFor(() => expect(screen.getByText("Wild Mountain Nation")).toBeTruthy());
-    expect(screen.queryByRole("status")).toBeNull();
+    await waitFor(() => expect(screen.getAllByRole("tab")).toHaveLength(2));
+    expect(screen.getAllByRole("tab")[0].getAttribute("aria-selected")).toBe("true");
   });
 
-  it("drops the loading tab when setlist.fm has nothing", async () => {
+  it("shows no tabs when setlist.fm has nothing", async () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ status: 204 }));
     const { container } = render(<Setlist initialShow={emptyShow} allSongs={songs} signedIn={false} setlistfmUrl="/x" />);
 

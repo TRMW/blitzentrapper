@@ -29,6 +29,10 @@ Blitzen::Application.routes.draw do
   get "shows/edit_setlist/:id" => "shows#edit_setlist", :as => :edit_setlist
   get "shows/cancel_setlist/:id" => "shows#cancel_setlist", :as => :cancel_setlist
   post "shows/refresh" => "shows#refresh"
+  # Internet Archive recordings, for admins (Shows::RecordingsController).
+  post "shows/admin/recordings" => "shows/recordings#create", :as => :shows_recordings
+  patch "shows/admin/recordings/:id/hide" => "shows/recordings#hide", :as => :hide_shows_recording
+  patch "shows/admin/recordings/:id/unhide" => "shows/recordings#unhide", :as => :unhide_shows_recording
 
   get "forum/page/:page" => "topics#index"
   post "forum/search" => "topics#search"

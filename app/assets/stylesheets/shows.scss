@@ -101,3 +101,14 @@ $show-padding: 10px;
     margin-right: 0;
   }
 }
+
+// Show edit page: the form for adding an archive.org recording. The label
+// and input look like the show form's fields above; the button sits under
+// the input with the same gap as between the label and the input.
+.add-recording {
+  margin-top: $padding-small;
+
+  input[type=text] {
+    margin-bottom: 8px;
+  }
+}

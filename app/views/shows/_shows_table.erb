@@ -9,6 +9,9 @@
           <% if our_setlist %>
             <span class="callout">setlist!</span>
           <% end %>
+          <% if show.recording? %>
+            <span class="callout">recording!</span>
+          <% end %>
           <% if (comment_count = show.posts.count(&:visible?)).positive? %>
             <span class="callout"><%= pluralize(comment_count, "comment") %>!</span>
           <% end %>

@@ -3,7 +3,7 @@ require "open-uri"
 class ShowsController < ApplicationController
   # What shows/_shows_table reads for each show (setlist and comment callouts).
   # Without it a year's archive runs several queries per show.
-  SHOWS_TABLE_PRELOADS = [ :posts, { setlistings: :song } ].freeze
+  SHOWS_TABLE_PRELOADS = [ :posts, :archive_recordings, { setlistings: :song } ].freeze
 
   before_action :store_location, only: :show
   # setlistfm is data the show page fetches, not a page view.

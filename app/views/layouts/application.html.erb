@@ -21,7 +21,7 @@
       </div>
       <div userbar__actions>
         <% if is_admin %>
-          <%= link_to "shows admin", shows_admin_path %> -
+          <%= link_to "shows", shows_admin_path %> -
           <%= link_to "traffic", traffic_path %> -
           <%= link_to "moderation (#{Post.held.count})", moderation_path %> -
         <% end %>

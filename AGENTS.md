@@ -67,6 +67,16 @@ Shows come from the Bandsintown events API (`Show.get_shows`). Admins can run it
 - Bandsintown sends 0,0 for venues it can't place. The sync then keeps a show's existing coordinates, or looks the venue (else the city) up on OpenStreetMap Nominatim (`VenueGeocoder`, one request a second).
 - Each run imports past shows as well as upcoming ones (Bandsintown's past list goes back about a year), so shows missed while the sync was down still come in.
 
+### Internet Archive recordings
+
+Fans' live recordings (the band has allowed non-commercial taping since 2009) are in the Archive's `BlitzenTrapper` collection. `ArchiveRecording.sync!` copies that collection's metadata and each item's MP3 track list into `archive_recordings`, and matches each item to a show by date (`InternetArchive` is the API client). On show pages, matched recordings play in a "Recording" tab, the first of the setlist widget's tabs (`app/javascript/setlist/SetlistRecording.jsx`), which streams the Archive's MP3s in our own player; archive pages and the tour map get a "recording!" badge.
+
+- `bin/rails update_recordings` runs the sync (Sentry monitor `archive-recordings-sync`). In production it runs after `update_shows` in the `bandsintown-sync` cron service: start command `bin/rails update_shows update_recordings`.
+- `bin/rails recordings:dry_run` prints how the matcher would sort the collection, without saving anything.
+- There's no review queue. When the sync can't place a recording (no show that day, or several it can't tell apart), or places one on a guess (a show listed twice, or a show a day away in the same city), it emails the admins (`RecordingsMailer`, to the same `ADMIN_EMAIL` as `AdminMailer`), once, on the run where that happens. A failed run emails them too.
+- Admins fix things on a show's edit page: add a recording by link (it stays on that show), or hide one. Rows an admin hid or added are never changed by the sync.
+- When two uploads are the same show at 16 and 24 bits, only the 16-bit one shows.
+
 ### Admin emails
 
 `AdminMailer` emails the addresses in `ADMIN_EMAIL` (comma-separated):
@@ -74,6 +84,7 @@ Shows come from the Bandsintown events API (`Show.get_shows`). Admins can run it
 - `post_held`: a first post that `SpamCheck` held, with why and a link to `/admin/moderation`.
 - `post_published`: each new forum or show post that goes straight up.
 - `setlist_entered`: a setlist someone saved from the show page's editor, when its songs changed, with the old list.
+- `RecordingsMailer` uses the same addresses for the recordings sync's emails (see above).
 
 An admin whose account email is in `ADMIN_EMAIL` isn't emailed about their own posts or setlists. Nothing is sent while `ADMIN_EMAIL` is empty, or before mail is set up (`ApplicationMailer.configured?`). Emails go out in the background (`deliver_later`), and a mail problem never blocks posting or saving.
 

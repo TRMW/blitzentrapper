@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_073000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -40,6 +40,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_180000) do
     t.bigint "blob_id", null: false
     t.string "variation_digest", null: false
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
+  end
+
+  create_table "archive_recordings", force: :cascade do |t|
+    t.string "identifier", null: false
+    t.integer "show_id"
+    t.date "recorded_on"
+    t.string "title"
+    t.string "venue"
+    t.string "coverage"
+    t.text "source"
+    t.text "lineage"
+    t.string "taper"
+    t.string "collection"
+    t.string "kind", default: "audience", null: false
+    t.string "match_status", default: "unmatched", null: false
+    t.boolean "manual", default: false, null: false
+    t.integer "duplicate_of_id"
+    t.datetime "archive_updated_at"
+    t.datetime "synced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.jsonb "tracks", default: [], null: false
+    t.index ["identifier"], name: "index_archive_recordings_on_identifier", unique: true
+    t.index ["show_id", "match_status"], name: "index_archive_recordings_on_show_id_and_match_status"
   end
 
   create_table "posts", id: :serial, force: :cascade do |t|
@@ -186,4 +210,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_180000) do
   end
 
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "archive_recordings", "archive_recordings", column: "duplicate_of_id", on_delete: :nullify
+  add_foreign_key "archive_recordings", "shows", on_delete: :nullify
 end

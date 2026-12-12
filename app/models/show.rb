@@ -2,6 +2,9 @@ class Show < ActiveRecord::Base
   has_many :setlistings, -> { order :position }, dependent: :destroy
   has_many :songs, -> { order "setlistings.position" }, through: :setlistings
   has_many :posts, -> { order :created_at }, as: :postable, dependent: :destroy
+  # The foreign key clears show_id when a show is deleted, so the nightly sync
+  # can match the recording again.
+  has_many :archive_recordings, dependent: :nullify
   validates_presence_of :city, :venue, :date
 
   accepts_nested_attributes_for :setlistings, allow_destroy: true
@@ -9,6 +12,15 @@ class Show < ActiveRecord::Base
 
   scope :today_forward, -> { where("(date >= ? OR enddate >= ?) AND visible = ? AND festival_dupe = ?", Date.today, Date.today, true, false).order(:date) }
   scope :by_year, ->(d) { where("(date >= ? AND date <= ? AND date <= ?) AND visible = ? AND festival_dupe = ?", d, d.end_of_year, Date.today, true, false).order(:date) }
+
+  # Recordings for the player, best source first.
+  def visible_recordings
+    ArchiveRecording.in_player_order(archive_recordings.select(&:visible?))
+  end
+
+  def recording?
+    archive_recordings.any?(&:visible?)
+  end
 
   def coordinates?
     Show.real_coordinates?(latitude, longitude)
@@ -26,7 +38,7 @@ class Show < ActiveRecord::Base
       .where("LOWER(TRIM(city)) = ?", city.strip.downcase)
       .where("date < ?", Date.today)
       .where.not(id: id)
-      .includes(:posts, setlistings: :song)
+      .includes(:posts, :archive_recordings, setlistings: :song)
       .order(date: :desc, id: :desc)
     candidates.select { |show| near?(show) }
   end
