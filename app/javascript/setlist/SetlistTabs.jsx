@@ -1,5 +1,6 @@
-// The setlist header as tabs, used when setlist.fm has a setlist for the
-// show. Each tab is { key, label, action?, onAction?, onSelect?, loading? }:
+// The setlist header as tabs, used when the show has a recording or
+// setlist.fm has a setlist for it. Each tab is
+// { key, label, action?, onAction?, onSelect? }:
 // `action` is a link inside the label, like "edit" in "Setlist (edit)".
 export default function SetlistTabs({ tabs, active, onSelect }) {
   return (
@@ -10,11 +11,9 @@ export default function SetlistTabs({ tabs, active, onSelect }) {
           role="tab"
           tabIndex={0}
           aria-selected={tab.key === active}
-          aria-busy={tab.loading || undefined}
           className={[
             "setlist__tab",
             tab.key === active && "setlist__tab--active",
-            tab.loading && "setlist__tab--loading",
           ].filter(Boolean).join(" ")}
           onClick={() => (tab.onSelect ? tab.onSelect() : onSelect(tab.key))}
           onKeyDown={(event) => {
@@ -24,22 +23,24 @@ export default function SetlistTabs({ tabs, active, onSelect }) {
             }
           }}
         >
-          {tab.label}
-          {tab.action && (
-            <>
-              {" ("}
-              <a
-                className="setlist__tab__action"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  tab.onAction();
-                }}
-              >
-                {tab.action}
-              </a>
-              {")"}
-            </>
-          )}
+          <span className="setlist__tab__label">
+            {tab.label}
+            {tab.action && (
+              <>
+                {" ("}
+                <a
+                  className="setlist__tab__action"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    tab.onAction();
+                  }}
+                >
+                  {tab.action}
+                </a>
+                {")"}
+              </>
+            )}
+          </span>
         </div>
       ))}
     </div>

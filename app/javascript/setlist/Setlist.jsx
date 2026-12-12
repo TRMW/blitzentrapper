@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import SetlistEditor from "./SetlistEditor";
 import SetlistDisplay from "./SetlistDisplay";
 import SetlistTabs from "./SetlistTabs";
 import SetlistTracks from "./SetlistTracks";
 import SetlistFmTracks from "./SetlistFmTracks";
+import SetlistRecording from "./SetlistRecording";
 import { displayTracks } from "./setlistLogic";
 
 async function saveSetlist(showId, setlistings, encore) {
@@ -26,11 +27,11 @@ async function saveSetlist(showId, setlistings, encore) {
   }
 }
 
-// The show's setlist from setlist.fm (null when there isn't one), and
-// whether it's still loading. It's loaded after the page so the page never
-// waits on setlist.fm.
+// The show's setlist from setlist.fm: null until it has loaded, and when
+// there isn't one. It's loaded after the page so the page never waits on
+// setlist.fm, and nothing shows for it until it's there.
 function useSetlistFm(url) {
-  const [ state, setState ] = useState({ setlist: null, loading: Boolean(url) });
+  const [ setlist, setSetlist ] = useState(null);
 
   useEffect(() => {
     if (!url) return;
@@ -39,18 +40,17 @@ function useSetlistFm(url) {
       .then((response) => (response.status === 200 ? response.json() : null))
       .catch(() => null)
       .then((data) => {
-        if (current) setState({ setlist: data?.sets?.length ? data : null, loading: false });
+        if (current) setSetlist(data?.sets?.length ? data : null);
       });
     return () => { current = false; };
   }, [ url ]);
 
-  return state;
+  return setlist;
 }
 
-// "Setlist (via setlist.fm)", with setlist.fm linking to the setlist there
-// once it's loaded, as setlist.fm's API terms ask.
+// "Setlist (via setlist.fm)", with setlist.fm linking to the setlist there,
+// as setlist.fm's API terms ask.
 function setlistFmLabel(setlist) {
-  if (!setlist) return "Setlist (via setlist.fm)";
   return (
     <>
       {"Setlist (via "}
@@ -69,17 +69,21 @@ function setlistFmLabel(setlist) {
 }
 
 // Shows the setlist, and lets signed-in users switch to the editor. When
-// setlist.fm also has a setlist for the show (or while that's loading),
-// the header becomes tabs:
-// ours first ("Setlist (edit)"), then setlist.fm's. With only setlist.fm's,
-// signed-in users get an "Add Setlist" tab that opens the editor.
-export default function Setlist({ initialShow, allSongs, signedIn, setlistfmUrl }) {
+// the show has a recording on the Internet Archive, or setlist.fm also has a
+// setlist for it (once it has loaded), the header becomes tabs: the
+// Recording first, then ours ("Setlist (edit)"), then setlist.fm's. Without
+// a setlist of our own, signed-in users get an "Add Setlist" tab that opens
+// the editor.
+export default function Setlist({ initialShow, allSongs, signedIn, setlistfmUrl, recordings = [] }) {
   const [ show, setShow ] = useState(initialShow);
   const [ editing, setEditing ] = useState(false);
   const [ activeTab, setActiveTab ] = useState(null);
-  const { setlist: setlistfm, loading } = useSetlistFm(setlistfmUrl);
+  const [ playing, setPlaying ] = useState(false);
+  const onPlayingChange = useCallback((value) => setPlaying(value), []);
+  const setlistfm = useSetlistFm(setlistfmUrl);
 
-  if (show.setlistings.length === 0) return null;
+  const hasRecording = recordings.length > 0;
+  if (show.setlistings.length === 0 && !hasRecording) return null;
 
   // The server drops untouched blank slots and remaps the encore position
   // (ShowsController#build_setlistings_attributes), so we send every slot.
@@ -103,16 +107,25 @@ export default function Setlist({ initialShow, allSongs, signedIn, setlistfmUrl 
 
   const edit = () => setEditing(true);
 
-  if (!setlistfm && !loading) {
+  if (!hasRecording && !setlistfm) {
     return <SetlistDisplay show={show} signedIn={signedIn} onEdit={edit} />;
   }
 
   const hasOwnSetlist = displayTracks(show.setlistings, show.encore).tracks.length > 0;
   const tabs = [];
+  if (hasRecording) {
+    // A music note while it plays, so you can find it from the other tabs.
+    tabs.push({
+      key: "recording",
+      label: playing ? <>Recording <span aria-label="playing" role="img">🎵</span></> : "Recording",
+    });
+  }
   if (hasOwnSetlist) {
     tabs.push({ key: "site", label: "Setlist", ...(signedIn && { action: "edit", onAction: edit }) });
   }
-  tabs.push({ key: "setlistfm", label: setlistFmLabel(setlistfm), loading });
+  if (setlistfm) {
+    tabs.push({ key: "setlistfm", label: setlistFmLabel(setlistfm) });
+  }
   if (!hasOwnSetlist && signedIn) {
     tabs.push({ key: "add", label: "Add Setlist", onSelect: edit });
   }
@@ -122,12 +135,13 @@ export default function Setlist({ initialShow, allSongs, signedIn, setlistfmUrl 
   return (
     <div>
       <SetlistTabs tabs={tabs} active={active} onSelect={setActiveTab} />
+      {/* Stays mounted under the other tabs, so the music keeps playing
+          while you read the setlist. */}
+      {hasRecording && (
+        <SetlistRecording recordings={recordings} hidden={active !== "recording"} onPlayingChange={onPlayingChange} />
+      )}
       {active === "site" && <SetlistTracks show={show} />}
-      {active === "setlistfm" && (loading ? (
-        <div className="setlist__tracks setlist__loading" role="status">Loading setlist from setlist.fm…</div>
-      ) : (
-        <SetlistFmTracks setlist={setlistfm} />
-      ))}
+      {active === "setlistfm" && <SetlistFmTracks setlist={setlistfm} />}
     </div>
   );
 }

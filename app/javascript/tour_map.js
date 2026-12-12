@@ -38,6 +38,7 @@ function popupContent(stop, { link }) {
   const lines = [ venue ];
   const badges = [];
   if (stop.setlist) badges.push("setlist!");
+  if (stop.recording) badges.push("recording!");
   if (stop.comments > 0) badges.push(`${stop.comments} ${stop.comments === 1 ? "comment" : "comments"}!`);
   badges.forEach((text) => {
     const badge = document.createElement("span");

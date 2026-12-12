@@ -19,7 +19,7 @@ class TourMapTest < ActionDispatch::IntegrationTest
     stops = JSON.parse(map["data-stops"])
     assert_equal [ "Scala", "La Cigale" ], stops.map { |stop| stop["venue"] }
     assert_equal({ "lat" => 51.53, "lng" => -0.12, "venue" => "Scala", "place" => "London, United Kingdom",
-                   "date" => "May 2, 2024", "start" => "2024-05-02", "end" => nil, "setlist" => false, "comments" => 0,
+                   "date" => "May 2, 2024", "start" => "2024-05-02", "end" => nil, "setlist" => false, "recording" => false, "comments" => 0,
                    "url" => show_path(earlier) }, stops.first)
     assert_equal show_path(later), stops.last["url"]
   end

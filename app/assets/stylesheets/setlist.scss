@@ -117,21 +117,23 @@ $track-element-padding: 8px;
   padding-bottom: 5px;
 }
 
-// Tabs replace the header when setlist.fm also has a setlist
-// (app/javascript/setlist/SetlistTabs.jsx). The active tab matches the
-// normal header; the others are paler and quieter, so they read as
-// secondary.
-$inactive-tab-yellow: mix($light-yellow, white, 45%);
+// Tabs replace the header when the show has a recording or setlist.fm also
+// has a setlist (app/javascript/setlist/SetlistTabs.jsx). The active tab
+// matches the normal header and runs into the thick line under the tabs;
+// the others are the body's yellow, so they read as secondary.
+$tab-rule-width: 4px;
 
 .setlist__tabs {
   display: flex;
+  border-bottom: solid $tab-rule-width $medium-yellow;
 }
 
 .setlist__tab {
   flex: 1;
+  display: flex;
+  align-items: center;
   padding: $padding-small;
-  background-color: $inactive-tab-yellow;
-  border-bottom: solid 1px $medium-yellow;
+  background-color: $light-yellow;
   color: #666;
   cursor: pointer;
 
@@ -140,7 +142,7 @@ $inactive-tab-yellow: mix($light-yellow, white, 45%);
   }
 
   &:hover {
-    background-color: $light-yellow;
+    background-color: mix($light-yellow, $medium-yellow, 50%);
     color: black;
   }
 
@@ -151,7 +153,6 @@ $inactive-tab-yellow: mix($light-yellow, white, 45%);
 
 .setlist__tab--active {
   background-color: $medium-yellow;
-  border-bottom-color: $medium-yellow;
   color: black;
   font-weight: bold;
   cursor: default;
@@ -165,19 +166,6 @@ $inactive-tab-yellow: mix($light-yellow, white, 45%);
   color: black;
   text-decoration: underline;
   cursor: pointer;
-}
-
-@keyframes setlist-loading-pulse {
-  50% { opacity: 0.4; }
-}
-
-.setlist__tab--loading,
-.setlist__loading {
-  animation: setlist-loading-pulse 1.2s ease-in-out infinite;
-}
-
-.setlist__loading {
-  color: #666;
 }
 
 // setlist.fm setlists come with notes: covers, guests, songs played from
@@ -196,9 +184,195 @@ $inactive-tab-yellow: mix($light-yellow, white, 45%);
   font-style: italic;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .setlist__tab--loading,
-  .setlist__loading {
-    animation: none;
+// The Recording tab: a show's Internet Archive recording, played in our own
+// player (app/javascript/setlist/SetlistRecording.jsx).
+.setlist__recording {
+  padding: $padding-small;
+}
+
+.setlist__recording__sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+// Controls are yellow with solid black icons and black borders.
+.setlist__recording__source,
+.setlist__player__button,
+.setlist__recording__hide button {
+  font: inherit;
+  color: black;
+  background-color: $medium-yellow;
+  border: solid 1px black;
+  border-radius: $border-radius;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $puke-yellow;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.35;
+
+    &:hover {
+      background-color: $medium-yellow;
+    }
+  }
+}
+
+.setlist__recording__source {
+  padding: 3px 10px;
+  font-size: 0.9em;
+}
+
+.setlist__recording__source {
+  background-color: $light-yellow;
+}
+
+.setlist__recording__source--active {
+  background-color: $medium-yellow;
+  font-weight: bold;
+}
+
+.setlist__player__controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: solid 1px $puke-yellow;
+}
+
+.setlist__player__buttons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.setlist__player__button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.setlist__player__play {
+  width: 40px;
+  height: 40px;
+}
+
+.setlist__player__icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.setlist__player__play .setlist__player__icon {
+  width: 18px;
+  height: 18px;
+}
+
+.setlist__player__now {
+  flex: 1;
+  min-width: 0;
+}
+
+.setlist__player__title {
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.setlist__player__seek {
+  width: 100%;
+  margin: 4px 0 0;
+  accent-color: black;
+}
+
+.setlist__player__time {
+  flex: none;
+  color: #666;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.setlist__player__tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+// Laid out like a setlist row, but each one is a button that plays it.
+.setlist__player__track {
+  display: flex;
+  width: 100%;
+  min-height: $track-row-height;
+  line-height: $track-row-height;
+  margin-bottom: 8px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: $border-radius;
+  cursor: pointer;
+
+  &:hover .setlist__player__track__title {
+    text-decoration: underline;
+  }
+}
+
+.setlist__player__track--current {
+  background-color: $medium-yellow;
+  font-weight: bold;
+}
+
+.setlist__player__track__title {
+  flex: 1;
+  margin-left: $track-element-padding + 1;
+}
+
+.setlist__player__track__length {
+  flex: none;
+  margin: 0 4px 0 $track-element-padding;
+  color: #666;
+  font-variant-numeric: tabular-nums;
+}
+
+.setlist__recording__embed {
+  display: block;
+  width: 100%;
+  height: 300px;
+  border: none;
+}
+
+.setlist__recording__footer {
+  margin-top: 12px;
+  font-size: 0.9em;
+  color: #444;
+
+  a {
+    color: black;
+  }
+}
+
+.setlist__recording__credit {
+  margin-bottom: 4px;
+}
+
+.setlist__recording__hide {
+  display: inline;
+  margin-left: 8px;
+
+  button {
+    padding: 1px 8px;
+    font-size: 0.9em;
   }
 }

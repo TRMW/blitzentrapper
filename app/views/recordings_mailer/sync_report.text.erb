@@ -1,0 +1,38 @@
+The nightly Internet Archive sync needs you to check these recordings.
+<% if @unplaced.any? -%>
+
+NOT ON THE SITE: no show to put them on
+
+<% @unplaced.each do |recording| -%>
+- <%= recording.recorded_on ? recording.recorded_on.strftime("%B %-d, %Y") : "No date" %>: <%= recording.title %>
+  <%= recording.match_note %>
+  <%= recording.details_url %>
+<% end -%>
+
+To put one on the site, add its link on the right show's edit page.
+If the show is missing, add it, and the next sync will find it.
+<% end -%>
+<% if @guessed.any? -%>
+
+ON THE SITE, ON A GUESS
+
+<% @guessed.each do |recording| -%>
+- <%= recording.title %>
+  Went on <%= recording.show.venue %>, <%= recording.show.city %> (<%= recording.show.date.strftime("%B %-d, %Y") %>). <%= recording.match_note %>
+  <%= recording.details_url %>
+  <%= edit_show_url(recording.show) %>
+<% end -%>
+
+If one is wrong, hide it on that show's edit page and add its link on the
+right show's edit page.
+<% end -%>
+<% if @no_tracks.any? -%>
+
+NO TRACKS: the Archive didn't send a track list, so the player can't play
+these yet. The next sync tries again.
+
+<% @no_tracks.each do |recording| -%>
+- <%= recording.identifier %>
+  <%= recording.details_url %>
+<% end -%>
+<% end -%>

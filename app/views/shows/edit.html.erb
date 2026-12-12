@@ -4,6 +4,33 @@
 
 <%= render :partial => "form" %>
 
+<h2>Recordings</h2>
+<% recordings = @show.archive_recordings.order(:recorded_on, :identifier) %>
+<% if recordings.any? %>
+  <ul>
+    <% recordings.each do |recording| %>
+      <li>
+        <%= link_to recording.identifier, recording.details_url, target: "_blank", rel: "noopener" %>
+        <% status = recording.duplicate_of_id ? "duplicate" : { "confirmed" => "added manually", "hidden" => "hidden" }[recording.match_status] %>
+        (<%= [ recording.kind, status ].compact.join(", ") %>)
+        <% if recording.match_status == "hidden" %>
+          <%= button_to "Unhide", unhide_shows_recording_path(recording), method: :patch, form: { style: "display:inline" } %>
+        <% else %>
+          <%= button_to "Hide", hide_shows_recording_path(recording), method: :patch, form: { style: "display:inline" } %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>No Internet Archive recordings for this show yet.</p>
+<% end %>
+<%= form_tag shows_recordings_path, class: "add-recording" do %>
+  <%= hidden_field_tag :show_id, @show.id %>
+  <%= label_tag :archive_url, "Add a recording (archive.org link)" %>
+  <%= text_field_tag :archive_url, nil, placeholder: "https://archive.org/details/…" %>
+  <%= submit_tag "Add to this show" %>
+<% end %>
+
 <p>
   <%= link_to "Show", @show %> |
   <%= link_to "Delete", @show, :confirm => "Are you sure? Be aware that if this show is still on BandsInTown it will be recreated next time shows are synced. In that case, marking the show as invisible is the better way to hide it. If it’s NOT on those feeds, then yeah, go ahead and hit OK below and you should be all good. Word.", :method => :delete %> |
