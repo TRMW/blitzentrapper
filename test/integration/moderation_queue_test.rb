@@ -94,7 +94,6 @@ class ModerationQueueTest < ActionDispatch::IntegrationTest
       end
       held = Post.order(:id).last
       assert_enqueued_email_with AdminMailer, :post_held, args: [ held ]
-
     end
   end
 
