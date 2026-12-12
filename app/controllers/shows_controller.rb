@@ -87,6 +87,8 @@ class ShowsController < ApplicationController
   def update
     @show = Show.find(params[:id])
 
+    previous_titles = AdminMailer.setlist_titles(@show) if show_params.has_key? :setlistings
+
     # The setlist editor has `setlistings` and `songs` but we need to call
     # them `setlistings_attributes` and `song_attributes` for save to work
     if show_params.has_key? :setlistings
@@ -106,6 +108,7 @@ class ShowsController < ApplicationController
     end
 
     if @show.update(show_params)
+      notify_admins_of_setlist(previous_titles) if previous_titles
       if request.xhr?
         render json: { status: :true }
       else
@@ -153,6 +156,18 @@ class ShowsController < ApplicationController
   end
 
   private
+
+  # Emails the admins (ADMIN_EMAIL) when a member enters or changes a setlist.
+  def notify_admins_of_setlist(previous_titles)
+    return unless AdminMailer.enabled? && !AdminMailer.recipient?(current_user)
+    return if AdminMailer.setlist_titles(@show) == previous_titles
+
+    AdminMailer.setlist_entered(@show, current_user, previous_titles).deliver_later
+  rescue StandardError => e
+    # A mail problem must never stop a setlist saving.
+    logger.error("Admin email for setlist of show #{@show.id} failed: #{e}")
+    Sentry.capture_exception(e) if defined?(Sentry)
+  end
 
   # Splits the setlistings params sent from the React setlist editor into
   # the attributes that should actually be persisted, and adjusts the encore

@@ -1,0 +1,21 @@
+<%= @user.login %> <%= @previous_titles.empty? ? "entered the setlist" : "changed the setlist" %> for <%= @where %>.
+
+<%= show_url(@show) %>
+
+<% if @titles.empty? -%>
+The setlist is empty now.
+<% else -%>
+<% @titles.each_with_index do |title, i| -%>
+<% if i == @encore_after -%>
+Encore:
+<% end -%>
+<%= i + 1 %>. <%= title %>
+<% end -%>
+<% end -%>
+<% if @previous_titles.any? -%>
+
+Before:
+<% @previous_titles.each_with_index do |title, i| -%>
+<%= i + 1 %>. <%= title %>
+<% end -%>
+<% end -%>

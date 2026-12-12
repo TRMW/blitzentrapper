@@ -67,9 +67,15 @@ Shows come from the Bandsintown events API (`Show.get_shows`). Admins can run it
 - Bandsintown sends 0,0 for venues it can't place. The sync then keeps a show's existing coordinates, or looks the venue (else the city) up on OpenStreetMap Nominatim (`VenueGeocoder`, one request a second).
 - Each run imports past shows as well as upcoming ones (Bandsintown's past list goes back about a year), so shows missed while the sync was down still come in.
 
-### Moderation emails
+### Admin emails
 
-A first post that `SpamCheck` holds waits at `/admin/moderation`. Each time one is held, `ModerationMailer.post_held` emails the addresses in `MODERATION_EMAIL` (comma-separated) with who posted, where, why it was held, the post's text and a link to the queue. Nothing is sent while `MODERATION_EMAIL` is empty, or before mail is set up (`ApplicationMailer.configured?`). The email goes out in the background (`deliver_later`), so a mail problem never blocks posting.
+`AdminMailer` emails the addresses in `ADMIN_EMAIL` (comma-separated):
+
+- `post_held`: a first post that `SpamCheck` held, with why and a link to `/admin/moderation`.
+- `post_published`: each new forum or show post that goes straight up.
+- `setlist_entered`: a setlist someone saved from the show page's editor, when its songs changed, with the old list.
+
+An admin whose account email is in `ADMIN_EMAIL` isn't emailed about their own posts or setlists. Nothing is sent while `ADMIN_EMAIL` is empty, or before mail is set up (`ApplicationMailer.configured?`). Emails go out in the background (`deliver_later`), and a mail problem never blocks posting or saving.
 
 ### Gotchas
 

@@ -1,0 +1,9 @@
+<% if @new_topic -%>
+<%= @user.login %> started a new topic on the forum: <%= @where %>
+<% else -%>
+<%= @user.login %> posted on <%= @where %>.
+<% end -%>
+
+<%= title_or_venue_link(@post) %>
+
+<%= @body %>

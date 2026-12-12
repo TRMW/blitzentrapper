@@ -92,14 +92,50 @@ class ShowSetlistTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
+  test "a member's setlist emails the admins" do
+    with_admin_email("mod@example.com") do
+      log_in_as("fan")
+      perform_enqueued_jobs do
+        save_setlist(encore: 1, setlistings: [ { id: "temp_1", position: "1", song_id: @furr.id } ])
+      end
+      mail = ActionMailer::Base.deliveries.last
+      assert_equal "New setlist from fan: Crystal Ballroom, Portland (May 4, 2024)", mail.subject
+      assert_includes mail.body.to_s, "1. Furr"
+
+      # Saving it again unchanged sends nothing.
+      setlisting = @show.reload.setlistings.first
+      assert_no_enqueued_emails do
+        save_setlist(encore: 1, setlistings: [ { id: setlisting.id, position: "1", song_id: @furr.id } ])
+      end
+    end
+  end
+
+  test "admins aren't emailed about their own setlists" do
+    with_admin_email("matt@example.com") do
+      log_in_as("Matt", email: "matt@example.com")
+      assert_no_enqueued_emails do
+        save_setlist(encore: 1, setlistings: [ { id: "temp_1", position: "1", song_id: @furr.id } ])
+      end
+      assert_equal 1, @show.reload.setlistings.count
+    end
+  end
+
   private
+
+  def with_admin_email(address)
+    saved = ENV["ADMIN_EMAIL"]
+    ENV["ADMIN_EMAIL"] = address
+    yield
+  ensure
+    ENV["ADMIN_EMAIL"] = saved
+  end
 
   def save_setlist(attrs)
     put show_path(@show), as: :json, xhr: true, params: { show: attrs }
   end
 
-  def log_in_as(login)
-    user = User.new(login: login, password: "secret123")
+  def log_in_as(login, email: nil)
+    user = User.new(login: login, email: email, password: "secret123")
     user.reset_persistence_token
     user.save!(validate: false)
     post "/user_session", params: { user_session: { login: login, password: "secret123" } }

@@ -87,23 +87,19 @@ class ModerationQueueTest < ActionDispatch::IntegrationTest
   end
 
   test "a held post emails the moderators" do
-    with_moderation_email("mod@example.com") do
+    with_admin_email("mod@example.com") do
       log_in("williams25")
       assert_enqueued_emails 1 do
         post "/posts", params: { post: { body: SPAM, postable_id: @topic.id, postable_type: "Topic" } }
       end
       held = Post.order(:id).last
-      assert_enqueued_email_with ModerationMailer, :post_held, args: [ held ]
+      assert_enqueued_email_with AdminMailer, :post_held, args: [ held ]
 
-      log_in("regular")
-      assert_no_enqueued_emails do
-        post "/posts", params: { post: { body: "Great show!", postable_id: @topic.id, postable_type: "Topic" } }
-      end
     end
   end
 
   test "a held new topic emails the moderators too" do
-    with_moderation_email("mod@example.com") do
+    with_admin_email("mod@example.com") do
       log_in("williams25")
       perform_enqueued_jobs do
         post "/forum", params: { topic: { title: "Slope 2 unblocked", posts_attributes: { "0" => { body: SPAM } } } }
@@ -114,8 +110,41 @@ class ModerationQueueTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "no email goes out when no moderation address is set" do
-    with_moderation_email(nil) do
+  test "a new post that goes straight up emails the admins" do
+    with_admin_email("mod@example.com") do
+      log_in("regular")
+      perform_enqueued_jobs do
+        post "/posts", params: { post: { body: "<p>Great show!</p>", postable_id: @topic.id, postable_type: "Topic" } }
+      end
+      mail = ActionMailer::Base.deliveries.last
+      assert_equal "New post from regular on \"November\"", mail.subject
+      assert_includes mail.body.to_s, "Great show!"
+    end
+  end
+
+  test "a new topic says so" do
+    with_admin_email("mod@example.com") do
+      log_in("regular")
+      perform_enqueued_jobs do
+        post "/forum", params: { topic: { title: "Tour dates", posts_attributes: { "0" => { body: "When's the next one?" } } } }
+      end
+      mail = ActionMailer::Base.deliveries.last
+      assert_equal "New topic from regular: \"Tour dates\"", mail.subject
+      assert_includes mail.body.to_s, "regular started a new topic on the forum: Tour dates"
+    end
+  end
+
+  test "admins aren't emailed about their own posts" do
+    with_admin_email("Matt@Example.com") do
+      log_in("Matt")
+      assert_no_enqueued_emails do
+        post "/posts", params: { post: { body: "Thanks all", postable_id: @topic.id, postable_type: "Topic" } }
+      end
+    end
+  end
+
+  test "no email goes out when no admin address is set" do
+    with_admin_email(nil) do
       assert_no_enqueued_emails { hold_post }
     end
   end
@@ -135,12 +164,12 @@ class ModerationQueueTest < ActionDispatch::IntegrationTest
     @topic.posts.create!(body: SPAM, user: @spammer).tap { |post| assert post.held? }
   end
 
-  def with_moderation_email(address)
-    saved = ENV["MODERATION_EMAIL"]
-    ENV["MODERATION_EMAIL"] = address
+  def with_admin_email(address)
+    saved = ENV["ADMIN_EMAIL"]
+    ENV["ADMIN_EMAIL"] = address
     yield
   ensure
-    ENV["MODERATION_EMAIL"] = saved
+    ENV["ADMIN_EMAIL"] = saved
   end
 
   def create_user(login)
