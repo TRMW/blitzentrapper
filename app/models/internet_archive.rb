@@ -10,14 +10,15 @@ require "net/http"
 # Every item comes back as a hash with symbol keys: identifier, title,
 # recorded_on (a Date or nil), venue, coverage, source, lineage, taper,
 # collection and updated_at (a Time or nil). A track is a hash with string
-# keys: file, title and length (whole seconds, or nil).
+# keys: file, title and length (whole seconds, or nil). A photo is a hash
+# with string keys: file, and thumb (the Archive's small copy, or nil).
 class InternetArchive
   class Error < StandardError; end
 
   COLLECTION = "BlitzenTrapper".freeze
   SEARCH_URL = URI("https://archive.org/advancedsearch.php").freeze
   FIELDS = %w[identifier title date venue coverage source lineage taper
-              collection oai_updatedate].freeze
+              creator collection oai_updatedate].freeze
   # About 110 items today; one page covers years of new uploads.
   ROWS = 1_000
   HTTP_OPTIONS = { use_ssl: true, open_timeout: 5, read_timeout: 30 }.freeze
@@ -44,10 +45,10 @@ class InternetArchive
     normalize(body["metadata"].merge("oai_updatedate" => body["item_last_updated"]))
   end
 
-  # The item's tracks as MP3s, in order, which the Archive makes from every
-  # audio upload. Empty when it has none.
-  def self.tracks(identifier)
-    tracks_from(metadata(identifier)["files"])
+  # The item's tracks and photos, from one request: { tracks:, photos: }.
+  def self.files(identifier)
+    files = metadata(identifier)["files"]
+    { tracks: tracks_from(files), photos: photos_from(files) }
   end
 
   # Prefer the variable-bitrate MP3s; older items only have fixed-rate ones.
@@ -64,6 +65,22 @@ class InternetArchive
         "length" => parse_length(file["length"])
       }
     end
+  end
+
+  # Pictures the uploader added, such as photos from the show, in name order.
+  # Skips everything the Archive made itself: the item tile, spectrograms,
+  # waveforms and thumbnails.
+  PHOTO_FORMATS = %w[JPEG PNG GIF].freeze
+  MAX_PHOTOS = 12
+
+  def self.photos_from(files)
+    files = Array(files).select { |file| file.is_a?(Hash) }
+    thumbs = files.select { |file| file["format"] == "JPEG Thumb" }.index_by { |file| file["original"] }
+    files.select { |file| file["source"] == "original" && PHOTO_FORMATS.include?(file["format"]) }
+      .reject { |file| File.basename(file["name"].to_s).start_with?("__ia_") }
+      .sort_by { |file| file["name"].to_s }
+      .first(MAX_PHOTOS)
+      .map { |file| { "file" => file["name"], "thumb" => thumbs[file["name"]]&.dig("name") } }
   end
 
   # The identifier in an archive.org details or embed link, or a bare
@@ -105,10 +122,17 @@ class InternetArchive
       coverage: text(doc["coverage"]),
       source: text(doc["source"]),
       lineage: text(doc["lineage"]),
-      taper: text(doc["taper"]),
+      taper: text(doc["taper"]) || taper_from_creator(doc["creator"]),
       collection: Array(doc["collection"]).join(", ").presence,
       updated_at: parse_time(doc["oai_updatedate"])
     }
+  end
+
+  # Uploads outside the Live Music Archive often name the taper as the
+  # creator. etree uploads name the band there, which isn't a taper.
+  def self.taper_from_creator(value)
+    creator = text(value)
+    creator unless creator.nil? || creator.downcase.delete("^a-z").include?("blitzentrapper")
   end
 
   # Most fields are strings, but uploaders can repeat any of them.
@@ -143,5 +167,5 @@ class InternetArchive
     times.max
   end
 
-  private_class_method :metadata, :tracks_from, :get_json, :normalize, :text, :parse_date, :parse_time, :parse_length
+  private_class_method :metadata, :tracks_from, :photos_from, :taper_from_creator, :get_json, :normalize, :text, :parse_date, :parse_time, :parse_length
 end

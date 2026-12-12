@@ -144,6 +144,25 @@ describe("SetlistRecording", () => {
     expect(screen.getByText("Download or stream at the Internet Archive").getAttribute("href"))
       .toBe("https://archive.org/details/aud");
   });
+
+  it("shows the taper's photos as thumbnails that open the full photo", () => {
+    const photos = [
+      { thumbUrl: "https://archive.org/download/mtx/a_thumb.jpg", url: "https://archive.org/download/mtx/a.JPG" },
+      { thumbUrl: "https://archive.org/download/mtx/b_thumb.jpg", url: "https://archive.org/download/mtx/b.JPG" },
+    ];
+    render(<SetlistRecording recordings={[ { ...matrix, photos } ]} />);
+
+    const images = screen.getAllByRole("img");
+    expect(images.map((img) => img.getAttribute("src"))).toEqual(photos.map((photo) => photo.thumbUrl));
+    expect(images.map((img) => img.closest("a").getAttribute("href"))).toEqual(photos.map((photo) => photo.url));
+    expect(images[0].getAttribute("alt")).toBe("Photo 1 of 2");
+  });
+
+  it("shows no photo row for a recording without photos", () => {
+    const { container } = render(<SetlistRecording recordings={[ { ...matrix, photos: [] } ]} />);
+
+    expect(container.querySelector(".setlist__recording__photos")).toBeNull();
+  });
 });
 
 describe("formatTime", () => {

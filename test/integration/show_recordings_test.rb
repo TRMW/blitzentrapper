@@ -113,7 +113,7 @@ class ShowRecordingsTest < ActionDispatch::IntegrationTest
               coverage: nil, source: nil, lineage: nil, taper: "Someone", collection: "opensource_audio", updated_at: nil }
 
     InternetArchive.stub(:item, found) do
-      InternetArchive.stub(:tracks, []) do
+      InternetArchive.stub(:files, { tracks: [], photos: [] }) do
         post shows_recordings_path, params: { show_id: paradise.id, archive_url: "https://archive.org/details/outside-item" }
       end
     end

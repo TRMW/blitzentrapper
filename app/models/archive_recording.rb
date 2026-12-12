@@ -2,7 +2,7 @@
 #
 # The band has allowed non-commercial taping since 2009, and tapers upload to
 # the BlitzenTrapper collection. A nightly sync copies each item's metadata
-# here, with the item's track list, and matches it to a show by date, so show
+# here, with the item's track list and photos, and matches it to a show by date, so show
 # pages can play it without asking the Archive anything first.
 #
 # match_status:
@@ -82,7 +82,7 @@ class ArchiveRecording < ActiveRecord::Base
       changed = recording.new_record? || (item[:updated_at] && recording.archive_updated_at != item[:updated_at])
       was_new = recording.new_record?
       recording.copy_from(item)
-      if (changed || recording.tracks.empty?) && !recording.fetch_tracks && recording.tracks.empty?
+      if (changed || recording.tracks.empty? || recording.photos.nil?) && !recording.fetch_files && recording.tracks.empty?
         no_tracks << recording
       end
       recording.synced_at = now
@@ -110,7 +110,7 @@ class ArchiveRecording < ActiveRecord::Base
 
     recording = find_or_initialize_by(identifier: identifier)
     recording.copy_from(item)
-    recording.fetch_tracks
+    recording.fetch_files
     recording.manual = true
     recording.synced_at = Time.current
     if show
@@ -167,15 +167,17 @@ class ArchiveRecording < ActiveRecord::Base
     self.kind = self.class.kind_for(identifier: identifier, source: source, lineage: lineage, title: title)
   end
 
-  # Copies the item's track list from the Archive. Keeps the old one if the
-  # Archive doesn't answer, so one bad request can't empty a player; the next
-  # sync tries again.
+  # Copies the item's track list and photos from the Archive. Keeps the old
+  # ones if the Archive doesn't answer, so one bad request can't empty a
+  # player; the next sync tries again.
   # Returns false when the Archive didn't answer.
-  def fetch_tracks
-    self.tracks = InternetArchive.tracks(identifier)
+  def fetch_files
+    files = InternetArchive.files(identifier)
+    self.tracks = files[:tracks]
+    self.photos = files[:photos]
     true
   rescue InternetArchive::Error => e
-    Rails.logger.warn("Couldn't get tracks for #{identifier}: #{e.message}")
+    Rails.logger.warn("Couldn't get files for #{identifier}: #{e.message}")
     false
   end
 
@@ -208,8 +210,20 @@ class ArchiveRecording < ActiveRecord::Base
 
   # Where the show page's player streams a track from.
   def stream_url(track)
-    path = track["file"].to_s.split("/").map { |part| ERB::Util.url_encode(part) }.join("/")
+    download_url(track["file"])
+  end
+
+  # A file of the item, on the Archive.
+  def download_url(file)
+    path = file.to_s.split("/").map { |part| ERB::Util.url_encode(part) }.join("/")
     "https://archive.org/download/#{ERB::Util.url_encode(identifier)}/#{path}"
+  end
+
+  # Each photo's small copy for the page, and the full one to open.
+  def photo_data
+    photos.to_a.map do |photo|
+      { thumbUrl: download_url(photo["thumb"].presence || photo["file"]), url: download_url(photo["file"]) }
+    end
   end
 
   # What the setlist's Recording tab needs to play it (setlist/SetlistRecording.jsx).
@@ -220,7 +234,8 @@ class ArchiveRecording < ActiveRecord::Base
       tracks: tracks.map { |track| { title: track["title"], length: track["length"], url: stream_url(track) } },
       embedUrl: embed_url,
       detailsUrl: details_url,
-      credit: credit
+      credit: credit,
+      photos: photo_data
     }
   end
 

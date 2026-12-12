@@ -353,6 +353,26 @@ $tab-rule-width: 4px;
   border: none;
 }
 
+.setlist__recording__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: block;
+  }
+
+  img {
+    display: block;
+    height: 80px;
+    width: auto;
+    border: 1px solid #ddd;
+  }
+}
+
 .setlist__recording__footer {
   margin-top: 12px;
   font-size: 0.9em;

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_073000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -62,6 +62,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_073000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.jsonb "tracks", default: [], null: false
+    t.jsonb "photos"
     t.index ["identifier"], name: "index_archive_recordings_on_identifier", unique: true
     t.index ["show_id", "match_status"], name: "index_archive_recordings_on_show_id_and_match_status"
   end
