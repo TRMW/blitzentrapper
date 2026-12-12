@@ -45,9 +45,11 @@ class Show < ActiveRecord::Base
 
   # Returns saved setlistings plus in-memory blank setlistings to fill up to 25 total
   # This provides a UI-friendly view with blank rows for users to fill in without
-  # persisting empty rows to the database
+  # persisting empty rows to the database. The association is already ordered
+  # by position; calling .order here would requery and drop the songs that
+  # ShowsController#show preloads, loading each song on its own (N+1).
   def setlistings_with_blanks
-    saved = setlistings.order(:position).to_a
+    saved = setlistings.to_a
     blank_count = [ 0, 25 - saved.length ].max
 
     blank_count.times do
