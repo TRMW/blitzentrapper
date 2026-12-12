@@ -14,8 +14,10 @@ class ArchiveRecordingTest < ActiveSupport::TestCase
 
   TRACKS = [ { "file" => "bt01.mp3", "title" => "Furr", "length" => 362 } ].freeze
 
+  FILES = { tracks: TRACKS, photos: [] }.freeze
+
   def sync(*items)
-    InternetArchive.stub(:tracks, TRACKS) { ArchiveRecording.sync!(items) }
+    InternetArchive.stub(:files, FILES) { ArchiveRecording.sync!(items) }
   end
 
   def recording(identifier)
@@ -143,7 +145,7 @@ class ArchiveRecordingTest < ActiveSupport::TestCase
     found = item("2024-11-03-21.06.15-blitzen-trapper-16", "2024-11-03", taper: "Someone")
 
     InternetArchive.stub(:item, ->(identifier) { identifier == found[:identifier] ? found : nil }) do
-      InternetArchive.stub(:tracks, TRACKS) do
+      InternetArchive.stub(:files, FILES) do
         ArchiveRecording.add_manually!("https://archive.org/details/#{found[:identifier]}", show: magic_bag)
       end
     end
@@ -156,11 +158,11 @@ class ArchiveRecordingTest < ActiveSupport::TestCase
 
   test "the sync copies each recording's tracks, and only fetches them again when the item changes" do
     calls = []
-    fetch = ->(identifier) { calls << identifier; TRACKS }
-    InternetArchive.stub(:tracks, fetch) { ArchiveRecording.sync!([ item("bt2010", "2010-05-01") ]) }
-    InternetArchive.stub(:tracks, fetch) { ArchiveRecording.sync!([ item("bt2010", "2010-05-01") ]) }
+    fetch = ->(identifier) { calls << identifier; FILES }
+    InternetArchive.stub(:files, fetch) { ArchiveRecording.sync!([ item("bt2010", "2010-05-01") ]) }
+    InternetArchive.stub(:files, fetch) { ArchiveRecording.sync!([ item("bt2010", "2010-05-01") ]) }
     newer = item("bt2010", "2010-05-01", updated_at: Time.zone.parse("2020-01-01"))
-    InternetArchive.stub(:tracks, fetch) { ArchiveRecording.sync!([ newer ]) }
+    InternetArchive.stub(:files, fetch) { ArchiveRecording.sync!([ newer ]) }
 
     assert_equal %w[bt2010 bt2010], calls
     assert_equal TRACKS, recording("bt2010").tracks
@@ -171,7 +173,7 @@ class ArchiveRecordingTest < ActiveSupport::TestCase
     failing = ->(_) { raise InternetArchive::Error, "The Internet Archive returned 503" }
     newer = item("bt2010", "2010-05-01", updated_at: Time.zone.parse("2020-01-01"))
 
-    InternetArchive.stub(:tracks, failing) { ArchiveRecording.sync!([ newer ]) }
+    InternetArchive.stub(:files, failing) { ArchiveRecording.sync!([ newer ]) }
 
     assert_equal TRACKS, recording("bt2010").tracks
   end
@@ -182,6 +184,32 @@ class ArchiveRecordingTest < ActiveSupport::TestCase
 
     assert_equal [ { title: "Furr", length: 362, url: "https://archive.org/download/bt2010.flac16/disc%201/bt01.mp3" } ],
                  recording.player_data[:tracks]
+  end
+
+  test "reads the files once for a recording synced before photos were kept" do
+    sync(item("bt2010", "2010-05-01"))
+    recording("bt2010").update_columns(photos: nil)
+    photos = [ { "file" => "stage.JPG", "thumb" => "stage_thumb.jpg" } ]
+
+    InternetArchive.stub(:files, { tracks: TRACKS, photos: photos }) { ArchiveRecording.sync!([ item("bt2010", "2010-05-01") ]) }
+
+    assert_equal photos, recording("bt2010").photos
+  end
+
+  test "sends each photo's thumbnail and full image to the player" do
+    recording = ArchiveRecording.new(identifier: "bt2024", kind: "audience", tracks: [],
+                                     photos: [ { "file" => "shots/stage 1.JPG", "thumb" => "shots/stage 1_thumb.jpg" },
+                                               { "file" => "crowd.png", "thumb" => nil } ])
+
+    assert_equal [ { thumbUrl: "https://archive.org/download/bt2024/shots/stage%201_thumb.jpg",
+                     url: "https://archive.org/download/bt2024/shots/stage%201.JPG" },
+                   { thumbUrl: "https://archive.org/download/bt2024/crowd.png",
+                     url: "https://archive.org/download/bt2024/crowd.png" } ],
+                 recording.player_data[:photos]
+  end
+
+  test "a recording without photos sends none" do
+    assert_equal [], ArchiveRecording.new(identifier: "bt2010", kind: "audience").player_data[:photos]
   end
 
   test "builds the embed and details links from the identifier" do

@@ -51,4 +51,38 @@ class InternetArchiveTest < ActiveSupport::TestCase
     assert_equal [], InternetArchive.send(:tracks_from, [ { "name" => "bt.flac", "format" => "Flac" } ])
     assert_equal [], InternetArchive.send(:tracks_from, nil)
   end
+
+  test "lists the photos the uploader added, with the Archive's thumbnails" do
+    folder = "Blitzen Trapper 2024-11-03 FLAC"
+    files = [
+      { "name" => "XNKI6003.JPG", "format" => "JPEG", "source" => "original" },
+      { "name" => "XNKI6003_thumb.jpg", "format" => "JPEG Thumb", "source" => "derivative", "original" => "XNKI6003.JPG" },
+      { "name" => "MXYA4698.JPG", "format" => "JPEG", "source" => "original" },
+      { "name" => "MXYA4698_thumb.jpg", "format" => "JPEG Thumb", "source" => "derivative", "original" => "MXYA4698.JPG" },
+      { "name" => "poster.png", "format" => "PNG", "source" => "original" },
+      { "name" => "__ia_thumb.jpg", "format" => "Item Tile", "source" => "original" },
+      { "name" => "#{folder}/bt01.png", "format" => "PNG", "source" => "derivative" },
+      { "name" => "#{folder}/bt01_spectrogram.png", "format" => "Spectrogram", "source" => "derivative" },
+      { "name" => "#{folder}/bt01.flac", "format" => "Flac", "source" => "original" }
+    ]
+
+    assert_equal [
+      { "file" => "MXYA4698.JPG", "thumb" => "MXYA4698_thumb.jpg" },
+      { "file" => "XNKI6003.JPG", "thumb" => "XNKI6003_thumb.jpg" },
+      { "file" => "poster.png", "thumb" => nil }
+    ], InternetArchive.send(:photos_from, files)
+  end
+
+  test "an item with no photos has none" do
+    assert_equal [], InternetArchive.send(:photos_from, [ { "name" => "__ia_thumb.jpg", "format" => "Item Tile", "source" => "original" } ])
+    assert_equal [], InternetArchive.send(:photos_from, nil)
+  end
+
+  test "names the creator as the taper when there's no taper, unless it's the band" do
+    doc = { "identifier" => "x", "creator" => "Philip Thiry" }
+    assert_equal "Philip Thiry", InternetArchive.send(:normalize, doc)[:taper]
+
+    assert_nil InternetArchive.send(:normalize, doc.merge("creator" => "Blitzen Trapper"))[:taper]
+    assert_equal "Ann", InternetArchive.send(:normalize, doc.merge("taper" => "Ann"))[:taper]
+  end
 end

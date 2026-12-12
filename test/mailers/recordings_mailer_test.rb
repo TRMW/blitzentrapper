@@ -13,7 +13,7 @@ class RecordingsMailerTest < ActionMailer::TestCase
   end
 
   def sync(*items, tracks: [ { "file" => "bt01.mp3", "title" => "Furr", "length" => 362 } ])
-    InternetArchive.stub(:tracks, tracks) { ArchiveRecording.sync!(items) }
+    InternetArchive.stub(:files, { tracks: tracks, photos: [] }) { ArchiveRecording.sync!(items) }
   end
 
   def with_admin_email(&block)
@@ -55,7 +55,7 @@ class RecordingsMailerTest < ActionMailer::TestCase
     with_admin_email do
       show("Paradise", Date.new(2010, 5, 1))
 
-      InternetArchive.stub(:tracks, ->(_) { raise InternetArchive::Error, "503" }) do
+      InternetArchive.stub(:files, ->(_) { raise InternetArchive::Error, "503" }) do
         assert_emails(1) { ArchiveRecording.sync!([ item("bt2010-05-01", "2010-05-01") ]) }
       end
 

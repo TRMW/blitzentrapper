@@ -6,7 +6,9 @@ import { useEffect, useRef, useState } from "react";
 // the show, buttons above the player switch between them, best source first
 // (the server's order). Each recording is
 // { id, label, tracks: [{ title, length, url }], embedUrl, detailsUrl,
-//   credit, hideUrl? }; hideUrl is only sent to admins. A recording whose
+//   credit, photos: [{ thumbUrl, url }], hideUrl? }; hideUrl is only sent
+// to admins. Photos the taper uploaded show as small pictures under the
+// player, each opening the full photo on the Archive. A recording whose
 // tracks haven't been synced yet falls back to the Archive's own player.
 // onPlayingChange(playing) tells the tabs when music starts and stops.
 export default function SetlistRecording({ recordings, hidden, onPlayingChange }) {
@@ -36,13 +38,16 @@ export default function SetlistRecording({ recordings, hidden, onPlayingChange }
       {current.tracks?.length > 0 ? (
         <RecordingPlayer key={current.id} recording={current} onPlayingChange={onPlayingChange} />
       ) : (
-        <iframe
-          key={current.id}
-          className="setlist__recording__embed"
-          title={`${current.label} recording`}
-          src={current.embedUrl}
-          allow="autoplay; fullscreen"
-        />
+        <>
+          <iframe
+            key={current.id}
+            className="setlist__recording__embed"
+            title={`${current.label} recording`}
+            src={current.embedUrl}
+            allow="autoplay; fullscreen"
+          />
+          <RecordingPhotos photos={current.photos} />
+        </>
       )}
       <div className="setlist__recording__footer">
         {current.credit && <div className="setlist__recording__credit">{current.credit}</div>}
@@ -171,6 +176,7 @@ export function RecordingPlayer({ recording, onPlayingChange }) {
           {track ? `${formatTime(time)} / ${formatTime(duration)}` : formatTime(totalLength(tracks))}
         </div>
       </div>
+      <RecordingPhotos photos={recording.photos} />
       <ol className="setlist__player__tracks">
         {tracks.map((t, i) => (
           <li key={t.url}>
@@ -191,6 +197,24 @@ export function RecordingPlayer({ recording, onPlayingChange }) {
         ))}
       </ol>
     </div>
+  );
+}
+
+// The taper's photos, small. Each opens the full one (often several MB) on
+// the Archive, so the page only loads the Archive's thumbnails.
+function RecordingPhotos({ photos }) {
+  if (!photos?.length) return null;
+
+  return (
+    <ul className="setlist__recording__photos" aria-label="Photos from the recording">
+      {photos.map((photo, i) => (
+        <li key={photo.url}>
+          <a href={photo.url} target="_blank" rel="noopener noreferrer">
+            <img src={photo.thumbUrl} alt={`Photo ${i + 1} of ${photos.length}`} loading="lazy" />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 

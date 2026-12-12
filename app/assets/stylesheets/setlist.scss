@@ -353,6 +353,34 @@ $tab-rule-width: 4px;
   border: none;
 }
 
+.setlist__recording__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+
+  a {
+    display: block;
+  }
+
+  img {
+    display: block;
+    height: 80px;
+    width: auto;
+    border: 1px solid #ddd;
+  }
+}
+
+// In the player the photos sit between the controls and the track list,
+// set off from the tracks the same way the controls are.
+.setlist__player .setlist__recording__photos {
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: solid 1px $puke-yellow;
+}
+
 .setlist__recording__footer {
   margin-top: 12px;
   font-size: 0.9em;
