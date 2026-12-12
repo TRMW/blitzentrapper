@@ -78,9 +78,16 @@ class Show < ActiveRecord::Base
     attrs.to_json
   end
 
+  # With no date, imports upcoming shows and past ones, so a show that
+  # happened while the sync wasn't running still gets added. Bandsintown's
+  # past list goes back about a year.
   def self.get_shows(date = nil)
     saved_shows = []
-    bit_shows = fetch_bandsintown_shows(date)
+    bit_shows = if date
+      fetch_bandsintown_shows(date)
+    else
+      (fetch_bandsintown_shows("upcoming") + fetch_bandsintown_shows("past")).uniq { |show| show["id"] }
+    end
     process_bandsintown_shows(bit_shows, saved_shows)
     log_import_summary(bit_shows, saved_shows)
   end
