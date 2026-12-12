@@ -64,7 +64,7 @@ class UsersHelperTest < ActionView::TestCase
     assert_equal [ "115", "105" ], image_attributes(html)
   end
 
-  test "a former Facebook user's uploaded or imported avatar is shown" do
+  test "a former Facebook user's uploaded avatar is shown" do
     @user.update_column(:fbid, "10209903100361636")
     attach_avatar(width: 200, height: 200)
     assert_equal [ "115", "115" ], image_attributes(avatar_image(@user, :default))

@@ -27,17 +27,6 @@ a.button {
   text-decoration: none;
 }
 
-.button--facebook {
-  background-color: #4065b4;
-  padding: 0;
-
-  img {
-    height: $button-height;
-    border-radius: $border-radius;
-    vertical-align: bottom;
-  }
-}
-
 // button_to renders a form wrapping a <button type="submit">; data-confirm on it
 // shows an alert() confirmation
 .button_to {
