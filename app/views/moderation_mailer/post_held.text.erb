@@ -1,0 +1,14 @@
+A post by <%= @user.login %> is waiting for you to approve or reject it.
+
+Approve or reject it here:
+<%= moderation_url %>
+
+Why it was held: <%= @post.held_reason %>
+Where: <%= @where %>
+<%= title_or_venue_link(@post) %>
+Posted by: <%= @user.login %>, signed up <%= @user.created_at.strftime("%B %-d, %Y") %>
+<%= user_url(@user) %>
+
+Their post:
+
+<%= @body %>

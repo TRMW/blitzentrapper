@@ -86,6 +86,40 @@ class ModerationQueueTest < ActionDispatch::IntegrationTest
     assert_not Post.exists?(held.id)
   end
 
+  test "a held post emails the moderators" do
+    with_moderation_email("mod@example.com") do
+      log_in("williams25")
+      assert_enqueued_emails 1 do
+        post "/posts", params: { post: { body: SPAM, postable_id: @topic.id, postable_type: "Topic" } }
+      end
+      held = Post.order(:id).last
+      assert_enqueued_email_with ModerationMailer, :post_held, args: [ held ]
+
+      log_in("regular")
+      assert_no_enqueued_emails do
+        post "/posts", params: { post: { body: "Great show!", postable_id: @topic.id, postable_type: "Topic" } }
+      end
+    end
+  end
+
+  test "a held new topic emails the moderators too" do
+    with_moderation_email("mod@example.com") do
+      log_in("williams25")
+      perform_enqueued_jobs do
+        post "/forum", params: { topic: { title: "Slope 2 unblocked", posts_attributes: { "0" => { body: SPAM } } } }
+      end
+      mail = ActionMailer::Base.deliveries.last
+      assert_equal [ "mod@example.com" ], mail.to
+      assert_match "Slope 2 unblocked", mail.subject
+    end
+  end
+
+  test "no email goes out when no moderation address is set" do
+    with_moderation_email(nil) do
+      assert_no_enqueued_emails { hold_post }
+    end
+  end
+
   test "non-admins can't see or act on the queue" do
     held = hold_post
     log_in("regular")
@@ -99,6 +133,14 @@ class ModerationQueueTest < ActionDispatch::IntegrationTest
 
   def hold_post
     @topic.posts.create!(body: SPAM, user: @spammer).tap { |post| assert post.held? }
+  end
+
+  def with_moderation_email(address)
+    saved = ENV["MODERATION_EMAIL"]
+    ENV["MODERATION_EMAIL"] = address
+    yield
+  ensure
+    ENV["MODERATION_EMAIL"] = saved
   end
 
   def create_user(login)

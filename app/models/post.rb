@@ -7,6 +7,7 @@ class Post < ActiveRecord::Base
   scope :held, -> { where(visible: false).where.not(held_reason: nil) }
   before_create :hold_if_spammy
   after_create :update_postable_freshness, if: :visible?
+  after_create_commit :notify_moderators, if: :held?
   after_destroy :update_postable_on_destroy
 
   # Returns the id of the earliest post in each of the given topics/shows,
@@ -50,6 +51,17 @@ class Post < ActiveRecord::Base
 
     self.visible = false
     self.held_reason = reasons.join("; ").truncate(255)
+  end
+
+  # Emails the moderators (MODERATION_EMAIL) about a newly held post.
+  def notify_moderators
+    return unless ModerationMailer.enabled?
+
+    ModerationMailer.post_held(self).deliver_later
+  rescue StandardError => e
+    # A mail problem must never stop someone posting.
+    logger.error("Moderation email for post #{id} failed: #{e}")
+    Sentry.capture_exception(e) if defined?(Sentry)
   end
 
   def update_postable_freshness
