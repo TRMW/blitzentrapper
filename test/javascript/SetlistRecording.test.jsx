@@ -158,6 +158,33 @@ describe("SetlistRecording", () => {
     expect(images[0].getAttribute("alt")).toBe("Photo 1 of 2");
   });
 
+  it("puts the photos between the play controls and the track list", () => {
+    const photos = [ { thumbUrl: "https://archive.org/download/mtx/a_thumb.jpg", url: "https://archive.org/download/mtx/a.JPG" } ];
+    const { container } = render(<SetlistRecording recordings={[ { ...matrix, photos } ]} />);
+
+    const row = container.querySelector(".setlist__recording__photos");
+    expect(row.previousElementSibling.className).toBe("setlist__player__controls");
+    expect(row.nextElementSibling.className).toBe("setlist__player__tracks");
+  });
+
+  it("keeps one player when a recording with photos renders again", () => {
+    const photos = [ { thumbUrl: "https://archive.org/download/mtx/a_thumb.jpg", url: "https://archive.org/download/mtx/a.JPG" } ];
+    const { container, rerender } = render(<SetlistRecording recordings={[ { ...matrix, photos } ]} />);
+    rerender(<SetlistRecording recordings={[ { ...matrix, photos } ]} hidden />);
+    rerender(<SetlistRecording recordings={[ { ...matrix, photos } ]} />);
+
+    expect(container.querySelectorAll(".setlist__player")).toHaveLength(1);
+    expect(container.querySelectorAll(".setlist__player__tracks")).toHaveLength(1);
+  });
+
+  it("shows photos under the Archive's player when a recording has no tracks", () => {
+    const photos = [ { thumbUrl: "https://archive.org/download/aud/a_thumb.jpg", url: "https://archive.org/download/aud/a.JPG" } ];
+    const { container } = render(<SetlistRecording recordings={[ { ...audience, photos } ]} />);
+
+    const row = container.querySelector(".setlist__recording__photos");
+    expect(row.previousElementSibling.className).toBe("setlist__recording__embed");
+  });
+
   it("shows no photo row for a recording without photos", () => {
     const { container } = render(<SetlistRecording recordings={[ { ...matrix, photos: [] } ]} />);
 

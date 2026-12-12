@@ -38,15 +38,17 @@ export default function SetlistRecording({ recordings, hidden, onPlayingChange }
       {current.tracks?.length > 0 ? (
         <RecordingPlayer key={current.id} recording={current} onPlayingChange={onPlayingChange} />
       ) : (
-        <iframe
-          key={current.id}
-          className="setlist__recording__embed"
-          title={`${current.label} recording`}
-          src={current.embedUrl}
-          allow="autoplay; fullscreen"
-        />
+        <>
+          <iframe
+            key={current.id}
+            className="setlist__recording__embed"
+            title={`${current.label} recording`}
+            src={current.embedUrl}
+            allow="autoplay; fullscreen"
+          />
+          <RecordingPhotos photos={current.photos} />
+        </>
       )}
-      {current.photos?.length > 0 && <RecordingPhotos key={current.id} photos={current.photos} />}
       <div className="setlist__recording__footer">
         {current.credit && <div className="setlist__recording__credit">{current.credit}</div>}
         <a href={current.detailsUrl} target="_blank" rel="noopener noreferrer">
@@ -174,6 +176,7 @@ export function RecordingPlayer({ recording, onPlayingChange }) {
           {track ? `${formatTime(time)} / ${formatTime(duration)}` : formatTime(totalLength(tracks))}
         </div>
       </div>
+      <RecordingPhotos photos={recording.photos} />
       <ol className="setlist__player__tracks">
         {tracks.map((t, i) => (
           <li key={t.url}>
@@ -200,6 +203,8 @@ export function RecordingPlayer({ recording, onPlayingChange }) {
 // The taper's photos, small. Each opens the full one (often several MB) on
 // the Archive, so the page only loads the Archive's thumbnails.
 function RecordingPhotos({ photos }) {
+  if (!photos?.length) return null;
+
   return (
     <ul className="setlist__recording__photos" aria-label="Photos from the recording">
       {photos.map((photo, i) => (

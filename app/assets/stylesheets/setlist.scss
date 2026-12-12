@@ -373,6 +373,14 @@ $tab-rule-width: 4px;
   }
 }
 
+// In the player the photos sit between the controls and the track list,
+// set off from the tracks the same way the controls are.
+.setlist__player .setlist__recording__photos {
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: solid 1px $puke-yellow;
+}
+
 .setlist__recording__footer {
   margin-top: 12px;
   font-size: 0.9em;
