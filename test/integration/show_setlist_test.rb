@@ -19,6 +19,20 @@ class ShowSetlistTest < ActionDispatch::IntegrationTest
     assert ids.all? { |id| id.start_with?("temp_") }, "blank slots need temp ids"
   end
 
+  test "show page loads the setlist's songs in one query" do
+    songs = %w[Furr Saturday\ Nite Black\ River\ Killer].map { |title| Song.find_or_create_by!(title: title) }
+    songs.each_with_index { |song, i| @show.setlistings.create!(song: song, position: i + 1) }
+
+    song_queries = 0
+    count = ->(*, payload) { song_queries += 1 if payload[:sql].match?(/FROM "songs" WHERE "songs"."id"/) }
+    ActiveSupport::Notifications.subscribed(count, "sql.active_record") { get show_path(@show) }
+
+    assert_response :success
+    data = JSON.parse(css_select("meta[name='blitzen-setlist-data-show']").first["content"])
+    assert_equal songs.map(&:title), data["setlistings"].first(3).map { |s| s["song"]["title"] }
+    assert_operator song_queries, :<=, 1
+  end
+
   test "saving from the editor keeps filled slots and drops untouched blanks" do
     log_in_as("fan")
     save_setlist(encore: 1, setlistings: [
