@@ -48,13 +48,26 @@ body {
 
 h1, h2, h3 {
   font-family: var(--heading-font, Georgia, serif);
+}
 
-  a {
-    text-decoration: none;
+// Links in the content panel follow the design's link color and underline
+// setting. Heading links (topic titles and such) only underline on hover.
+// :where() keeps these as weak as a single class, so components that style
+// their own links (the setlist widget, buttons) still win.
+.container :where(a:not(.button)) {
+  color: var(--content-link-color, inherit);
+  text-decoration: var(--link-decoration, underline);
 
-    &:hover {
-      text-decoration: underline;
-    }
+  &:hover {
+    text-decoration: var(--link-hover-decoration, underline);
+  }
+}
+
+.container :where(h1, h2, h3) :where(a:not(.button)) {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: var(--link-hover-decoration, underline);
   }
 }
 

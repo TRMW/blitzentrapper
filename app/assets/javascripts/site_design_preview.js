@@ -6,7 +6,8 @@
   'use strict';
 
   var COLOR_FIELDS = ['accent_color', 'accent_text_color', 'background_color', 'header_color',
-    'header_text_color', 'panel_color', 'text_color', 'link_color'];
+    'header_text_color', 'panel_color', 'text_color', 'link_color', 'button_color', 'button_text_color',
+    'content_link_color'];
   var FONT_FIELDS = ['heading_font', 'body_font', 'nav_font'];
   var ALLOWED_TAGS = ['A', 'STRONG', 'EM', 'B', 'I', 'BR', 'P', 'U', 'SPAN'];
 
@@ -124,6 +125,10 @@
 
       COLOR_FIELDS.forEach(function(field) {
         style.setProperty('--' + dasherize(field), value(field));
+      });
+      Object.keys(config.choices).forEach(function(field) {
+        var vars = config.choices[field][value(field)] || {};
+        Object.keys(vars).forEach(function(name) { style.setProperty('--' + name, vars[name]); });
       });
       FONT_FIELDS.forEach(function(field) {
         var font = config.fonts[value(field)];

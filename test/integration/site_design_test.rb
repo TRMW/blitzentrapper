@@ -87,10 +87,31 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     assert_select "iframe.homepage__embed[hidden]:not([src])"
   end
 
+  test "an admin styles buttons and links" do
+    get "/"
+    assert_select "style#site-design", /--button-radius: 6px;.*--nav-button-radius: 999px;.*--link-decoration: underline;/
+
+    log_in("Matt")
+    patch "/admin/design", params: { site_design: {
+      button_color: "#d6336c", content_link_color: "#0057e1", button_shape: "Pill", nav_button_shape: "Square",
+      link_underline: "On hover"
+    } }
+    assert_redirected_to "/admin/design"
+    get "/"
+    css = css_select("style#site-design").first.text
+    assert_match "--button-color: #d6336c;", css
+    assert_match "--content-link-color: #0057e1;", css
+    assert_match "--button-radius: 999px;", css
+    assert_match "--nav-button-radius: 0;", css
+    assert_match "--link-decoration: none; --link-hover-decoration: underline;", css
+  end
+
   test "bad colors and links are rejected" do
     log_in("Matt")
-    patch "/admin/design", params: { site_design: { accent_color: "red; } body { x", home_video_url: "javascript:alert(1)" } }
+    patch "/admin/design", params: { site_design: { accent_color: "red; } body { x", home_video_url: "javascript:alert(1)",
+                                                    button_shape: "Blob" } }
     assert_response :unprocessable_entity
+    assert_match "Button shape is not included in the list", response.body
     assert_match "must be a hex color", response.body
     assert_match "must start with http", response.body
     assert_nil SiteDesign.first

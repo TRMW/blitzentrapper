@@ -73,7 +73,7 @@
 .site-nav__link {
   display: inline-block;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: var(--nav-button-radius, 999px);
   background: var(--accent-color, #fff86b);
   color: var(--accent-text-color, #242323);
   font-family: var(--nav-font, Poppins, sans-serif);

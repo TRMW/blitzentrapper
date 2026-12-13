@@ -20,7 +20,8 @@ module SiteDesignHelper
   # the stylesheets use.
   def site_design_style_tag
     design = site_design
-    vars = SiteDesign::COLORS.keys.map { |field| "--#{field.to_s.dasherize}: #{design.setting(field)};" }
+    vars = SiteDesign::ALL_COLORS.keys.map { |field| "--#{field.to_s.dasherize}: #{design.setting(field)};" }
+    vars += SiteDesign::STYLE_CHOICES.keys.flat_map { |field| design.style_vars(field).map { |name, value| "--#{name}: #{value};" } }
     vars += SiteDesign::FONT_FIELDS.keys.map { |field| "--#{field.to_s.dasherize}: #{design.font_stack(field)};" }
     vars << "--background-image: url(\"#{design_image_url(:background_image)}\");"
     content_tag(:style, ":root { #{vars.join(" ")} }".html_safe, id: "site-design")
@@ -41,6 +42,7 @@ module SiteDesignHelper
   def design_preview_config
     {
       fonts: SiteDesign::FONTS,
+      choices: SiteDesign::STYLE_CHOICES.transform_values { |choice| choice[:options] },
       fontsUrl: "https://fonts.googleapis.com/css2",
       images: SiteDesign::IMAGES.to_h do |name, (_label, default)|
         [ name, { default: image_url(default), current: design_image_url(name) } ]

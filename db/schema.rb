@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_220000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -158,6 +158,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_200000) do
     t.text "custom_css"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "button_color"
+    t.string "button_text_color"
+    t.string "content_link_color"
+    t.string "button_shape"
+    t.string "nav_button_shape"
+    t.string "link_underline"
   end
 
   create_table "songs", id: :serial, force: :cascade do |t|

@@ -7,10 +7,10 @@ $button-height: 40px;
   padding: 0 10px;
   margin-right: 6px;
   margin-bottom: 10px;
-  border-radius: $border-radius;
+  border-radius: var(--button-radius, 6px);
   border: none;
-  background-color: $text-color;
-  color: $background-color;
+  background-color: var(--button-color, #242323);
+  color: var(--button-text-color, white);
   font-size: 16px;
   font-weight: bold;
   line-height: $button-height;
@@ -24,6 +24,7 @@ $button-height: 40px;
 }
 
 a.button {
+  color: var(--button-text-color, white);
   text-decoration: none;
 }
 
@@ -38,7 +39,7 @@ a.button {
     padding: 10px;
     background-color: $background-color;
     color: $text-color;
-    border-radius: $border-radius;
+    border-radius: var(--button-radius, 6px);
     border: solid 1px;
     cursor: pointer;
   }

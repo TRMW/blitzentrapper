@@ -20,6 +20,36 @@ class SiteDesign < ActiveRecord::Base
     link_color: "Links on the home page"
   }.freeze
 
+  BUTTON_COLORS = {
+    button_color: "Buttons",
+    button_text_color: "Button text",
+    content_link_color: "Links"
+  }.freeze
+
+  ALL_COLORS = COLORS.merge(BUTTON_COLORS).freeze
+
+  SHAPES = { "Rounded" => "6px", "Pill" => "999px", "Square" => "0" }.freeze
+
+  # Settings picked from a list. Each option sets these CSS custom properties.
+  STYLE_CHOICES = {
+    button_shape: {
+      label: "Button shape",
+      options: SHAPES.transform_values { |radius| { "button-radius" => radius } }
+    },
+    nav_button_shape: {
+      label: "Nav button shape",
+      options: SHAPES.transform_values { |radius| { "nav-button-radius" => radius } }
+    },
+    link_underline: {
+      label: "Underline links",
+      options: {
+        "Always" => { "link-decoration" => "underline", "link-hover-decoration" => "underline" },
+        "On hover" => { "link-decoration" => "none", "link-hover-decoration" => "underline" },
+        "Never" => { "link-decoration" => "none", "link-hover-decoration" => "none" }
+      }
+    }
+  }.freeze
+
   # Fonts admins can pick. `google` is the Google Fonts family spec to load,
   # nil for fonts every computer has.
   FONTS = {
@@ -52,6 +82,12 @@ class SiteDesign < ActiveRecord::Base
     panel_color: "#ffffff",
     text_color: "#242323",
     link_color: "#0057e1",
+    button_color: "#242323",
+    button_text_color: "#ffffff",
+    content_link_color: "#242323",
+    button_shape: "Rounded",
+    nav_button_shape: "Pill",
+    link_underline: "Always",
     heading_font: "Cormorant Garamond",
     body_font: "Helvetica",
     nav_font: "Poppins",
@@ -96,8 +132,11 @@ class SiteDesign < ActiveRecord::Base
 
   IMAGES.each_key { |name| has_one_attached name }
 
-  validates(*COLORS.keys, format: { with: HEX_COLOR, message: "must be a hex color like #ff8800" }, allow_blank: true)
+  validates(*ALL_COLORS.keys, format: { with: HEX_COLOR, message: "must be a hex color like #ff8800" }, allow_blank: true)
   validates(*FONT_FIELDS.keys, inclusion: { in: FONTS.keys }, allow_blank: true)
+  STYLE_CHOICES.each do |field, choice|
+    validates field, inclusion: { in: choice[:options].keys }, allow_blank: true
+  end
   validates :instagram_url, :facebook_url, :home_headline_url, :home_video_url, :feature_url, :feature_embed_url,
     format: { with: %r{\Ahttps?://}i, message: "must start with http:// or https://" }, allow_blank: true
   validate :images_are_images
@@ -115,6 +154,12 @@ class SiteDesign < ActiveRecord::Base
   def setting(name)
     value = self[name]
     value.nil? ? DEFAULTS.fetch(name.to_sym) : value.to_s
+  end
+
+  # The CSS custom properties the chosen option of a STYLE_CHOICES setting sets.
+  def style_vars(field)
+    options = STYLE_CHOICES.fetch(field)[:options]
+    options.fetch(setting(field), options.fetch(DEFAULTS.fetch(field)))
   end
 
   def font_stack(field)
@@ -163,7 +208,7 @@ class SiteDesign < ActiveRecord::Base
   private
 
     def normalize_colors
-      COLORS.each_key do |field|
+      ALL_COLORS.each_key do |field|
         value = self[field].to_s.strip.downcase
         value = "##{value}" if value.match?(/\A\h{6}\z/)
         self[field] = value.presence

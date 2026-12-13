@@ -28,6 +28,26 @@
     </fieldset>
 
     <fieldset>
+      <legend>Buttons and links</legend>
+      <div class="site-design-form__grid">
+        <% SiteDesign::BUTTON_COLORS.each do |field, label| %>
+          <div class="site-design-form__color">
+            <%= f.label field, label %>
+            <%= f.color_field field, value: @design.setting(field), data: { hex_label: "#{field}_hex" } %>
+            <span class="site-design-form__hex" id="<%= field %>_hex"><%= @design.setting(field) %></span>
+          </div>
+        <% end %>
+        <% SiteDesign::STYLE_CHOICES.each do |field, choice| %>
+          <div>
+            <%= f.label field, choice[:label] %>
+            <%= f.select field, choice[:options].keys, selected: @design.setting(field) %>
+          </div>
+        <% end %>
+      </div>
+      <div class="field-description">Nav button colors are under Colors. "Links" is the color of links on the forum and shows pages.</div>
+    </fieldset>
+
+    <fieldset>
       <legend>Fonts</legend>
       <div class="site-design-form__grid">
         <% SiteDesign::FONT_FIELDS.each do |field, label| %>
