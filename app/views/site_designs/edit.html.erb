@@ -16,7 +16,8 @@
         <% SiteDesign::COLORS.each do |field, label| %>
           <div class="site-design-form__color">
             <%= f.label field, label %>
-            <%= f.color_field field, value: @design.setting(field) %>
+            <%= f.color_field field, value: @design.setting(field), data: { hex_label: "#{field}_hex" } %>
+            <span class="site-design-form__hex" id="<%= field %>_hex"><%= @design.setting(field) %></span>
           </div>
         <% end %>
       </div>

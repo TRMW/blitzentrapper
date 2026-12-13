@@ -25,16 +25,47 @@
     padding: 6px;
   }
 
+  // iOS Safari draws color inputs as an oval swatch with a rainbow ring,
+  // stretched to the input's size, so a white color vanishes on the white
+  // panel. Draw a plain bordered square swatch everywhere instead.
   input[type=color] {
-    width: 70px;
-    height: 36px;
-    padding: 2px;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: solid 1px #999;
+    border-radius: $border-radius;
+    background: none;
+    cursor: pointer;
+    vertical-align: middle;
+
+    &::-webkit-color-swatch-wrapper {
+      padding: 3px;
+    }
+
+    &::-webkit-color-swatch {
+      border: solid 1px rgba(0, 0, 0, 0.25);
+      border-radius: 3px;
+    }
+
+    &::-moz-color-swatch {
+      border: solid 1px rgba(0, 0, 0, 0.25);
+      border-radius: 3px;
+    }
   }
 
   code {
     background: #f1f1f1;
     padding: 0 3px;
   }
+}
+
+.site-design-form__hex {
+  margin-left: 8px;
+  font-family: Menlo, Consolas, monospace;
+  font-size: 14px;
+  vertical-align: middle;
 }
 
 .site-design-form__grid {
