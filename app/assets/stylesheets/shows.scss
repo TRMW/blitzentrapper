@@ -83,11 +83,6 @@ $show-padding: 10px;
 .tour-map__popup__venue {
   font-weight: bold;
   text-decoration: underline;
-
-  &:hover,
-  &:focus {
-    text-decoration-thickness: 2px;
-  }
 }
 
 .tour-map__popup__date {
