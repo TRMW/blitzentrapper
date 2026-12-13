@@ -158,6 +158,15 @@ describe("SetlistRecording", () => {
     expect(images[0].getAttribute("alt")).toBe("Photo 1 of 2");
   });
 
+  it("gives each photo a size so it holds its place while loading", () => {
+    const photos = [ { thumbUrl: "https://archive.org/download/mtx/a_thumb.jpg", url: "https://archive.org/download/mtx/a.JPG" } ];
+    render(<SetlistRecording recordings={[ { ...matrix, photos } ]} />);
+
+    const image = screen.getByRole("img");
+    expect(image.getAttribute("width")).toBe("80");
+    expect(image.getAttribute("height")).toBe("80");
+  });
+
   it("puts the photos between the play controls and the track list", () => {
     const photos = [ { thumbUrl: "https://archive.org/download/mtx/a_thumb.jpg", url: "https://archive.org/download/mtx/a.JPG" } ];
     const { container } = render(<SetlistRecording recordings={[ { ...matrix, photos } ]} />);
