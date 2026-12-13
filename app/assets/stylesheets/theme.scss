@@ -30,6 +30,12 @@ $container-h-padding: $padding-small;
   box-sizing: border-box;
 }
 
+// Elements the live design preview can reveal are rendered hidden; keep
+// them hidden even where a class sets display.
+[hidden] {
+  display: none !important;
+}
+
 // The site design's colors, fonts and background image come from CSS custom
 // properties that the layout sets from SiteDesign (site_design_style_tag).
 // The fallbacks here match SiteDesign::DEFAULTS.

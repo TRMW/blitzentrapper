@@ -84,6 +84,7 @@ The site is styled after the band's main site (www.blitzentrapper.net, on Wix si
 - `SiteDesign` is a single row. A NULL column uses `SiteDesign::DEFAULTS`, a missing image the file in `app/assets/images/design`, so changing a default in code reaches every setting nobody has changed. An empty string is kept, which hides that text or icon.
 - The layout turns the settings into CSS custom properties (`site_design_style_tag`), which the stylesheets use with fallbacks that match the defaults.
 - `/home` (`HomeController#index`) is the landing page; `/` is still the forum.
+- The design page has a live preview: an iframe of `/home`, `/` or `/shows` that `site_design_preview.js` updates from the unsaved form as you type (CSS variables, images from the file picker, nav, `/home` text, custom CSS). It mirrors the server's rendering, so a change to how a setting renders (layout, `_site_nav`, `home/index`) needs the same change there. Parts of `/home` left empty render `hidden` so the preview can reveal them.
 
 ### Admin emails
 

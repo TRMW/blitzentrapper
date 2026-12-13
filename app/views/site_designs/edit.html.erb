@@ -7,7 +7,11 @@
     matches the band's main site; anything you don't change keeps following it. Clear a text field to hide that text.
   </p>
 
-  <%= form_with model: @design, url: site_design_path, method: :patch, multipart: true do |f| %>
+  <div class="site-design-form__layout">
+  <%= render "preview" %>
+
+  <%= form_with model: @design, url: site_design_path, method: :patch, multipart: true,
+        class: "site-design-form__form", data: { design_preview_config: design_preview_config.to_json } do |f| %>
     <%= render "shared/error_messages", object: @design %>
 
     <fieldset>
@@ -42,9 +46,9 @@
           <%= image_tag design_image_url(name), alt: "", class: "site-design-form__thumb" %>
           <div>
             <%= f.label name, label %>
-            <%= f.file_field name, accept: SiteDesign::IMAGE_TYPES.join(",") %>
+            <%= f.file_field name, accept: SiteDesign::IMAGE_TYPES.join(","), data: { design_image: name } %>
             <% if @design.public_send(name).attached? %>
-              <%= check_box_tag "remove_images[]", name, false, id: "remove_#{name}" %>
+              <%= check_box_tag "remove_images[]", name, false, id: "remove_#{name}", data: { design_remove_image: name } %>
               <%= label_tag "remove_#{name}", "Go back to the built-in image" %>
             <% end %>
           </div>
@@ -92,8 +96,12 @@
       <%= f.text_area :custom_css, value: @design.setting(:custom_css), rows: 6, class: "site-design-form__code" %>
     </fieldset>
 
-    <%= f.submit "Save design", class: "button" %>
+    <div class="site-design-form__actions">
+      <%= f.submit "Save design", class: "button" %>
+      <span class="field-description">The preview shows your changes before you save them.</span>
+    </div>
   <% end %>
+  </div>
 
   <% if @design.persisted? %>
     <%= button_to "Reset everything to the built-in design", site_design_path, method: :delete,

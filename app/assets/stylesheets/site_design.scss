@@ -99,3 +99,134 @@
   font-family: Menlo, Consolas, monospace;
   font-size: 13px;
 }
+
+// The design page is wider than other pages, to fit the live preview beside
+// the form.
+.body--site_designs-edit,
+.body--site_designs-update {
+  .site {
+    max-width: 1500px;
+  }
+}
+
+.site-design-form__layout {
+  display: grid;
+  grid-template-columns: minmax(340px, 440px) minmax(0, 1fr);
+  gap: $padding-medium;
+  align-items: start;
+
+  @media screen and (max-width: 900px) {
+    display: block;
+  }
+}
+
+.site-design-form__form {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.site-design-form__actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0 2px;
+  background: var(--panel-color, white);
+
+  .button {
+    margin: 0;
+  }
+
+  .field-description {
+    margin: 0;
+  }
+}
+
+.design-preview {
+  position: sticky;
+  top: 10px;
+  order: 2;
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 20px);
+  border: solid 1px $border-color-light;
+  border-radius: $border-radius;
+  overflow: hidden;
+  background: #e8e8e8;
+
+  // On narrow screens the preview sits at the top of the screen while the
+  // form scrolls under it.
+  @media screen and (max-width: 900px) {
+    top: 0;
+    z-index: 2;
+    height: 45vh;
+    margin: 0 (-$container-h-padding) $padding-small;
+    border-radius: 0;
+    border-width: 0 0 1px;
+  }
+}
+
+.design-preview__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 10px;
+  background: white;
+  border-bottom: solid 1px $border-color-light;
+  font-size: 14px;
+
+  label {
+    font-weight: bold;
+  }
+
+  select {
+    padding: 3px;
+  }
+}
+
+.design-preview__widths {
+  display: flex;
+  margin-left: auto;
+}
+
+.design-preview__width {
+  padding: 4px 10px;
+  border: solid 1px #999;
+  background: white;
+  font: inherit;
+  cursor: pointer;
+
+  &:first-child {
+    border-radius: $border-radius 0 0 $border-radius;
+  }
+
+  &:last-child {
+    border-left: 0;
+    border-radius: 0 $border-radius $border-radius 0;
+  }
+
+  &.is-active {
+    background: #242323;
+    color: white;
+  }
+}
+
+.design-preview__viewport {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.design-preview__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  background: white;
+  transform-origin: 0 0;
+}

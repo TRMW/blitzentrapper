@@ -15,21 +15,16 @@
 
         <div class="homepage__hero-grid">
           <div class="homepage__intro">
-            <% if (headline = site_design.setting(:home_headline)).present? %>
-              <% if (url = site_design.setting(:home_headline_url)).present? %>
-                <%= link_to headline, url, class: "homepage__headline" %>
-              <% else %>
-                <span class="homepage__headline"><%= headline %></span>
-              <% end %>
-            <% end %>
+            <%# Empty parts are rendered hidden, so the design page's live preview can show them. %>
+            <% headline = site_design.setting(:home_headline) %>
+            <%= tag.a headline, href: site_design.setting(:home_headline_url).presence, class: "homepage__headline", hidden: headline.blank? %>
             <div class="homepage__body"><%= design_text(:home_body) %></div>
           </div>
 
-          <% if (video_id = site_design.home_video_id) %>
-            <div class="homepage__video">
-              <iframe src="https://www.youtube-nocookie.com/embed/<%= video_id %>" title="YouTube video"
-                      loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-            </div>
+          <% video_id = site_design.home_video_id %>
+          <%= tag.div class: "homepage__video", hidden: video_id.nil? do %>
+            <iframe <%= tag.attributes(src: video_id && "https://www.youtube-nocookie.com/embed/#{video_id}") %> title="YouTube video"
+                    loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
           <% end %>
         </div>
       </div>
@@ -38,18 +33,16 @@
     <section class="homepage__feature" style="--feature-background: url('<%= design_image_url(:feature_background_image) %>')">
       <div class="homepage__feature-inner">
         <div class="homepage__feature-text">
-          <% if (heading = site_design.setting(:feature_heading)).present? %>
-            <h2 class="homepage__feature-heading"><%= heading %></h2>
-          <% end %>
-          <% if (embed = site_design.feature_embed_src) %>
-            <iframe class="homepage__embed" src="<%= embed %>" title="Spotify player" loading="lazy"
-                    allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"></iframe>
-          <% end %>
+          <% heading = site_design.setting(:feature_heading) %>
+          <%= tag.h2 heading, class: "homepage__feature-heading", hidden: heading.blank? %>
+          <% embed = site_design.feature_embed_src %>
+          <iframe class="homepage__embed" <%= tag.attributes(src: embed, hidden: embed.nil?) %> title="Spotify player" loading="lazy"
+                  allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"></iframe>
           <div class="homepage__feature-body"><%= design_text(:feature_body) %></div>
         </div>
 
-        <% feature_url = site_design.setting(:feature_url) %>
-        <%= link_to_if feature_url.present?, image_tag(design_image_url(:feature_image), class: "homepage__feature-image", alt: ""), feature_url, class: "homepage__feature-link" %>
+        <%= tag.a image_tag(design_image_url(:feature_image), class: "homepage__feature-image", alt: ""),
+              href: site_design.setting(:feature_url).presence, class: "homepage__feature-link" %>
       </div>
     </section>
 

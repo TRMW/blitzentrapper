@@ -35,4 +35,16 @@ module SiteDesignHelper
   def design_text(field)
     simple_format(site_design.setting(field))
   end
+
+  # What the design page's live preview needs to know: the font list and
+  # the built-in and current images.
+  def design_preview_config
+    {
+      fonts: SiteDesign::FONTS,
+      fontsUrl: "https://fonts.googleapis.com/css2",
+      images: SiteDesign::IMAGES.to_h do |name, (_label, default)|
+        [ name, { default: image_url(default), current: design_image_url(name) } ]
+      end
+    }
+  end
 end

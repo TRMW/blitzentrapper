@@ -64,8 +64,27 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     assert_select "link[href*='fonts.googleapis.com'][href*='Oswald']"
     assert_select ".site-nav__link", count: 1, text: "Tour"
     assert_select ".homepage__headline", text: "TOUR DATES ADDED"
-    assert_select "a.site-nav__social-link[aria-label=Facebook]", count: 0
+    assert_select "a.site-nav__social-link[aria-label=Facebook][hidden]"
     assert_no_match "</style><script>", response.body
+  end
+
+  test "the design page has a live preview of the site" do
+    log_in("Matt")
+    get "/admin/design"
+    assert_select "iframe[data-design-preview-frame][src='/home']"
+    assert_select "form[data-design-preview-config]" do |form|
+      config = JSON.parse(form.first["data-design-preview-config"])
+      assert_equal "Poppins, sans-serif", config.dig("fonts", "Poppins", "stack")
+      assert_match "design/logo", config.dig("images", "logo", "default")
+    end
+  end
+
+  test "parts of /home left empty are rendered hidden, for the preview to fill in" do
+    SiteDesign.create!(home_headline: "", home_video_url: "", feature_embed_url: "")
+    get "/home"
+    assert_select ".homepage__headline[hidden]"
+    assert_select ".homepage__video[hidden] iframe:not([src])"
+    assert_select "iframe.homepage__embed[hidden]:not([src])"
   end
 
   test "bad colors and links are rejected" do
