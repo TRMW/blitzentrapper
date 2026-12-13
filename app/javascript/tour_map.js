@@ -14,6 +14,10 @@ import {
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/positron";
 
+// How long a dot's hover card waits before closing once the pointer leaves
+// the dot, so the pointer can reach the card's link.
+const POPUP_CLOSE_DELAY = 300;
+
 function featureCollection(features) {
   return { type: "FeatureCollection", features };
 }
@@ -28,12 +32,12 @@ function stopsCollection(stops, coordinates, timeline) {
   })));
 }
 
-function popupContent(stop, { link }) {
+function popupContent(stop) {
   const container = document.createElement("div");
   container.className = "tour-map__popup";
-  const venue = document.createElement(link ? "a" : "strong");
+  const venue = document.createElement("a");
   venue.className = "tour-map__popup__venue";
-  if (link) venue.href = stop.url;
+  venue.href = stop.url;
   venue.textContent = stop.venue;
   const lines = [ venue ];
   const badges = [];
@@ -213,33 +217,64 @@ export function initTourMap(element) {
   });
 
   // Hovering a dot shows the show's details and clicking it opens the show.
-  // Touch screens can't hover, so there a tap shows the details, with a link.
+  // The card stays open while the pointer crosses from the dot onto it, so
+  // its venue link can be clicked. Touch screens can't hover, so there a tap
+  // shows the details instead.
   const canHover = window.matchMedia("(hover: hover)").matches;
-  const popup = new maplibregl.Popup({ offset: 10, closeButton: !canHover, closeOnClick: !canHover, maxWidth: "240px" });
+  // focusAfterOpen is off for hover so a passing pointer doesn't move focus.
+  const popup = new maplibregl.Popup({
+    offset: 10,
+    closeButton: !canHover,
+    closeOnClick: !canHover,
+    focusAfterOpen: !canHover,
+    maxWidth: "240px",
+  });
   let hovered = null;
+  let closeTimer = null;
   const setHovered = (index) => {
     if (hovered !== null) map.setFeatureState({ source: "tour-stops", id: hovered }, { hover: false });
     hovered = index;
     if (hovered !== null) map.setFeatureState({ source: "tour-stops", id: hovered }, { hover: true });
   };
+  const cancelClose = () => {
+    clearTimeout(closeTimer);
+    closeTimer = null;
+  };
+  const closePopup = () => {
+    cancelClose();
+    setHovered(null);
+    popup.remove();
+  };
+  const scheduleClose = () => {
+    cancelClose();
+    closeTimer = setTimeout(closePopup, POPUP_CLOSE_DELAY);
+  };
   const showPopup = (index) => {
     popup.setLngLat(coordinates[index])
-      .setDOMContent(popupContent(stops[index], { link: !canHover }))
+      .setDOMContent(popupContent(stops[index]))
       .addTo(map);
   };
+  if (canHover) {
+    // MapLibre makes a new card element each time the popup opens.
+    popup.on("open", () => {
+      const card = popup.getElement();
+      card.addEventListener("mouseenter", cancelClose);
+      card.addEventListener("mouseleave", scheduleClose);
+    });
+  }
 
   map.on("mousemove", "tour-stops", (event) => {
     const index = event.features[0].properties.index;
     map.getCanvas().style.cursor = "pointer";
-    if (!canHover || index === hovered) return;
+    if (!canHover) return;
+    cancelClose();
+    if (index === hovered) return;
     setHovered(index);
     showPopup(index);
   });
   map.on("mouseleave", "tour-stops", () => {
     map.getCanvas().style.cursor = "";
-    if (!canHover) return;
-    setHovered(null);
-    popup.remove();
+    if (canHover && hovered !== null) scheduleClose();
   });
   map.on("click", "tour-stops", (event) => {
     const index = event.features[0].properties.index;
