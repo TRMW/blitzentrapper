@@ -1,48 +1,103 @@
 @use "theme" as *;
 
+// The site header, styled after the band's main site: social icons and pill
+// nav buttons over a dark panel, with the logo below.
 .header {
-  margin-bottom: $padding-large;
+  background: var(--header-color, #1d2546);
+  color: var(--header-text-color, white);
+  padding: $padding-small $padding-small $padding-medium;
+  margin-top: $padding-small;
+
+  @media screen and (max-width: $site-width) {
+    margin-top: 0;
+  }
+}
+
+.header__logo-link {
+  display: block;
+  width: 55%;
+  max-width: 380px;
+  margin: $padding-small auto 0;
 }
 
 .header__logo {
   display: block;
-  // 75% of the content width (it used to fill it), centered over the nav.
-  width: 75%;
+  width: 100%;
   height: auto;
-  margin: 0 auto $padding-small;
 }
 
-.header__nav {
-  text-align: center;
-
-  ul {
-    display: flex;
-    justify-content: center;
-  }
-}
-
-.header__nav__item {
-  font-size: 18px;
-  padding: 8px;
-  font-weight: bold;
+.site-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--header-text-color, white);
 
   @media screen and (max-width: $stacking-breakpoint) {
-    font-size: 16px;
-    padding-left: 6px;
-    padding-right: 6px;
+    flex-direction: column-reverse;
+  }
+}
+
+.site-nav__social {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.site-nav__social-link {
+  display: block;
+  color: inherit;
+  opacity: 0.75;
+
+  &:hover {
+    opacity: 1;
   }
 
-  &:first-child {
-    padding-left: 0;
+  svg {
+    display: block;
+  }
+}
+
+.site-nav__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    justify-content: center;
+    gap: 6px;
+  }
+}
+
+.site-nav__link {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--accent-color, #fff86b);
+  color: var(--accent-text-color, #242323);
+  font-family: var(--nav-font, Poppins, sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
   }
 
-  &:last-child {
-    padding-right: 0;
+  @media screen and (max-width: $stacking-breakpoint) {
+    font-size: 13px;
+    padding: 6px 11px;
   }
 }
 
 .header__subnav {
-  margin-top: 10px;
+  margin-bottom: $padding-medium;
   padding: 14px;
   border: solid 1px $border-color-light;
   display: flex;

@@ -1,0 +1,70 @@
+@use "theme" as *;
+
+// The admin form at /admin/design.
+.site-design-form {
+  fieldset {
+    margin: 0 0 $padding-medium;
+    padding: $padding-small;
+    border: solid 1px $border-color-light;
+    border-radius: $border-radius;
+  }
+
+  legend {
+    padding: 0 6px;
+    font-family: var(--heading-font, Georgia, serif);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  input[type=text],
+  input[type=url],
+  textarea {
+    display: block;
+    width: 100%;
+    margin-bottom: $padding-small;
+    padding: 6px;
+  }
+
+  input[type=color] {
+    width: 70px;
+    height: 36px;
+    padding: 2px;
+  }
+
+  code {
+    background: #f1f1f1;
+    padding: 0 3px;
+  }
+}
+
+.site-design-form__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: $padding-small;
+}
+
+.site-design-form__image {
+  display: flex;
+  gap: $padding-small;
+  align-items: flex-start;
+  margin-bottom: $padding-small;
+
+  input[type=file] {
+    display: block;
+    margin-bottom: 6px;
+  }
+}
+
+.site-design-form__thumb {
+  width: 120px;
+  height: 80px;
+  object-fit: contain;
+  background: #555;
+  border-radius: $border-radius;
+  flex-shrink: 0;
+}
+
+.site-design-form__code {
+  font-family: Menlo, Consolas, monospace;
+  font-size: 13px;
+}

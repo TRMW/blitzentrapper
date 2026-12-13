@@ -1,0 +1,101 @@
+<% title "Site design" %>
+
+<div class="site-design-form">
+  <h1>Site design</h1>
+  <p>
+    Change how the forum, shows pages and <%= link_to "/home", home_path %> look. The built-in design
+    matches the band's main site; anything you don't change keeps following it. Clear a text field to hide that text.
+  </p>
+
+  <%= form_with model: @design, url: site_design_path, method: :patch, multipart: true do |f| %>
+    <%= render "shared/error_messages", object: @design %>
+
+    <fieldset>
+      <legend>Colors</legend>
+      <div class="site-design-form__grid">
+        <% SiteDesign::COLORS.each do |field, label| %>
+          <div class="site-design-form__color">
+            <%= f.label field, label %>
+            <%= f.color_field field, value: @design.setting(field) %>
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Fonts</legend>
+      <div class="site-design-form__grid">
+        <% SiteDesign::FONT_FIELDS.each do |field, label| %>
+          <div>
+            <%= f.label field, label %>
+            <%= f.select field, SiteDesign::FONTS.keys, selected: @design.setting(field) %>
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Images</legend>
+      <% SiteDesign::IMAGES.each do |name, (label, _default)| %>
+        <div class="site-design-form__image">
+          <%= image_tag design_image_url(name), alt: "", class: "site-design-form__thumb" %>
+          <div>
+            <%= f.label name, label %>
+            <%= f.file_field name, accept: SiteDesign::IMAGE_TYPES.join(",") %>
+            <% if @design.public_send(name).attached? %>
+              <%= check_box_tag "remove_images[]", name, false, id: "remove_#{name}" %>
+              <%= label_tag "remove_#{name}", "Go back to the built-in image" %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </fieldset>
+
+    <fieldset>
+      <legend>Header</legend>
+      <%= f.label :nav_links, "Nav buttons" %>
+      <div class="field-description">One per line: <code>Label | link</code>. Links start with https:// or / (a page on this site).</div>
+      <%= f.text_area :nav_links, value: @design.setting(:nav_links), rows: 7 %>
+      <%= f.label :instagram_url, "Instagram link" %>
+      <%= f.url_field :instagram_url, value: @design.setting(:instagram_url) %>
+      <%= f.label :facebook_url, "Facebook link" %>
+      <%= f.url_field :facebook_url, value: @design.setting(:facebook_url) %>
+      <div class="field-description">Clear a link to hide its icon.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Home page (<%= link_to "/home", home_path %>)</legend>
+      <%= f.label :home_headline, "Headline" %>
+      <%= f.text_field :home_headline, value: @design.setting(:home_headline) %>
+      <%= f.label :home_headline_url, "Headline link" %>
+      <%= f.url_field :home_headline_url, value: @design.setting(:home_headline_url) %>
+      <%= f.label :home_body, "Text" %>
+      <div class="field-description">A blank line starts a new paragraph. You can use &lt;a href="…"&gt;, &lt;strong&gt; and &lt;em&gt;.</div>
+      <%= f.text_area :home_body, value: @design.setting(:home_body), rows: 6 %>
+      <%= f.label :home_video_url, "YouTube video link" %>
+      <%= f.url_field :home_video_url, value: @design.setting(:home_video_url) %>
+
+      <%= f.label :feature_heading, "Feature heading" %>
+      <%= f.text_field :feature_heading, value: @design.setting(:feature_heading) %>
+      <%= f.label :feature_embed_url, "Spotify link (track, album or playlist) to play under the heading" %>
+      <%= f.url_field :feature_embed_url, value: @design.setting(:feature_embed_url) %>
+      <%= f.label :feature_body, "Feature text" %>
+      <%= f.text_area :feature_body, value: @design.setting(:feature_body), rows: 4 %>
+      <%= f.label :feature_url, "Feature image link" %>
+      <%= f.url_field :feature_url, value: @design.setting(:feature_url) %>
+    </fieldset>
+
+    <fieldset>
+      <legend>Custom CSS</legend>
+      <div class="field-description">Added after the site's own styles, for anything the settings above don't cover.</div>
+      <%= f.text_area :custom_css, value: @design.setting(:custom_css), rows: 6, class: "site-design-form__code" %>
+    </fieldset>
+
+    <%= f.submit "Save design", class: "button" %>
+  <% end %>
+
+  <% if @design.persisted? %>
+    <%= button_to "Reset everything to the built-in design", site_design_path, method: :delete,
+          form_class: "button_to button_to--destructive", data: { confirm: "Reset all colors, fonts, images and text to the defaults?" } %>
+  <% end %>
+</div>

@@ -1,0 +1,226 @@
+@use "theme" as *;
+
+// /home, styled after the band's main site's home page. Colors, fonts and
+// images come from the site design (see theme.scss).
+.body--home-index .site-nav {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  right: 0;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 26px $padding-small;
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    position: static;
+    padding: 14px 10px;
+    background: var(--header-color, #1d2546);
+  }
+}
+
+.body--home-index .userbar + .site-nav,
+.body--home-index .flash + .site-nav {
+  position: static;
+  background: var(--header-color, #1d2546);
+  max-width: none;
+}
+
+.homepage {
+  color: white;
+}
+
+.homepage__hero {
+  position: relative;
+  background: var(--background-color, #2a2f5c) var(--home-image) center / cover no-repeat;
+  padding: 110px $padding-small $padding-large;
+  min-height: 85vh;
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    padding: $padding-small 10px $padding-medium;
+    min-height: 0;
+  }
+}
+
+.body--home-index .footer {
+  background: var(--panel-color, white);
+}
+
+.homepage__hero-inner {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: $padding-medium;
+  background: color-mix(in srgb, var(--header-color, #1d2546) 80%, transparent);
+  box-shadow: 0 14px 50px rgba(0, 0, 0, 0.45);
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    padding: $padding-small;
+  }
+}
+
+.homepage__logo {
+  display: block;
+  width: 380px;
+  max-width: 80%;
+  margin: 0 auto $padding-medium;
+}
+
+.homepage__hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: $padding-medium;
+  align-items: end;
+
+  @media screen and (max-width: $content-width) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.homepage__headline {
+  display: inline-block;
+  padding: 6px 22px;
+  margin-bottom: $padding-small;
+  border: solid 1px white;
+  color: white;
+  font-family: var(--heading-font, Georgia, serif);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+
+  &:hover {
+    background: white;
+    color: var(--header-color, #1d2546);
+  }
+}
+
+.homepage__body {
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.35;
+
+  p {
+    margin: 0 0 0.6em;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+.homepage__video {
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 0 0 6px var(--accent-color, #fff86b), 0 12px 30px rgba(0, 0, 0, 0.5);
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+
+.homepage__feature {
+  background: black var(--feature-background) center / cover no-repeat;
+  padding: $padding-large $padding-small;
+}
+
+.homepage__feature-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: $padding-large;
+  align-items: center;
+  max-width: 900px;
+  margin: 0 auto;
+
+  @media screen and (max-width: $content-width) {
+    grid-template-columns: 1fr;
+    gap: $padding-medium;
+  }
+}
+
+.homepage__feature-heading {
+  margin: 0 0 $padding-small;
+  font-size: 34px;
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.homepage__embed {
+  display: block;
+  width: 100%;
+  height: 152px;
+  margin-bottom: $padding-small;
+  border: 0;
+  border-radius: 12px;
+}
+
+.homepage__feature-body {
+  color: var(--link-color, #0057e1);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: bold;
+
+  p {
+    margin: 0 0 0.5em;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+.homepage__feature-link,
+.homepage__feature-image {
+  display: block;
+  width: 100%;
+}
+
+.homepage__shows {
+  background: var(--panel-color, white);
+  color: var(--text-color, #242323);
+  padding: $padding-medium $padding-small;
+  text-align: center;
+}
+
+.homepage__shows-heading {
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 300;
+  margin: 0 0 $padding-small;
+}
+
+.homepage__show-list {
+  max-width: 600px;
+  margin: 0 auto $padding-small;
+}
+
+.homepage__show {
+  display: grid;
+  grid-template-columns: 70px 1fr 1fr;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: solid 1px $border-color-light;
+  text-align: left;
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    grid-template-columns: 60px 1fr;
+
+    .homepage__show-city {
+      grid-column: 2;
+    }
+  }
+}
+
+.homepage__show-date {
+  font-weight: bold;
+}
+
+.homepage__show-venue {
+  font-weight: bold;
+}

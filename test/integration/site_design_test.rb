@@ -1,0 +1,111 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class SiteDesignTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
+  setup do
+    User.create!(login: "Matt", email: "matt@example.com", password: "password123")
+    User.create!(login: "regular", email: "regular@example.com", password: "password123")
+  end
+
+  test "pages use the built-in design before anyone changes it" do
+    get "/"
+    assert_response :success
+    assert_select "style#site-design", /--accent-color: #fff86b;/
+    assert_select ".site-nav__link", text: "Merchandise"
+    assert_select "a.site-nav__social-link[aria-label=Instagram]"
+    assert_select "img.header__logo[src*='design/logo']"
+  end
+
+  test "/home shows the home page content" do
+    get "/home"
+    assert_response :success
+    assert_select ".homepage__headline", text: SiteDesign::DEFAULTS[:home_headline]
+    assert_select ".homepage__body a[href='https://ffm.to/100sof1000smillionsofbillions']", text: "Yep Roc"
+    assert_select ".homepage__video iframe[src='https://www.youtube-nocookie.com/embed/gdID2O35M8w']"
+    assert_select "iframe.homepage__embed[src='https://open.spotify.com/embed/track/4Ks73actcqVURztJs04h9s']"
+  end
+
+  test "/home lists upcoming shows" do
+    Show.create!(date: Date.today + 10, venue: "Mississippi Studios", city: "Portland", region: "OR")
+    get "/home"
+    assert_select ".homepage__show-venue", text: "Mississippi Studios"
+  end
+
+  test "only admins can open the design page" do
+    get "/admin/design"
+    assert_redirected_to "/"
+    log_in("regular")
+    get "/admin/design"
+    assert_redirected_to "/"
+    patch "/admin/design", params: { site_design: { accent_color: "#ff0000" } }
+    assert_nil SiteDesign.first
+  end
+
+  test "an admin changes colors, fonts, nav links and home page text" do
+    log_in("Matt")
+    get "/admin/design"
+    assert_response :success
+
+    patch "/admin/design", params: { site_design: {
+      accent_color: "#FF0000", heading_font: "Oswald", nav_links: "Tour | /shows\nNope | javascript:alert(1)",
+      home_headline: "TOUR DATES ADDED", facebook_url: "", custom_css: "body { color: red } </style><script>x</script>"
+    } }
+    assert_redirected_to "/admin/design"
+    design = SiteDesign.first
+    assert_equal "#ff0000", design.accent_color
+    assert_nil design.text_color, "a setting left at its default stays blank"
+
+    get "/home"
+    assert_select "style#site-design", /--accent-color: #ff0000;/
+    assert_select "style#site-design", /--heading-font: Oswald/
+    assert_select "link[href*='fonts.googleapis.com'][href*='Oswald']"
+    assert_select ".site-nav__link", count: 1, text: "Tour"
+    assert_select ".homepage__headline", text: "TOUR DATES ADDED"
+    assert_select "a.site-nav__social-link[aria-label=Facebook]", count: 0
+    assert_no_match "</style><script>", response.body
+  end
+
+  test "bad colors and links are rejected" do
+    log_in("Matt")
+    patch "/admin/design", params: { site_design: { accent_color: "red; } body { x", home_video_url: "javascript:alert(1)" } }
+    assert_response :unprocessable_entity
+    assert_match "must be a hex color", response.body
+    assert_match "must start with http", response.body
+    assert_nil SiteDesign.first
+  end
+
+  test "an admin uploads a logo, then goes back to the built-in one, then resets everything" do
+    log_in("Matt")
+    logo = Rack::Test::UploadedFile.new(Rails.root.join("app/assets/images/Dice.png"), "image/png")
+    patch "/admin/design", params: { site_design: { logo: logo } }
+    assert SiteDesign.first.logo.attached?
+    get "/"
+    assert_select "img.header__logo[src*='/rails/active_storage/']"
+
+    patch "/admin/design", params: { site_design: { accent_color: "#fff86b" }, remove_images: [ "logo" ] }
+    perform_enqueued_jobs
+    assert_not SiteDesign.first.reload.logo.attached?
+
+    patch "/admin/design", params: { site_design: { accent_color: "#123456" } }
+    delete "/admin/design"
+    assert_nil SiteDesign.first
+  end
+
+  test "uploads must be images" do
+    log_in("Matt")
+    file = Rack::Test::UploadedFile.new(Rails.root.join("Rakefile"), "text/plain")
+    patch "/admin/design", params: { site_design: { background_image: file } }
+    assert_response :unprocessable_entity
+    assert_match "must be a PNG, JPEG, GIF or WebP image", response.body
+  end
+
+  private
+
+    def log_in(login)
+      delete "/user_session"
+      post "/user_session", params: { user_session: { login: login, password: "password123" } }
+    end
+end

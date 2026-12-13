@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -130,6 +130,34 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_090000) do
     t.boolean "visible", default: true
     t.integer "encore", default: 20
     t.index ["visible"], name: "index_shows_on_visible"
+  end
+
+  create_table "site_designs", force: :cascade do |t|
+    t.string "accent_color"
+    t.string "accent_text_color"
+    t.string "background_color"
+    t.string "header_color"
+    t.string "header_text_color"
+    t.string "panel_color"
+    t.string "text_color"
+    t.string "link_color"
+    t.string "heading_font"
+    t.string "body_font"
+    t.string "nav_font"
+    t.text "nav_links"
+    t.string "instagram_url"
+    t.string "facebook_url"
+    t.string "home_headline"
+    t.string "home_headline_url"
+    t.text "home_body"
+    t.string "home_video_url"
+    t.string "feature_heading"
+    t.text "feature_body"
+    t.string "feature_url"
+    t.string "feature_embed_url"
+    t.text "custom_css"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "songs", id: :serial, force: :cascade do |t|

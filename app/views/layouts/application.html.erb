@@ -1,28 +1,35 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title><%= content_for :title %>Blitzen Trapper Forum</title>
+  <title><%= content_for :title %><%= content_for?(:page_title) ? yield(:page_title) : "Blitzen Trapper Forum" %></title>
   <meta content="width=device-width, initial-scale=1, user-scalable=no, shrink-to-fit=no" name="viewport">
   <meta name="description" content="Official forum for Portland, Oregon based musical ensemble Blitzen Trapper.">
   <meta name="keywords" content="music, blitzen trapper, vii, american goldwing, furr, field rexx, wild mountain nation, black river killer, band, portland, indie, vagrant records, lidkercow">
+  <% if (fonts_url = site_design.google_fonts_url) %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <%= stylesheet_link_tag fonts_url %>
+  <% end %>
   <%= stylesheet_link_tag 'application' %>
+  <%= site_design_style_tag %>
   <%= javascript_include_tag 'application' %>
   <%= csrf_meta_tag %>
   <%= auto_discovery_link_tag(:rss, "http://feeds.feedburner.com/blitzentrapper", {:title => "Blitzen Trapper News"}) %>
   <%= yield :head %>
-
+  <%= site_design_custom_css_tag %>
 </head>
-<body>
+<body class="<%= "body--#{controller.controller_name}-#{controller.action_name}" %>">
   <% if current_user %>
     <div class="userbar">
       <div>
         <%= avatar_image(current_user, :tiny) %>
         Signed in as <strong><%= link_to current_user.name, user_path(current_user) %></strong>
       </div>
-      <div userbar__actions>
+      <div class="userbar__actions">
         <% if is_admin %>
           <%= link_to "shows", shows_admin_path %> -
           <%= link_to "traffic", traffic_path %> -
+          <%= link_to "design", edit_site_design_path %> -
           <%= link_to "moderation (#{Post.held.count})", moderation_path %> -
         <% end %>
         <%= link_to "log out", logout_path %>
@@ -34,22 +41,27 @@
     <%= content_tag :div, msg, :class=> "flash flash--#{name}" %>
   <% end %>
 
-  <div class="container">
-    <header class="header">
-      <a href="/"><%= image_tag "BTdrippylogo.png", :class => "header__logo", :title => "Blitzen Trapper" %></a>
-      <nav class="header__nav">
-        <ul>
-          <li class="header__nav__item"><%= link_to "⇐ Back to blitzentrapper.net", "https://www.blitzentrapper.net" %></li>
-        </ul>
-      </nav>
-      <%= yield :subnav %>
-    </header>
+  <% if content_for?(:full_page) %>
+    <%= render "layouts/site_nav" %>
+    <%= yield :full_page %>
+  <% else %>
+    <div class="site">
+      <header class="header">
+        <%= render "layouts/site_nav" %>
+        <a href="/" class="header__logo-link"><%= image_tag design_image_url(:logo), class: "header__logo", alt: "Blitzen Trapper" %></a>
+      </header>
 
-    <div class="content content--<%= controller.controller_name %>">
-      <%= yield %>
+      <div class="container">
+        <%= yield :subnav %>
+        <div class="content content--<%= controller.controller_name %>">
+          <%= yield %>
+        </div>
+      </div>
     </div>
-  </div>
+  <% end %>
 
-  <%= image_tag "Dice.png", :class => "footer-image" %>
+  <footer class="footer">
+    <%= image_tag "Dice.png", :class => "footer-image", :alt => "" %>
+  </footer>
 </body>
 </html>
