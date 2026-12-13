@@ -168,6 +168,15 @@ class ArchiveRecordingTest < ActiveSupport::TestCase
     assert_equal TRACKS, recording("bt2010").tracks
   end
 
+  test "the sync's summary counts only recordings that changed" do
+    sync(item("bt2010", "2010-05-01"), item("bt2011", "2011-05-01"))
+
+    summary = sync(item("bt2010", "2010-05-01", taper: "Someone New"), item("bt2011", "2011-05-01"),
+                   item("bt2012", "2012-05-01"))
+
+    assert_match(/3 in the collection, 1 new, 1 changed, 1 unchanged;/, summary)
+  end
+
   test "keeps the old tracks when the Archive doesn't answer" do
     sync(item("bt2010", "2010-05-01"))
     failing = ->(_) { raise InternetArchive::Error, "The Internet Archive returned 503" }

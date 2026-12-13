@@ -70,7 +70,7 @@ class ArchiveRecording < ActiveRecord::Base
   # summary for the log.
   def self.sync!(items = InternetArchive.collection_items, notify: true)
     now = Time.current
-    created = updated = 0
+    created = changed = unchanged = 0
     new_ids = []
     no_tracks = []
 
@@ -78,12 +78,20 @@ class ArchiveRecording < ActiveRecord::Base
       next if item[:identifier].blank?
 
       recording = find_or_initialize_by(identifier: item[:identifier])
-      recording.new_record? ? created += 1 : updated += 1
-      changed = recording.new_record? || (item[:updated_at] && recording.archive_updated_at != item[:updated_at])
       was_new = recording.new_record?
+      archive_changed = was_new || (item[:updated_at] && recording.archive_updated_at != item[:updated_at])
       recording.copy_from(item)
-      if (changed || recording.tracks.empty? || recording.photos.nil?) && !recording.fetch_files && recording.tracks.empty?
+      if (archive_changed || recording.tracks.empty? || recording.photos.nil?) && !recording.fetch_files && recording.tracks.empty?
         no_tracks << recording
+      end
+      # Count only recordings whose details, tracks or photos differ from
+      # what we had, before synced_at marks every row as touched.
+      if was_new
+        created += 1
+      elsif recording.changed?
+        changed += 1
+      else
+        unchanged += 1
       end
       recording.synced_at = now
       recording.save!
@@ -94,7 +102,7 @@ class ArchiveRecording < ActiveRecord::Base
     mark_duplicates!
     RecordingsMailer.deliver_safely { RecordingsMailer.sync_report(to_check, no_tracks) } if notify && (to_check.any? || no_tracks.any?)
 
-    "Archive recordings: #{items.size} in the collection, #{created} new, #{updated} updated; " +
+    "Archive recordings: #{items.size} in the collection, #{created} new, #{changed} changed, #{unchanged} unchanged; " +
       STATUSES.map { |status| "#{where(match_status: status).count} #{status}" }.join(", ")
   end
 
