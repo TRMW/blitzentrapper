@@ -7,7 +7,7 @@
 
   var COLOR_FIELDS = ['accent_color', 'accent_text_color', 'background_color', 'header_color',
     'header_text_color', 'panel_color', 'text_color', 'link_color', 'button_color', 'button_text_color',
-    'content_link_color'];
+    'content_link_color', 'nav_hover_color'];
   var FONT_FIELDS = ['heading_font', 'body_font', 'nav_font'];
   var ALLOWED_TAGS = ['A', 'STRONG', 'EM', 'B', 'I', 'BR', 'P', 'U', 'SPAN'];
 

@@ -89,7 +89,9 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
 
   test "an admin styles buttons and links" do
     get "/"
-    assert_select "style#site-design", /--button-radius: 6px;.*--nav-button-radius: 999px;.*--link-decoration: underline;/
+    assert_select "style#site-design", /--button-radius: 6px;/
+    assert_select "style#site-design", /--nav-button-radius: 999px;/
+    assert_select "style#site-design", /--link-decoration: underline;/
 
     log_in("Matt")
     patch "/admin/design", params: { site_design: {
@@ -104,6 +106,27 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     assert_match "--button-radius: 999px;", css
     assert_match "--nav-button-radius: 0;", css
     assert_match "--link-decoration: none; --link-hover-decoration: underline;", css
+  end
+
+  test "an admin styles the top nav" do
+    log_in("Matt")
+    get "/admin/design"
+    assert_select "fieldset legend", text: "Top nav"
+    assert_select "select#site_design_nav_style option", text: "Plain links"
+
+    patch "/admin/design", params: { site_design: {
+      nav_style: "Plain links", nav_size: "Large", nav_text_case: "UPPERCASE", nav_alignment: "Centered (icons above)",
+      nav_hover_color: "#ffffff"
+    } }
+    assert_redirected_to "/admin/design"
+    get "/"
+    css = css_select("style#site-design").first.text
+    assert_match "--nav-hover-color: #ffffff;", css
+    assert_match "--nav-link-background: transparent;", css
+    assert_match "--nav-link-hover-decoration: underline;", css
+    assert_match "--nav-font-size: 18px;", css
+    assert_match "--nav-text-transform: uppercase;", css
+    assert_match "--nav-direction: column;", css
   end
 
   test "bad colors and links are rejected" do

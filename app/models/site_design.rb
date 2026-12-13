@@ -10,8 +10,6 @@ class SiteDesign < ActiveRecord::Base
   HEX_COLOR = /\A#\h{6}\z/
 
   COLORS = {
-    accent_color: "Nav buttons",
-    accent_text_color: "Nav button text",
     background_color: "Page background (behind the background image)",
     header_color: "Header",
     header_text_color: "Header text",
@@ -26,22 +24,82 @@ class SiteDesign < ActiveRecord::Base
     content_link_color: "Links"
   }.freeze
 
-  ALL_COLORS = COLORS.merge(BUTTON_COLORS).freeze
+  # accent_color and accent_text_color are the nav buttons' colors (they
+  # were named before the nav had settings of its own).
+  NAV_COLORS = {
+    accent_color: "Button color",
+    accent_text_color: "Text color",
+    nav_hover_color: "Hover color"
+  }.freeze
+
+  ALL_COLORS = NAV_COLORS.merge(COLORS).merge(BUTTON_COLORS).freeze
 
   SHAPES = { "Rounded" => "6px", "Pill" => "999px", "Square" => "0" }.freeze
 
-  # Settings picked from a list. Each option sets these CSS custom properties.
+  # Settings picked from a list, shown in the design form's :group section.
+  # Each option sets these CSS custom properties.
   STYLE_CHOICES = {
-    button_shape: {
-      label: "Button shape",
-      options: SHAPES.transform_values { |radius| { "button-radius" => radius } }
+    nav_style: {
+      group: :nav, label: "Style",
+      options: {
+        "Filled buttons" => {
+          "nav-link-background" => "var(--accent-color)", "nav-link-color" => "var(--accent-text-color)",
+          "nav-link-border" => "transparent", "nav-link-hover-background" => "var(--nav-hover-color)",
+          "nav-link-hover-color" => "var(--accent-text-color)", "nav-link-hover-decoration" => "none",
+          "nav-link-hover-shadow" => "0 3px 10px rgba(0, 0, 0, 0.3)"
+        },
+        "Outlined buttons" => {
+          "nav-link-background" => "transparent", "nav-link-color" => "var(--accent-color)",
+          "nav-link-border" => "var(--accent-color)", "nav-link-hover-background" => "var(--nav-hover-color)",
+          "nav-link-hover-color" => "var(--accent-text-color)", "nav-link-hover-decoration" => "none",
+          "nav-link-hover-shadow" => "0 3px 10px rgba(0, 0, 0, 0.3)"
+        },
+        "Plain links" => {
+          "nav-link-background" => "transparent", "nav-link-color" => "var(--accent-color)",
+          "nav-link-border" => "transparent", "nav-link-hover-background" => "transparent",
+          "nav-link-hover-color" => "var(--nav-hover-color)", "nav-link-hover-decoration" => "underline",
+          "nav-link-hover-shadow" => "none"
+        }
+      }
     },
     nav_button_shape: {
-      label: "Nav button shape",
+      group: :nav, label: "Shape",
       options: SHAPES.transform_values { |radius| { "nav-button-radius" => radius } }
     },
+    nav_size: {
+      group: :nav, label: "Size",
+      options: {
+        "Small" => { "nav-font-size" => "13px", "nav-padding" => "6px 11px" },
+        "Medium" => { "nav-font-size" => "15px", "nav-padding" => "8px 14px" },
+        "Large" => { "nav-font-size" => "18px", "nav-padding" => "10px 18px" }
+      }
+    },
+    nav_text_case: {
+      group: :nav, label: "Text case",
+      options: {
+        "As typed" => { "nav-text-transform" => "none" },
+        "UPPERCASE" => { "nav-text-transform" => "uppercase" },
+        "lowercase" => { "nav-text-transform" => "lowercase" }
+      }
+    },
+    nav_font_weight: {
+      group: :nav, label: "Weight",
+      options: { "Regular" => { "nav-font-weight" => "400" }, "Bold" => { "nav-font-weight" => "600" } }
+    },
+    nav_alignment: {
+      group: :nav, label: "Position",
+      options: {
+        "Right (icons left)" => { "nav-direction" => "row", "nav-justify" => "flex-end" },
+        "Left (icons right)" => { "nav-direction" => "row-reverse", "nav-justify" => "flex-start" },
+        "Centered (icons above)" => { "nav-direction" => "column", "nav-justify" => "center" }
+      }
+    },
+    button_shape: {
+      group: :buttons, label: "Button shape",
+      options: SHAPES.transform_values { |radius| { "button-radius" => radius } }
+    },
     link_underline: {
-      label: "Underline links",
+      group: :buttons, label: "Underline links",
       options: {
         "Always" => { "link-decoration" => "underline", "link-hover-decoration" => "underline" },
         "On hover" => { "link-decoration" => "none", "link-hover-decoration" => "underline" },
@@ -70,7 +128,7 @@ class SiteDesign < ActiveRecord::Base
   FONT_FIELDS = {
     heading_font: "Headings",
     body_font: "Body text",
-    nav_font: "Nav buttons"
+    nav_font: "Nav font"
   }.freeze
 
   DEFAULTS = {
@@ -87,6 +145,12 @@ class SiteDesign < ActiveRecord::Base
     content_link_color: "#242323",
     button_shape: "Rounded",
     nav_button_shape: "Pill",
+    nav_hover_color: "#fff86b",
+    nav_style: "Filled buttons",
+    nav_size: "Medium",
+    nav_text_case: "As typed",
+    nav_font_weight: "Bold",
+    nav_alignment: "Right (icons left)",
     link_underline: "Always",
     heading_font: "Cormorant Garamond",
     body_font: "Helvetica",

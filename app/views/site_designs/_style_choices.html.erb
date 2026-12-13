@@ -1,0 +1,6 @@
+<% SiteDesign::STYLE_CHOICES.select { |_field, choice| choice[:group] == group }.each do |field, choice| %>
+  <div>
+    <%= f.label field, choice[:label] %>
+    <%= f.select field, choice[:options].keys, selected: @design.setting(field) %>
+  </div>
+<% end %>

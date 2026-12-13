@@ -79,7 +79,7 @@ Fans' live recordings (the band has allowed non-commercial taping since 2009) ar
 
 ### Site design and /home
 
-The site is styled after the band's main site (www.blitzentrapper.net, on Wix since late 2026; the forum and shows pages stay here). Admins change the look at `/admin/design` (`SiteDesignsController`, linked as "design" in the admin bar): colors, button and link styles (`SiteDesign::STYLE_CHOICES`), fonts (a curated list in `SiteDesign::FONTS`, loaded from Google Fonts), the logo and background images, the header's nav buttons and social links, the `/home` page's text, video and feature section, and extra CSS.
+The site is styled after the band's main site (www.blitzentrapper.net, on Wix since late 2026; the forum and shows pages stay here). Admins change the look at `/admin/design` (`SiteDesignsController`, linked as "design" in the admin bar): colors, top nav, button and link styles (`SiteDesign::STYLE_CHOICES`, grouped by `:group`), fonts (a curated list in `SiteDesign::FONTS`, loaded from Google Fonts), the logo and background images, the header's nav buttons and social links, the `/home` page's text, video and feature section, and extra CSS.
 
 - `SiteDesign` is a single row. A NULL column uses `SiteDesign::DEFAULTS`, a missing image the file in `app/assets/images/design`, so changing a default in code reaches every setting nobody has changed. An empty string is kept, which hides that text or icon.
 - The layout turns the settings into CSS custom properties (`site_design_style_tag`), which the stylesheets use with fallbacks that match the defaults.
