@@ -201,7 +201,10 @@ export function RecordingPlayer({ recording, onPlayingChange }) {
 }
 
 // The taper's photos, small. Each opens the full one (often several MB) on
-// the Archive, so the page only loads the Archive's thumbnails.
+// the Archive, so the page only loads the Archive's thumbnails. The Archive
+// doesn't tell us their sizes, so each shows as a fixed square (cropped to
+// fit in setlist.scss) that holds its place while the picture loads.
+const PHOTO_SIZE = 80;
 function RecordingPhotos({ photos }) {
   if (!photos?.length) return null;
 
@@ -210,7 +213,13 @@ function RecordingPhotos({ photos }) {
       {photos.map((photo, i) => (
         <li key={photo.url}>
           <a href={photo.url} target="_blank" rel="noopener noreferrer">
-            <img src={photo.thumbUrl} alt={`Photo ${i + 1} of ${photos.length}`} loading="lazy" />
+            <img
+              src={photo.thumbUrl}
+              alt={`Photo ${i + 1} of ${photos.length}`}
+              width={PHOTO_SIZE}
+              height={PHOTO_SIZE}
+              loading="lazy"
+            />
           </a>
         </li>
       ))}

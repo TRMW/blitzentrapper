@@ -365,11 +365,16 @@ $tab-rule-width: 4px;
     display: block;
   }
 
+  // A fixed square, so the row doesn't shift as each photo arrives. Photos
+  // that aren't square are cropped to fill it; the link opens the whole one.
   img {
     display: block;
+    width: 80px;
     height: 80px;
-    width: auto;
+    object-fit: cover;
     border: 1px solid #ddd;
+    // Shows in the reserved box until the image arrives.
+    background-color: $avatar-placeholder-color;
   }
 }
 
