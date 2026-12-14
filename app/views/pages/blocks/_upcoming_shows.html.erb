@@ -1,0 +1,18 @@
+<% shows = page_upcoming_shows(props["count"] || 3) %>
+<div class="pb-shows">
+  <% if props["heading"].present? %><h2 class="pb-shows__heading"><%= props["heading"] %></h2><% end %>
+  <% if shows.any? %>
+    <ul class="pb-shows__list">
+      <% shows.each do |show| %>
+        <li class="pb-show">
+          <span class="pb-show__date"><%= show.date.strftime("%b %-d") %></span>
+          <%= link_to show.venue, show, class: "pb-show__venue" %>
+          <span class="pb-show__city"><%= page_show_city(show) %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="pb-shows__empty">No shows announced right now.</p>
+  <% end %>
+  <% if props["showAllLink"] != false %><%= link_to "All shows", shows_path, class: "site-nav__link" %><% end %>
+</div>

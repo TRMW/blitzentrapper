@@ -1,6 +1,8 @@
 @use "sass:color";
 
 $content-width: 760px;
+// The header and content panel, as wide as the band's main site's header.
+$site-width: 980px;
 // 375 is iPhone 6 width
 $mobile-breakpoint: 375px;
 $stacking-breakpoint: 600px;
@@ -28,12 +30,45 @@ $container-h-padding: $padding-small;
   box-sizing: border-box;
 }
 
+// Elements the live design preview can reveal are rendered hidden; keep
+// them hidden even where a class sets display.
+[hidden] {
+  display: none !important;
+}
+
+// The site design's colors, fonts and background image come from CSS custom
+// properties that the layout sets from SiteDesign (site_design_style_tag).
+// The fallbacks here match SiteDesign::DEFAULTS.
 body {
-  font: 16px/1.4 Arial, sans-serif;
-  color: $text-color;
-  background: image-url('BTLogolightning.png') $background-color;
-  background-size: 100px;
+  font: 16px/1.45 var(--body-font, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  color: var(--text-color, #242323);
+  background: var(--background-color, #2a2f5c) var(--background-image) center top / cover no-repeat fixed;
   margin: 0;
+}
+
+h1, h2, h3 {
+  font-family: var(--heading-font, Georgia, serif);
+}
+
+// Links in the content panel follow the design's link color and underline
+// setting. Heading links (topic titles and such) only underline on hover.
+// :where() keeps these as weak as a single class, so components that style
+// their own links (the setlist widget, buttons) still win.
+.container :where(a:not(.button)) {
+  color: var(--content-link-color, inherit);
+  text-decoration: var(--link-decoration, underline);
+
+  &:hover {
+    text-decoration: var(--link-hover-decoration, underline);
+  }
+}
+
+.container :where(h1, h2, h3) :where(a:not(.button)) {
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: var(--link-hover-decoration, underline);
+  }
 }
 
 h1, h2 {
@@ -43,7 +78,7 @@ h1, h2 {
 }
 
 a {
-  color: $text-color;
+  color: inherit;
 }
 
 img {
@@ -56,17 +91,16 @@ ul {
   list-style-type: none;
 }
 
-.container {
-  max-width: $content-width;
-  margin: $padding-small auto;
-  padding: $padding-large $container-h-padding;
-  background: $background-color;
-  border: solid 3px maroon;
-  border-radius: 20px;
+.site {
+  max-width: $site-width;
+  margin: 0 auto;
+}
 
-  @media screen and (max-width: $content-width) {
-    border-radius: 0;
-  }
+.container {
+  margin: 0 auto $padding-small;
+  padding: $padding-medium $container-h-padding;
+  background: var(--panel-color, $background-color);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
 }
 
 .callout {
@@ -88,12 +122,16 @@ ul {
 
 .meta,
 .meta a {
-  color: $text-color // was darken(black, 30%), which is black
+  color: inherit;
+}
+
+.footer {
+  padding: $padding-small 0;
 }
 
 .footer-image {
   display: block;
-  width: 100px;
-  height: 100px;
-  margin: $padding-small auto;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
 }

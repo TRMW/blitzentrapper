@@ -100,3 +100,11 @@ if(!Tumblr){var Tumblr={}}Tumblr.flashVersion=function(){if(navigator.plugins&&n
   };
 
 }).call(this);
+
+// /admin/design: show each color picker's hex code next to it as it changes.
+document.addEventListener('input', function(event) {
+  var input = event.target;
+  if (input.type !== 'color' || !input.dataset.hexLabel) return;
+  var label = document.getElementById(input.dataset.hexLabel);
+  if (label) label.textContent = input.value;
+});

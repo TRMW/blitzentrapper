@@ -1,0 +1,7 @@
+<% kind = pb_choice(props["style"], :button) %>
+<% new_tab = pb_yes?(props["newTab"]) %>
+<div class="pb-button-row pb-align-<%= pb_choice(props["align"], :align) %>">
+  <%= tag.a props["label"].to_s, href: pb_url(props["url"]),
+        class: [ "pb-button", "pb-button--#{kind}", ("button" if kind == "filled"), ("site-nav__link" if kind == "nav") ],
+        target: ("_blank" if new_tab), rel: ("noopener noreferrer" if new_tab) %>
+</div>

@@ -1,0 +1,6 @@
+<% columns = props["columns"].to_i.clamp(1, 4) %>
+<%= tag.div class: [ "pb-grid", "pb-grid--cols-#{columns}", "pb-grid--gap-#{pb_choice(props["gap"], :grid_gap)}",
+                     "pb-cell-#{pb_choice(props["cellHeight"], :min_height)}" ],
+            style: pb_style("--pb-line" => pb_color(props["lineColor"])) do %>
+  <%= render_page_blocks(props["items"]) %>
+<% end %>

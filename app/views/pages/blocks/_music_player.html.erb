@@ -1,0 +1,4 @@
+<% if (src = page_spotify_src(props["url"])) %>
+  <iframe class="pb-player pb-player--<%= pb_choice(props["size"], :player) %>" src="<%= src %>" title="Spotify player" loading="lazy"
+          allow="encrypted-media; clipboard-write; fullscreen; picture-in-picture"></iframe>
+<% end %>

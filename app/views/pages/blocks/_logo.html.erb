@@ -1,0 +1,5 @@
+<% width = props["maxWidth"].to_i %>
+<div class="pb-logo pb-align-<%= pb_choice(props["align"], :align) %>">
+  <%= tag.img src: design_image_url(:logo), alt: "Blitzen Trapper", class: "pb-logo__image",
+              style: pb_style("max-width" => ("#{width}px" if width.positive?)) %>
+</div>

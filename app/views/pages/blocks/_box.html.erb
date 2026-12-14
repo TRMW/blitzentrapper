@@ -1,0 +1,5 @@
+<%= tag.div class: [ "pb-box", "pb-pad-#{pb_choice(props["padding"], :space)}", "pb-valign-#{pb_choice(props["valign"], :valign)}",
+                     "pb-align-#{pb_choice(props["align"], :align)}", ("pb-box--wide" if pb_yes?(props["wide"])) ],
+            style: pb_style("--pb-bg" => pb_color(props["backgroundColor"]), "--pb-color" => pb_color(props["textColor"])) do %>
+  <div class="pb-stack"><%= render_page_blocks(props["content"]) %></div>
+<% end %>

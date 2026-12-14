@@ -77,6 +77,20 @@ Fans' live recordings (the band has allowed non-commercial taping since 2009) ar
 - Admins fix things on a show's edit page: add a recording by link (it stays on that show), or hide one. Rows an admin hid or added are never changed by the sync.
 - When two uploads are the same show at 16 and 24 bits, only the 16-bit one shows.
 
+### Site design and pages
+
+The site is styled after the band's main site (www.blitzentrapper.net, on Wix since late 2026; the forum and shows pages stay here). Admins change the look at `/admin/design` (`SiteDesignsController`, linked as "design" in the admin bar): colors, top nav, button and link styles (`SiteDesign::STYLE_CHOICES`, grouped by `:group`), fonts (a curated list in `SiteDesign::FONTS`, loaded from Google Fonts), the logo and background images, the header's nav buttons and social links, and extra CSS. Page content is built in the page editor at `/admin/pages` (linked as "pages").
+
+- `SiteDesign` is a single row. A NULL column uses `SiteDesign::DEFAULTS`, a missing image the file in `app/assets/images/design`, so changing a default in code reaches every setting nobody has changed. An empty string is kept, which hides that text or icon.
+- The layout turns the settings into CSS custom properties (`site_design_style_tag`, built by `site_design_css`), which the stylesheets use with fallbacks that match the defaults.
+- The design page has a live preview: an iframe of `/home`, `/contact`, `/` or `/shows` that `site_design_preview.js` updates from the unsaved form as you type (CSS variables, images from the file picker, nav, custom CSS).
+
+Pages use [Puck](https://puckeditor.com) (`@puckeditor/core`), a drag-and-drop React page builder:
+
+- A `Page` row holds a page's Puck JSON (`data`: `root.props` and a `content` tree of blocks) by `slug`. `/home` (`HomeController#index`, slug `home`) and `/contact` (slug `contact`; `/about` redirects there) are built in; until an admin publishes one, `Page.for` returns the default in `PageDefaults` (which recreates the Wix pages), and "Start over" deletes the saved row. Admins can add pages, served at `/<slug>` by the `custom_page` route just before the catch-all; a slug can't take a path another route already answers.
+- The editor (`app/javascript/page_editor.jsx`, Puck config in `app/javascript/pages/config.jsx`) runs only for admins at `/admin/pages/:slug/edit`; Publish PATCHes the JSON. Preview POSTs the unsaved JSON to `PagesController#preview`, which renders it with the real page's template and body class (with a preview bar) in a new tab and saves nothing. Its canvas iframe loads the site's stylesheet and design CSS so blocks look as they will. Uploads go to ActiveStorage (`POST /admin/pages/uploads`). Images bundled with the app are stored as `builtin:<file>`.
+- Public pages render on the server, with no React: `render_page` (`PagesHelper`) renders each block with `app/views/pages/blocks/_<type>.html.erb`, and it checks every value (choices, colors, URLs, sanitized rich text). The block components in `config.jsx` and these partials produce the same markup and `pb-*` classes (`pages.scss`), so a change to one needs the same change to the other, and a new block needs both plus an entry in `PagesHelper::BLOCK_TYPES`.
+
 ### Admin emails
 
 `AdminMailer` emails the addresses in `ADMIN_EMAIL` (comma-separated):
