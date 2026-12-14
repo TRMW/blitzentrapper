@@ -132,6 +132,45 @@
   .container {
     margin-bottom: 0;
   }
+
+  // On wide screens the page fits the window: the form scrolls in its own
+  // column and the preview fills the height beside it, so it can be
+  // scrolled right away.
+  @media screen and (min-width: 901px) {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+
+    > .site,
+    .container,
+    .content,
+    .site-design-form {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      box-sizing: border-box;
+    }
+
+    .site-design-form__layout {
+      flex: 1;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .site-design-form__form {
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .design-preview {
+      position: static;
+      height: auto;
+    }
+  }
 }
 
 .site-design-form__layout {
@@ -154,6 +193,7 @@
 .site-design-form__actions {
   position: sticky;
   bottom: 0;
+  z-index: 2;
   display: flex;
   gap: 12px;
   align-items: center;
