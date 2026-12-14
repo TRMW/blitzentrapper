@@ -134,7 +134,10 @@ class ApplicationController < ActionController::Base
       end
     end
 
+    # Also marks the page as an admin page, which the layout shows without
+    # the header logo.
     def require_admin
+      @admin_page = true
       unless is_admin
         redirect_to root_path, alert: "You must be an admin in to access that page"
         false

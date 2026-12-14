@@ -19,6 +19,18 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     assert_select "img.header__logo[src*='design/logo']"
   end
 
+  test "admin pages show the header without the logo" do
+    log_in("Matt")
+    get "/admin/moderation"
+    assert_response :success
+    assert_select "header.header .site-nav"
+    assert_select "img.header__logo", 0
+    get "/admin/traffic"
+    assert_select "img.header__logo", 0
+    get "/"
+    assert_select "img.header__logo"
+  end
+
   test "only admins can open the design page" do
     get "/admin/design"
     assert_redirected_to "/"

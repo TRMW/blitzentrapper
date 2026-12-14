@@ -11,6 +11,11 @@
   @media screen and (max-width: $site-width) {
     margin-top: 0;
   }
+
+  // Admin pages leave the logo out (ApplicationController#require_admin).
+  &:not(:has(.header__logo-link)) {
+    padding-bottom: $padding-small;
+  }
 }
 
 .header__logo-link {

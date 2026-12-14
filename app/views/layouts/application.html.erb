@@ -50,7 +50,9 @@
       <% unless content_for?(:bare_page) %>
         <header class="header">
           <%= render "layouts/site_nav" %>
-          <a href="/" class="header__logo-link"><%= image_tag design_image_url(:logo), class: "header__logo", alt: "Blitzen Trapper" %></a>
+          <% unless @admin_page %>
+            <a href="/" class="header__logo-link"><%= image_tag design_image_url(:logo), class: "header__logo", alt: "Blitzen Trapper" %></a>
+          <% end %>
         </header>
       <% end %>
 
