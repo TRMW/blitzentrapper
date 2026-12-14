@@ -6,6 +6,7 @@ import {
   popScale,
   cumulativeLengths,
   groupColor,
+  distanceKm,
   groupIntoTours,
   partialRoute,
   smoothPath,
@@ -70,6 +71,15 @@ describe("animationDuration", () => {
   });
 });
 
+describe("distanceKm", () => {
+  it("measures between two cities", () => {
+    const london = { lat: 51.51, lng: -0.13 };
+    const paris = { lat: 48.86, lng: 2.35 };
+    expect(distanceKm(london, paris)).toBeGreaterThan(330);
+    expect(distanceKm(london, paris)).toBeLessThan(350);
+  });
+});
+
 describe("groupIntoTours", () => {
   it("joins shows up to two days apart and leaves the rest on their own", () => {
     const stops = [
@@ -86,6 +96,38 @@ describe("groupIntoTours", () => {
 
   it("handles month and year boundaries", () => {
     expect(groupIntoTours([ { start: "2023-12-31" }, { start: "2024-01-02" } ])).toEqual([ [ 0, 1 ] ]);
+  });
+
+  it("keeps a tour together over a few days off nearby", () => {
+    // Europe, Aug-Sep 2009: three days off between The Hague and Erfurt,
+    // Dublin and Belfast, and Galway and Stradbally.
+    const stops = [
+      { start: "2009-08-20", lat: 52.08, lng: 4.31 }, // The Hague
+      { start: "2009-08-23", lat: 50.98, lng: 11.03 }, // Erfurt
+      { start: "2009-08-25", lat: 51.51, lng: -0.13 }, // London
+      { start: "2009-08-28", lat: 53.35, lng: -6.26 }, // Dublin
+      { start: "2009-08-31", lat: 54.6, lng: -5.93 }, // Belfast
+      { start: "2009-09-03", lat: 53.27, lng: -9.05 }, // Galway
+      { start: "2009-09-06", lat: 53.01, lng: -7.2 }, // Stradbally
+    ];
+    expect(groupIntoTours(stops)).toEqual([ [ 0, 1, 2, 3, 4, 5, 6 ] ]);
+  });
+
+  it("starts a new tour after a break and a long jump", () => {
+    const stops = [
+      { start: "2009-09-16", lat: 48.86, lng: 2.35 }, // Paris
+      { start: "2009-09-19", lat: 44.05, lng: -123.09 }, // Eugene, OR
+      { start: "2009-09-21", lat: 37.77, lng: -122.42 }, // San Francisco
+    ];
+    expect(groupIntoTours(stops)).toEqual([ [ 0 ], [ 1, 2 ] ]);
+  });
+
+  it("starts a new tour after more than four days off", () => {
+    const stops = [
+      { start: "2024-03-01", lat: 45.5, lng: -122.7 },
+      { start: "2024-03-06", lat: 45.5, lng: -122.7 },
+    ];
+    expect(groupIntoTours(stops)).toEqual([ [ 0 ], [ 1 ] ]);
   });
 });
 

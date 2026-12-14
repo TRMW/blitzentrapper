@@ -72,17 +72,32 @@ function dayNumber(isoDate) {
   return Date.UTC(y, m - 1, d) / DAY_MS;
 }
 
-// Splits date-ordered stops into runs where each show starts within
-// `maxGapDays` of the previous one ending: a tour. Returns arrays of stop
-// indexes; a run of one is a one-off show.
-export function groupIntoTours(stops, maxGapDays = 2) {
+// Distance in kilometres between two stops ({ lat, lng }), along the
+// Earth's surface.
+export function distanceKm(a, b) {
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+// Splits date-ordered stops into tours. A show joins the tour before it when
+// it starts within `maxGapDays` of the previous show ending, or after a
+// longer break of up to `maxBreakDays` (days off mid-tour, a travel day
+// between countries) as long as it's within `maxBreakKm` of that show. A
+// long break and a long jump, such as flying home from Europe, starts a new
+// tour. Returns arrays of stop indexes; a run of one is a one-off show.
+export function groupIntoTours(stops, { maxGapDays = 2, maxBreakDays = 4, maxBreakKm = 1500 } = {}) {
   const groups = [];
   stops.forEach((stop, index) => {
     const current = groups[groups.length - 1];
     if (current) {
       const previous = stops[current[current.length - 1]];
       const gap = dayNumber(stop.start) - dayNumber(previous.end || previous.start);
-      if (gap <= maxGapDays) {
+      const nearby = previous.lat == null || stop.lat == null || distanceKm(previous, stop) <= maxBreakKm;
+      if (gap <= maxGapDays || (gap <= maxBreakDays && nearby)) {
         current.push(index);
         return;
       }
