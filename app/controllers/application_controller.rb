@@ -97,12 +97,16 @@ class ApplicationController < ActionController::Base
     end
 
     def is_admin
-      current_user && (is_band_member(current_user) || is_team_member(current_user))
+      current_user.present? && (current_user.login == "Matt" || is_eric(current_user))
     end
 
     def is_band_member(user)
       user = user || current_user
-      [ "michael.james", "marty", "Mentok", "earley", "eearley", "E. Earley", "Brian Trapper", "Ross McLochness" ].include? user.login
+      is_eric(user) || [ "michael.james", "marty", "Mentok", "Brian Trapper", "Ross McLochness" ].include?(user.login)
+    end
+
+    def is_eric(user)
+      [ "earley", "eearley", "E. Earley", "earleytrapper" ].include? user.login
     end
 
     def is_team_member(user)
