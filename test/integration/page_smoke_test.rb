@@ -88,7 +88,7 @@ class PageSmokeTest < ActionDispatch::IntegrationTest
   end
 
   test "static pages" do
-    [ about_path, videos_path, login_path, signup_path ].each do |path|
+    [ contact_path, videos_path, login_path, signup_path ].each do |path|
       get path
       assert_response :success, "#{path} should load"
     end

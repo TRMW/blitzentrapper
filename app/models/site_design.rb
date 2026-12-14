@@ -183,7 +183,7 @@ class SiteDesign < ActiveRecord::Base
     nav_font: "Poppins",
     nav_links: <<~LINKS.strip,
       Home | /home
-      Contact | /about
+      Contact | /contact
       Merchandise | https://store.blitzentrapper.net/
       Shows | /shows
       Eric's Substack | https://ericeearley.substack.com/
@@ -221,7 +221,7 @@ class SiteDesign < ActiveRecord::Base
   MAX_IMAGE_SIZE = 10.megabytes
 
   # The band site's Contact page (www.blitzentrapper.net/about-3), shown on
-  # /about until an admin saves tiles of their own.
+  # /contact until an admin saves tiles of their own.
   DEFAULT_ABOUT_TILES = [
     { kind: "image", default_image: "design/about-logo.jpg", background_color: "#e8e6e6", image_fit: "cover" },
     { kind: "text", heading: "Management", background_color: "#a3d9f6", text_color: "#0057e1", text_align: "center",
@@ -266,7 +266,7 @@ class SiteDesign < ActiveRecord::Base
     options.fetch(setting(field), options.fetch(DEFAULTS.fetch(field)))
   end
 
-  # The /about page's tiles: the saved ones once an admin has saved the
+  # The /contact page's tiles: the saved ones once an admin has saved the
   # page, the band site's until then (unsaved, so the form saves them).
   def about_tile_list
     return about_tiles.reject(&:marked_for_destruction?) if about_tiles_customized?

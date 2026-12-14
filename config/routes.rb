@@ -3,8 +3,8 @@ Blitzen::Application.routes.draw do
 
   # These are essentially static pages, so routing them through
   # HomeController to avoid having to create empty controllers for each
-  get "about" => "home#about", :as => :about
-  get "contact" => redirect("/about"), :as => :contact
+  get "contact" => "home#about", :as => :contact
+  get "about" => redirect("/contact"), :as => :about
   get "videos" => "home#videos", :as => :videos
 
   get "login" => "user_sessions#new", :as => :login
@@ -82,8 +82,8 @@ Blitzen::Application.routes.draw do
 
   get "rexx.html" => redirect("/records")
   get "tour.html" => redirect("/shows")
-  get "about.html" => redirect("/about")
-  get "contact.html" => redirect("/about")
+  get "about.html" => redirect("/contact")
+  get "contact.html" => redirect("/contact")
   get "list.html" => redirect("/")
   get "photos.html" => redirect("/")
   get "vids.html" => redirect("/videos")

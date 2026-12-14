@@ -1,4 +1,4 @@
-# A tile on the /about page: a block of text or an image, laid out in the
+# A tile on the /contact page: a block of text or an image, laid out in the
 # grid that SiteDesign's about_* settings describe. Edited with the rest of
 # the site design at /admin/design.
 class AboutTile < ActiveRecord::Base

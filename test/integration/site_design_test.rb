@@ -165,24 +165,24 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     assert_match "must be a PNG, JPEG, GIF or WebP image", response.body
   end
 
-  test "/about shows the built-in contact tiles, and /contact goes there" do
-    get "/about"
+  test "/contact shows the built-in contact tiles, and /about goes there" do
+    get "/contact"
     assert_response :success
     assert_select "h1.about__title", text: "Contact"
     assert_select ".about-tile", 4
     assert_select ".about-tile h2", text: "Management"
     assert_select ".about-tile a[href='mailto:Peter@newfrontiertouring.com']"
     assert_select ".about-tile img[src*='design/about-logo']"
-    get "/contact"
-    assert_redirected_to "/about"
+    get "/about"
+    assert_redirected_to "/contact"
     get "/"
-    assert_select ".site-nav__link[href='/about']", text: "Contact"
+    assert_select ".site-nav__link[href='/contact']", text: "Contact"
   end
 
   test "an admin edits the about page's tiles and layout" do
     log_in("Matt")
     get "/admin/design"
-    assert_select "[data-preview-page='/about']"
+    assert_select "[data-preview-page='/contact']"
 
     patch "/admin/design", params: { site_design: {
       about_title: "Get in touch", about_columns: "3", about_gap: "Small gap", about_tiles_customized: "1",
@@ -196,7 +196,7 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     assert_equal [ "image", "text" ], design.about_tiles.map(&:kind)
     assert_equal "#abcdef", design.about_tiles.last.background_color
 
-    get "/about"
+    get "/contact"
     assert_select "h1.about__title", text: "Get in touch"
     assert_select "style#site-design", /--about-columns: 3;/
     assert_select ".about-tile", 2
@@ -212,7 +212,7 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
   test "an admin can leave the about page with no tiles" do
     log_in("Matt")
     patch "/admin/design", params: { site_design: { about_tiles_customized: "1" } }
-    get "/about"
+    get "/contact"
     assert_select ".about-tile", 0
   end
 

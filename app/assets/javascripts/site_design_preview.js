@@ -225,7 +225,7 @@
       custom.textContent = value('custom_css');
     }
 
-    // /about: the title and the tiles, rebuilt from the tile editor
+    // /contact: the title and the tiles, rebuilt from the tile editor
     // (about_tiles_editor.js) like home/_about_tile.html.erb renders them.
     function tileValue(tile, field) {
       // A check box comes after its hidden "0" field, so prefer the visible one.

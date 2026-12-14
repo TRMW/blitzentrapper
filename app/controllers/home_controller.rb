@@ -10,7 +10,7 @@ class HomeController < ApplicationController
     @shows = Show.today_forward.limit(3)
   end
 
-  # /about: tiles of text and images, edited at /admin/design.
+  # /contact: tiles of text and images, edited at /admin/design.
   def about
   end
 
