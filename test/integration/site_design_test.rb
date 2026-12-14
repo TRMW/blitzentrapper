@@ -33,6 +33,22 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     assert_redirected_to "/admin/shows"
   end
 
+  test "only Matt sees the shows, traffic and moderation links" do
+    User.create!(login: "earley", email: "eric@example.com", password: "password123")
+    log_in("earley")
+    get "/"
+    assert_select ".userbar__actions a[href='/admin/design']"
+    assert_select ".userbar__actions a[href='/admin/pages']"
+    assert_select ".userbar__actions a[href='/admin/shows']", 0
+    assert_select ".userbar__actions a[href='/admin/traffic']", 0
+    assert_select ".userbar__actions a[href='/admin/moderation']", 0
+    log_in("Matt")
+    get "/"
+    assert_select ".userbar__actions a[href='/admin/shows']"
+    assert_select ".userbar__actions a[href='/admin/traffic']"
+    assert_select ".userbar__actions a[href='/admin/moderation']"
+  end
+
   test "only admins can open the design page" do
     get "/admin/design"
     assert_redirected_to "/"

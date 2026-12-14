@@ -6,7 +6,7 @@ class ApplicationController < ActionController::Base
 
   after_action :count_page_view
 
-  helper_method :current_user_session, :current_user, :is_admin, :is_band_member, :is_team_member, :is_current_user
+  helper_method :current_user_session, :current_user, :is_admin, :is_webmaster, :is_band_member, :is_team_member, :is_current_user
 
   def not_found
     render_404
@@ -98,6 +98,12 @@ class ApplicationController < ActionController::Base
 
     def is_admin
       current_user.present? && (current_user.login == "Matt" || is_eric(current_user))
+    end
+
+    # Matt, who runs the site: only he sees the shows, traffic and moderation
+    # links in the admin bar (Eric has no use for them).
+    def is_webmaster
+      current_user.present? && current_user.login == "Matt"
     end
 
     def is_band_member(user)

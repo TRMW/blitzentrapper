@@ -27,11 +27,15 @@
       </div>
       <div class="userbar__actions">
         <% if is_admin %>
-          <%= link_to "shows", shows_admin_path %> -
-          <%= link_to "traffic", traffic_path %> -
+          <% if is_webmaster %>
+            <%= link_to "shows", shows_admin_path %> -
+            <%= link_to "traffic", traffic_path %> -
+          <% end %>
           <%= link_to "design", edit_site_design_path %> -
           <%= link_to "pages", admin_pages_path %> -
-          <%= link_to "moderation (#{Post.held.count})", moderation_path %> -
+          <% if is_webmaster %>
+            <%= link_to "moderation (#{Post.held.count})", moderation_path %> -
+          <% end %>
         <% end %>
         <%= link_to "log out", logout_path %>
       </div>
