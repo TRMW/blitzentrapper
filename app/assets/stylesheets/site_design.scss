@@ -107,6 +107,12 @@
   .site {
     max-width: 1500px;
   }
+
+  // The page has no header or footer (see edit.html.erb), so the content
+  // area runs to the bottom of the window.
+  .container {
+    margin-bottom: 0;
+  }
 }
 
 .site-design-form__layout {

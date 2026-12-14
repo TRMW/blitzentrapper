@@ -72,6 +72,9 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     log_in("Matt")
     get "/admin/design"
     assert_select "iframe[data-design-preview-frame][src='/home']"
+    assert_select ".userbar"
+    assert_select "header.header", 0, "the design page shows just the admin bar and the form"
+    assert_select "footer.footer", 0
     assert_select "form[data-design-preview-config]" do |form|
       config = JSON.parse(form.first["data-design-preview-config"])
       assert_equal "Poppins, sans-serif", config.dig("fonts", "Poppins", "stack")

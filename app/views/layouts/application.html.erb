@@ -46,10 +46,12 @@
     <%= yield :full_page %>
   <% else %>
     <div class="site">
-      <header class="header">
-        <%= render "layouts/site_nav" %>
-        <a href="/" class="header__logo-link"><%= image_tag design_image_url(:logo), class: "header__logo", alt: "Blitzen Trapper" %></a>
-      </header>
+      <% unless content_for?(:bare_page) %>
+        <header class="header">
+          <%= render "layouts/site_nav" %>
+          <a href="/" class="header__logo-link"><%= image_tag design_image_url(:logo), class: "header__logo", alt: "Blitzen Trapper" %></a>
+        </header>
+      <% end %>
 
       <div class="container">
         <%= yield :subnav %>
@@ -60,8 +62,10 @@
     </div>
   <% end %>
 
-  <footer class="footer">
-    <%= image_tag "Dice.png", :class => "footer-image", :alt => "" %>
-  </footer>
+  <% unless content_for?(:bare_page) %>
+    <footer class="footer">
+      <%= image_tag "Dice.png", :class => "footer-image", :alt => "" %>
+    </footer>
+  <% end %>
 </body>
 </html>
