@@ -43,7 +43,7 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     assert_equal "#ff0000", design.accent_color
     assert_nil design.text_color, "a setting left at its default stays blank"
 
-    get "/shows"
+    get "/home"
     assert_select "style#site-design", /--accent-color: #ff0000;/
     assert_select "style#site-design", /--heading-font: Oswald/
     assert_select "link[href*='fonts.googleapis.com'][href*='Oswald']"
@@ -55,7 +55,7 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
   test "the design page has a live preview of the site" do
     log_in("Matt")
     get "/admin/design"
-    assert_select "iframe[data-design-preview-frame][src='/']"
+    assert_select "iframe[data-design-preview-frame][src='/home']"
     assert_select ".userbar"
     assert_select "header.header", 0, "the design page shows just the admin bar and the form"
     assert_select "footer.footer", 0

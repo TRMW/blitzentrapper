@@ -1,0 +1,461 @@
+@use "theme" as *;
+
+// Pages built in the page editor (Page): the blocks from
+// app/views/pages/blocks and app/javascript/pages/config.jsx. Every class is
+// pb-*. The editor's canvas loads this stylesheet too.
+
+// Blocks stacked in a page, section, column or box.
+.pb-stack {
+  display: flex;
+  flex-direction: column;
+  gap: $padding-small;
+  min-width: 0;
+
+  > * {
+    min-width: 0;
+  }
+}
+
+.pb-page--full {
+  display: block;
+
+  > .pb-stack {
+    gap: 0;
+  }
+}
+
+.pb-page__title {
+  text-align: center;
+}
+
+// Shared choices
+.pb-align-left { text-align: left; }
+.pb-align-center { text-align: center; }
+.pb-align-right { text-align: right; }
+.pb-italic { font-style: italic; }
+.pb-bold { font-weight: bold; }
+
+.pb-pad-none { padding: 0; }
+.pb-pad-small { padding: $padding-small * 0.5; }
+.pb-pad-medium { padding: $padding-small; }
+.pb-pad-large { padding: $padding-large $padding-small; }
+
+.pb-min-short { min-height: 240px; }
+.pb-min-medium { min-height: 400px; }
+.pb-min-tall { min-height: 560px; }
+.pb-min-screen { min-height: 85vh; }
+
+// Section: a full-width band with its own background.
+.pb-section {
+  background: var(--pb-bg, transparent) var(--pb-bg-image, none) center / cover no-repeat;
+  color: var(--pb-color, inherit);
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    &.pb-pad-large { padding: $padding-medium 10px; }
+    &.pb-min-screen { min-height: 0; }
+  }
+
+  :where(h1, h2, h3, a:not(.button):not(.site-nav__link)) {
+    color: inherit;
+  }
+}
+
+.pb-section__inner {
+  margin: 0 auto;
+}
+
+.pb-width-narrow { max-width: 900px; }
+.pb-width-normal { max-width: $site-width; }
+.pb-width-wide { max-width: 1200px; }
+.pb-width-full { max-width: none; }
+
+.pb-panel-dark,
+.pb-panel-light {
+  padding: $padding-medium;
+  box-shadow: 0 14px 50px rgba(0, 0, 0, 0.45);
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    padding: $padding-small;
+  }
+}
+
+.pb-panel-dark {
+  background: color-mix(in srgb, var(--header-color, #1d2546) 80%, transparent);
+}
+
+.pb-panel-light {
+  background: var(--panel-color, white);
+  color: var(--text-color, #242323);
+}
+
+// Columns
+.pb-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media screen and (max-width: $content-width) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+.pb-columns--2-1 { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.pb-columns--1-2 { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.pb-columns--1-1-1 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pb-columns--1-1-1-1 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+.pb-gap-none { gap: 0; }
+.pb-gap-small { gap: 10px; }
+.pb-gap-medium { gap: $padding-medium; }
+.pb-gap-large { gap: $padding-large; }
+
+.pb-valign-start { align-items: start; }
+.pb-valign-center { align-items: center; }
+.pb-valign-end { align-items: end; }
+
+// Grid of boxes (the Contact page's tiles)
+.pb-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--pb-grid-columns, 2), minmax(0, 1fr));
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pb-grid--cols-1 { --pb-grid-columns: 1; }
+.pb-grid--cols-2 { --pb-grid-columns: 2; }
+.pb-grid--cols-3 { --pb-grid-columns: 3; }
+.pb-grid--cols-4 { --pb-grid-columns: 4; }
+
+.pb-grid--gap-lines {
+  gap: 1px;
+  border: solid 1px var(--pb-line, #333);
+  background: var(--pb-line, #333);
+}
+
+.pb-grid--gap-none { gap: 0; }
+.pb-grid--gap-small { gap: 10px; }
+.pb-grid--gap-large { gap: 24px; }
+
+.pb-cell-short > * { min-height: 240px; }
+.pb-cell-medium > * { min-height: 400px; }
+.pb-cell-tall > * { min-height: 560px; }
+
+@media screen and (max-width: $stacking-breakpoint) {
+  .pb-cell-medium > *,
+  .pb-cell-tall > * { min-height: 320px; }
+}
+
+// Box: a cell with its own background; a cropped image fills it.
+.pb-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--pb-bg, transparent);
+  color: var(--pb-color, inherit);
+  box-sizing: border-box;
+
+  &.pb-valign-start { justify-content: flex-start; }
+  &.pb-valign-end { justify-content: flex-end; }
+
+  // The stack fills the box (the editor stretches it anyway), so line up
+  // its blocks inside it.
+  > .pb-stack {
+    flex: 1;
+    justify-content: center;
+  }
+
+  &.pb-valign-start > .pb-stack { justify-content: flex-start; }
+  &.pb-valign-end > .pb-stack { justify-content: flex-end; }
+
+  :where(h1, h2, h3, a:not(.button):not(.site-nav__link)) {
+    color: inherit;
+  }
+}
+
+.pb-box--wide {
+  grid-column: 1 / -1;
+}
+
+// Heading
+.pb-heading {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.pb-size-small { font-size: 20px; }
+.pb-size-medium { font-size: 26px; }
+.pb-size-large { font-size: 34px; }
+.pb-size-huge { font-size: 52px; }
+.pb-font-heading { font-family: var(--heading-font, Georgia, serif); }
+.pb-font-body { font-family: var(--body-font, Helvetica, Arial, sans-serif); }
+.pb-weight-light { font-weight: 300; }
+.pb-weight-regular { font-weight: 400; }
+.pb-weight-bold { font-weight: 700; }
+
+// Text
+.pb-text {
+  line-height: 1.6;
+
+  > :first-child { margin-top: 0; }
+  > :last-child { margin-bottom: 0; }
+
+  p { margin: 0 0 0.7em; }
+
+  a { color: inherit; }
+}
+
+.pb-text-small { font-size: 14px; }
+.pb-text-normal { font-size: 16px; }
+.pb-text-large { font-size: 20px; }
+
+// Button
+.pb-button-row .button {
+  margin: 0;
+}
+
+.pb-button--outlined {
+  display: inline-block;
+  padding: 8px 18px;
+  border: solid 2px currentColor;
+  border-radius: var(--button-radius, 6px);
+  color: inherit;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+// The Wix home page's boxed italic headline link.
+.pb-button--boxed {
+  display: inline-block;
+  padding: 6px 22px;
+  border: solid 1px currentColor;
+  color: inherit;
+  font-family: var(--heading-font, Georgia, serif);
+  font-size: 19px;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+
+  &:hover {
+    background: white;
+    color: var(--header-color, #1d2546);
+  }
+}
+
+.pb-button--link {
+  color: inherit;
+}
+
+// Image
+.pb-image {
+  margin: 0;
+
+  img {
+    display: block;
+    max-width: min(100%, var(--pb-image-width, 100%));
+    height: auto;
+  }
+
+  &.pb-align-center img { margin: 0 auto; }
+  &.pb-align-right img { margin-left: auto; }
+}
+
+// A cropped or fitted image fills the box it's in (or is 240px tall
+// elsewhere): the figure grows to fill the box's stack and the image covers it.
+.pb-fit-cover,
+.pb-fit-contain {
+  position: relative;
+  flex: 1;
+  min-height: 240px;
+
+  a { display: block; }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+  }
+}
+
+.pb-box > .pb-stack:has(> .pb-fit-cover, > .pb-fit-contain) {
+  gap: 0;
+}
+
+.pb-fit-cover img { object-fit: cover; }
+.pb-fit-contain img { object-fit: contain; }
+
+// Logo
+.pb-logo__image {
+  display: inline-block;
+  width: 100%;
+  max-width: 380px;
+}
+
+// Video
+.pb-video {
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+}
+
+.pb-video--accent {
+  margin: 6px;
+  box-shadow: 0 0 0 6px var(--accent-color, #fff86b), 0 12px 30px rgba(0, 0, 0, 0.5);
+}
+
+// Spotify player
+.pb-player {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+}
+
+.pb-player--compact { height: 152px; }
+.pb-player--large { height: 352px; }
+
+// Upcoming shows
+.pb-shows {
+  text-align: center;
+}
+
+.pb-shows__heading {
+  margin: 0 0 $padding-small;
+  font-size: 30px;
+  font-style: italic;
+  font-weight: 300;
+}
+
+.pb-shows__list {
+  max-width: 600px;
+  margin: 0 auto $padding-small;
+  padding: 0;
+  list-style: none;
+}
+
+.pb-show {
+  display: grid;
+  grid-template-columns: 70px 1fr 1fr;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: solid 1px $border-color-light;
+  text-align: left;
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    grid-template-columns: 60px 1fr;
+
+    .pb-show__city { grid-column: 2; }
+  }
+}
+
+.pb-show__date,
+.pb-show__venue {
+  font-weight: bold;
+}
+
+// Spacer and line
+.pb-spacer--small { height: $padding-small; }
+.pb-spacer--medium { height: $padding-medium; }
+.pb-spacer--large { height: $padding-large * 1.5; }
+
+.pb-divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: solid 1px currentColor;
+  opacity: 0.4;
+}
+
+// Editor-only: a block that still needs content.
+.pb-placeholder {
+  padding: $padding-small;
+  border: dashed 2px rgba(127, 127, 127, 0.6);
+  color: rgba(127, 127, 127, 0.9);
+  text-align: center;
+  font-size: 14px;
+}
+
+// Admin list at /admin/pages
+.pages-admin__list {
+  width: 100%;
+  margin-bottom: $padding-medium;
+  border-collapse: collapse;
+
+  th, td {
+    padding: 8px 6px;
+    border-bottom: solid 1px $border-color-light;
+    text-align: left;
+    vertical-align: middle;
+  }
+}
+
+.pages-admin__actions {
+  white-space: nowrap;
+  text-align: right;
+
+  .button, .button_to { margin: 0 0 0 6px; }
+}
+
+.pages-admin__new {
+  max-width: 480px;
+
+  label { display: block; margin-top: 10px; font-weight: bold; }
+  input[type=text] { width: 100%; padding: 6px; box-sizing: border-box; }
+  .button { margin-top: $padding-small; }
+}
+
+.pages-admin__slug {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  span { white-space: nowrap; color: #666; }
+}
+
+// The bar along the bottom of the page editor's full page preview
+// (PagesController#preview).
+.page-preview-banner {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px $padding-small;
+  border-top: solid 1px black;
+  background: var(--accent-color, #fff86b);
+  color: var(--accent-text-color, #242323);
+  font-weight: bold;
+  text-align: center;
+}
+
+.page-preview-banner__close {
+  padding: 4px 12px;
+  border: solid 1px black;
+  border-radius: var(--nav-button-radius, 999px);
+  background: white;
+  color: black;
+  font: inherit;
+  cursor: pointer;
+}
+
+// Room for the preview bar, so it doesn't cover the end of the page.
+body:has(> .page-preview-banner) {
+  padding-bottom: 64px;
+}

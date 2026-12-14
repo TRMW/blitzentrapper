@@ -3,6 +3,7 @@
   <div class="design-preview__toolbar">
     <label for="design-preview-page">Preview</label>
     <select id="design-preview-page" data-design-preview-page>
+      <option value="<%= home_path %>">Home page</option>
       <option value="<%= root_path %>">Forum</option>
       <option value="<%= shows_path %>">Shows</option>
       <option value="<%= contact_path %>">Contact</option>
@@ -13,6 +14,6 @@
     </div>
   </div>
   <div class="design-preview__viewport" data-design-preview-viewport>
-    <iframe class="design-preview__frame" src="<%= root_path %>" title="Site preview" data-design-preview-frame></iframe>
+    <iframe class="design-preview__frame" src="<%= home_path %>" title="Site preview" data-design-preview-frame></iframe>
   </div>
 </div>

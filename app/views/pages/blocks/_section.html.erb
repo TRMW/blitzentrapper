@@ -1,0 +1,7 @@
+<% style = pb_style("--pb-bg" => pb_color(props["backgroundColor"]), "--pb-bg-image" => pb_css_url(page_image_url(props["backgroundImage"])),
+                    "--pb-color" => pb_color(props["textColor"])) %>
+<%= tag.section class: [ "pb-section", "pb-pad-#{pb_choice(props["padding"], :space)}", "pb-min-#{pb_choice(props["minHeight"], :min_height)}" ], style: style do %>
+  <div class="pb-section__inner pb-width-<%= pb_choice(props["width"], :width) %> pb-panel-<%= pb_choice(props["panel"], :panel) %> pb-align-<%= pb_choice(props["align"], :align) %>">
+    <div class="pb-stack"><%= render_page_blocks(props["content"]) %></div>
+  </div>
+<% end %>

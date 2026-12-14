@@ -1,0 +1,241 @@
+/* The page editor's look. Puck's own UI is themed through its --puck-*
+   custom properties, set from the site design's colors and fonts (the
+   layout includes site_design_style_tag), so the editor looks like the rest
+   of the site: its fonts, the header's colors, yellow buttons and solid
+   black borders. Where Puck has no property, its CSS-module class names are
+   matched by prefix ([class*="_Name_"]), since their hashed suffix changes
+   between Puck versions. */
+:root {
+  --page-editor-border: solid 1px #000;
+  --page-editor-yellow: var(--accent-color, #fff86b);
+  --page-editor-yellow-hover: var(--nav-hover-color, #fff36b);
+  --page-editor-yellow-soft: color-mix(in srgb, var(--accent-color, #fff86b) 45%, white);
+
+  --puck-font-family: var(--body-font, "Helvetica Neue", Helvetica, Arial, sans-serif);
+  --puck-color-text: var(--text-color, #242323);
+  --puck-color-text-secondary: var(--text-color, #242323);
+  --puck-color-text-muted: #555;
+  --puck-color-surface: var(--panel-color, #fff);
+  --puck-color-surface-subtle: var(--panel-color, #fff);
+  --puck-color-surface-muted: #f4f4f4;
+
+  --puck-color-border: #000;
+  --puck-color-border-hover: #000;
+  --puck-color-border-muted: #000;
+  --puck-field-color-border: #000;
+  --puck-field-color-border-hover: #000;
+  --puck-field-color-border-focus: #000;
+  /* A chosen radio option is yellow with dark text. */
+  --puck-field-color-text-active: var(--accent-text-color, #242323);
+
+  /* Selections, focus rings and the drop line use the site's link blue;
+     selected and hovered items in lists are yellow, like the nav buttons. */
+  --puck-color-interactive: var(--link-color, #0057e1);
+  --puck-color-interactive-hover: color-mix(in srgb, var(--link-color, #0057e1) 80%, black);
+  --puck-color-interactive-active: color-mix(in srgb, var(--link-color, #0057e1) 65%, black);
+  --puck-color-interactive-soft: var(--page-editor-yellow);
+  --puck-color-interactive-soft-hover: var(--page-editor-yellow-soft);
+  --puck-color-interactive-subtle: var(--page-editor-yellow-soft);
+  --puck-color-interactive-neutral-hover: var(--page-editor-yellow-soft);
+  --puck-color-focus-ring: var(--link-color, #0057e1);
+  --puck-color-selection-border: var(--link-color, #0057e1);
+  --puck-color-line-placeholder: var(--link-color, #0057e1);
+  --puck-color-azure-04: var(--link-color, #0057e1);
+  --puck-color-azure-05: var(--link-color, #0057e1);
+
+  --puck-radius-s: 5px;
+  --puck-radius-m: 5px;
+  --puck-radius-l: 5px;
+  --puck-field-radius: 5px;
+}
+
+html, body.page-editor-body { margin: 0; height: 100%; }
+#page-editor { height: 100vh; }
+
+/* Headings in the sidebars use the site's heading font. */
+[class*="_Heading_"],
+[class*="_SidebarSection-title_"],
+[class*="_ComponentList-title_"],
+[class*="_PuckHeader-title_"] {
+  font-family: var(--heading-font, Georgia, serif);
+  font-weight: 600;
+}
+
+[class*="_ComponentList-title_"] {
+  color: var(--puck-color-text);
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* The top bar looks like the site's header. */
+[class*="_PuckHeader_"] {
+  --puck-color-text: var(--header-text-color, #fff);
+  --puck-color-text-secondary: var(--header-text-color, #fff);
+  --puck-color-text-muted: var(--header-text-color, #fff);
+  background: var(--header-color, #1d2546);
+  color: var(--header-text-color, #fff);
+  border-bottom: var(--page-editor-border);
+}
+
+[class*="_PuckHeader_"] [class*="_IconButton_"],
+[class*="_PuckHeader_"] [class*="_MenuBar-history_"] button {
+  color: var(--header-text-color, #fff);
+}
+
+/* Puck gives the undo/redo and action area its own white background. */
+[class*="_PuckHeader_"] [class*="_MenuBar_"] {
+  background: var(--header-color, #1d2546);
+  border-color: #000;
+}
+
+/* The title sits on the left, after the sidebar toggles, so the tools on
+   the right have room and their links don't wrap. */
+[class*="_PuckHeader-inner_"] {
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+}
+
+[class*="_PuckHeader-tools_"] {
+  align-items: center;
+}
+
+[class*="_PuckHeader-title_"] {
+  font-size: 18px;
+}
+
+[class*="_PuckHeader_"] [class*="_PuckHeader-path_"] {
+  opacity: 0.75;
+}
+
+/* Buttons: the main one (Publish) is a yellow nav button; the rest are
+   white with a black border. */
+[class*="_Button_"] {
+  border: var(--page-editor-border);
+  font-family: var(--nav-font, var(--puck-font-family));
+  font-weight: bold;
+}
+
+[class*="_Button--primary_"] {
+  background: var(--page-editor-yellow);
+  color: var(--accent-text-color, #242323);
+  border-radius: var(--nav-button-radius, 999px);
+}
+
+[class*="_Button--primary_"]:hover {
+  background: var(--page-editor-yellow-hover);
+  color: var(--accent-text-color, #242323);
+}
+
+[class*="_Button--secondary_"] {
+  background: var(--panel-color, #fff);
+  color: var(--puck-color-text);
+}
+
+[class*="_Button--secondary_"]:hover {
+  background: var(--page-editor-yellow-soft);
+}
+
+/* The blocks to drag in are boxes with black borders that turn yellow. */
+[class*="_DrawerItem-draggable_"] {
+  border: var(--page-editor-border);
+  background: var(--panel-color, #fff);
+}
+
+[class*="_DrawerItem_"]:hover [class*="_DrawerItem-draggable_"] {
+  background: var(--page-editor-yellow-soft);
+  color: var(--puck-color-text);
+}
+
+/* The left icon bar (Blocks, Outline): the current one is yellow. */
+[class*="_NavItem--active_"] [class*="_NavItem-link_"],
+[class*="_NavItem-link_"]:hover {
+  background: var(--page-editor-yellow);
+  color: var(--accent-text-color, #242323);
+  border-color: #000;
+}
+
+/* The area around the page shows the site's own background. */
+[class*="_PuckCanvas_"] {
+  background: var(--background-color, #2a2f5c) var(--background-image) center top / cover no-repeat;
+}
+
+[class*="_ViewportControls-actionsInner_"] {
+  border: var(--page-editor-border);
+  background: var(--panel-color, #fff);
+}
+
+/* Fields */
+[class*="_Input-input_"],
+[class*="_RichTextEditor_"] {
+  border: var(--page-editor-border);
+}
+
+/* The editor's own controls (fields.jsx, page_editor.jsx). */
+.page-editor-color { display: flex; gap: 6px; align-items: center; }
+.page-editor-color input[type=color] { width: 36px; height: 32px; padding: 0; border: var(--page-editor-border); border-radius: 5px; background: none; }
+.page-editor-color input[type=text] { flex: 1; min-width: 0; padding: 6px; border: var(--page-editor-border); border-radius: 5px; font: inherit; }
+
+.page-editor-image { display: flex; flex-direction: column; gap: 6px; }
+.page-editor-image__thumb { max-width: 100%; max-height: 120px; object-fit: contain; align-self: flex-start; border: var(--page-editor-border); }
+.page-editor-image input[type=text] { padding: 6px; border: var(--page-editor-border); border-radius: 5px; font: inherit; }
+.page-editor-image__status { font-size: 13px; color: #a33; }
+
+.page-editor-color button,
+.page-editor-image button {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: var(--page-editor-border);
+  border-radius: 5px;
+  background: var(--panel-color, #fff);
+  color: var(--puck-color-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.page-editor-color button:hover,
+.page-editor-image button:hover { background: var(--page-editor-yellow-soft); }
+
+/* Preview: a white nav-style button beside Publish. */
+.page-editor-preview {
+  align-self: center;
+  white-space: nowrap;
+  margin-right: 8px;
+  padding: 6px 16px;
+  border: var(--page-editor-border);
+  border-radius: var(--nav-button-radius, 999px);
+  background: var(--panel-color, #fff);
+  color: var(--text-color, #242323);
+  font: inherit;
+  font-family: var(--nav-font, var(--puck-font-family));
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.page-editor-preview:hover { background: var(--page-editor-yellow-soft); }
+
+.page-editor-status { font-size: 13px; align-self: center; }
+
+/* Close: back to the pages list without publishing. */
+.page-editor-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-left: 4px;
+  padding: 0;
+  border: solid 1px var(--header-text-color, #fff);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--header-text-color, #fff);
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.page-editor-close:hover { background: rgba(255, 255, 255, 0.15); }

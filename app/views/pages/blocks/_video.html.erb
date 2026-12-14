@@ -1,0 +1,6 @@
+<% if (id = page_youtube_id(props["url"])) %>
+  <div class="pb-video pb-video--<%= pb_choice(props["frame"], :frame) %>">
+    <iframe src="https://www.youtube-nocookie.com/embed/<%= id %>" title="YouTube video" loading="lazy"
+            allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+  </div>
+<% end %>

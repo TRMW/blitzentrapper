@@ -1,0 +1,41 @@
+<% title "Pages" %>
+
+<div class="pages-admin">
+  <h1>Pages</h1>
+  <p>
+    Build pages from blocks (sections, columns, text, images, videos, upcoming shows…) in the page editor.
+    Colors, fonts and the header are on the <%= link_to "design page", edit_site_design_path %>.
+  </p>
+
+  <table class="pages-admin__list">
+    <thead><tr><th>Page</th><th>Address</th><th></th></tr></thead>
+    <tbody>
+      <% @pages.each do |page| %>
+        <tr>
+          <td><%= link_to page.title, edit_admin_page_path(page.slug) %><%= " (not edited yet)" if page.built_in? && page.new_record? %></td>
+          <td><%= link_to page.path, page.path %></td>
+          <td class="pages-admin__actions">
+            <%= link_to "Edit", edit_admin_page_path(page.slug), class: "button" %>
+            <% if page.built_in? %>
+              <%= button_to "Start over", admin_page_path(page.slug), method: :delete, class: "button button--secondary",
+                    form: { onsubmit: "return confirm('Put #{page.path} back to the built-in page?')" } if page.persisted? %>
+            <% else %>
+              <%= button_to "Delete", admin_page_path(page.slug), method: :delete, class: "button button--secondary",
+                    form: { onsubmit: "return confirm('Delete #{page.path}?')" } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <h2>Add a page</h2>
+  <%= form_with url: admin_pages_path, scope: :page, class: "pages-admin__new" do |f| %>
+    <%= render "shared/error_messages", object: @new_page %>
+    <%= f.label :title, "Title" %>
+    <%= f.text_field :title, value: params.dig(:page, :title), required: true %>
+    <%= f.label :slug, "Address (letters, numbers and dashes; leave blank to use the title)" %>
+    <div class="pages-admin__slug"><span><%= request.base_url %>/</span><%= f.text_field :slug, value: params.dig(:page, :slug) %></div>
+    <%= f.submit "Add the page", class: "button" %>
+  <% end %>
+</div>

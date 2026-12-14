@@ -1,0 +1,4 @@
+<%= tag.div page_rich_text(props["text"]),
+      class: [ "pb-text", "pb-text-#{pb_choice(props["size"], :text_size)}", "pb-align-#{pb_choice(props["align"], :align)}",
+               ("pb-italic" if pb_yes?(props["italic"])), ("pb-bold" if pb_yes?(props["bold"])) ],
+      style: pb_style("color" => pb_color(props["color"])) %>

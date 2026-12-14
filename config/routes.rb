@@ -4,6 +4,7 @@ Blitzen::Application.routes.draw do
   # These are essentially static pages, so routing them through
   # HomeController to avoid having to create empty controllers for each
   get "contact" => "home#contact", :as => :contact
+  get "about" => redirect("/contact"), :as => :about
   get "videos" => "home#videos", :as => :videos
 
   get "login" => "user_sessions#new", :as => :login
@@ -19,6 +20,14 @@ Blitzen::Application.routes.draw do
   get "admin/design" => "site_designs#edit", :as => :edit_site_design
   patch "admin/design" => "site_designs#update", :as => :site_design
   delete "admin/design" => "site_designs#destroy"
+  # The page editor (PagesController).
+  get "admin/pages" => "pages#index", :as => :admin_pages
+  post "admin/pages" => "pages#create"
+  post "admin/pages/uploads" => "pages#upload", :as => :admin_page_uploads
+  get "admin/pages/:slug/edit" => "pages#edit", :as => :edit_admin_page
+  patch "admin/pages/:slug" => "pages#update", :as => :admin_page
+  post "admin/pages/:slug/preview" => "pages#preview", :as => :preview_admin_page
+  delete "admin/pages/:slug" => "pages#destroy"
   get "admin/moderation" => "moderation#index", :as => :moderation
   post "admin/moderation/:id/approve" => "moderation#approve", :as => :approve_held_post
   post "admin/moderation/:id/reject" => "moderation#reject", :as => :reject_held_post
@@ -63,7 +72,7 @@ Blitzen::Application.routes.draw do
   get "vh3yT4zx" => redirect("/")
   get "american-goldwing-presale" => redirect("/store")
   get "american-goldwing-promo" => redirect("/store")
-  get "home" => redirect("/")
+  get "home" => "home#index", :as => :home
   get "tree" => "home#tree"
   get "blitzen-trapper-massacre" => "home#massacre"
 
@@ -99,6 +108,10 @@ Blitzen::Application.routes.draw do
     constraints: { signed_blob_id: legacy_id, variation_key: legacy_id }, format: false
   get "rails/active_storage/blobs/:signed_blob_id/*filename" => "legacy_active_storage#blob",
     constraints: { signed_blob_id: legacy_id }, format: false
+
+  # Pages admins added in the page editor, at /<slug>.
+  get ":slug" => "pages#show", :as => :custom_page, :format => false,
+    :constraints => lambda { |req| Page.custom_path?(req.path) }
 
   get "*not_found", to: "application#not_found", constraints: lambda { |req|
     req.path.exclude? "rails/active_storage"

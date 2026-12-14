@@ -1,0 +1,9 @@
+<% src = page_image_url(props["src"]) %>
+<% if src %>
+  <% width = props["maxWidth"].to_i %>
+  <%= tag.figure class: [ "pb-image", "pb-fit-#{pb_choice(props["fit"], :fit)}", "pb-align-#{pb_choice(props["align"], :align)}" ],
+                 style: pb_style("--pb-image-width" => ("#{width}px" if width.positive?)) do %>
+    <% img = tag.img(src: src, alt: props["alt"].to_s, class: "pb-image__img", loading: "lazy") %>
+    <% if (link = pb_url(props["url"])) %><%= link_to img, link %><% else %><%= img %><% end %>
+  <% end %>
+<% end %>

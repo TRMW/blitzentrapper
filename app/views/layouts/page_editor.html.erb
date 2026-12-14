@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title><%= content_for :title %>Page editor</title>
+  <meta content="width=device-width, initial-scale=1" name="viewport">
+  <%= csrf_meta_tag %>
+  <% if (fonts_url = site_design.google_fonts_url) %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <%= stylesheet_link_tag fonts_url %>
+  <% end %>
+  <%# The site's colors and fonts, which the editor's own look uses (editor.css). %>
+  <%= site_design_style_tag %>
+  <%= stylesheet_link_tag "page_editor" %>
+  <%= javascript_include_tag "page_editor", defer: true %>
+</head>
+<body class="page-editor-body">
+  <%= yield %>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<%= content_tag pb_choice(props["level"], :level), props["text"].to_s,
+      class: [ "pb-heading", "pb-size-#{pb_choice(props["size"], :size)}", "pb-font-#{pb_choice(props["font"], :font)}",
+               "pb-weight-#{pb_choice(props["weight"], :weight)}", "pb-align-#{pb_choice(props["align"], :align)}",
+               ("pb-italic" if pb_yes?(props["italic"])) ],
+      style: pb_style("color" => pb_color(props["color"])) %>

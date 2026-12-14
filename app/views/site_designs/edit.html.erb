@@ -87,6 +87,14 @@
     </fieldset>
 
     <fieldset>
+      <legend>Pages</legend>
+      <p class="field-description">
+        The content of <%= link_to "/home", home_path %>, <%= link_to "/contact", contact_path %> and any other page
+        you add is edited in the <%= link_to "page editor", admin_pages_path %>. These settings style every page.
+      </p>
+    </fieldset>
+
+    <fieldset>
       <legend>Custom CSS</legend>
       <div class="field-description">Added after the site's own styles, for anything the settings above don't cover.</div>
       <%= f.text_area :custom_css, value: @design.setting(:custom_css), rows: 6, class: "site-design-form__code" %>

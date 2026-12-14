@@ -1,0 +1,6 @@
+<% layout = pb_choice(props["layout"], :columns) %>
+<div class="pb-columns pb-columns--<%= layout %> pb-gap-<%= pb_choice(props["gap"], :space) %> pb-valign-<%= pb_choice(props["valign"], :valign) %>">
+  <% layout.split("-").size.times do |index| %>
+    <div class="pb-stack"><%= render_page_blocks(props["column#{index + 1}"]) %></div>
+  <% end %>
+</div>

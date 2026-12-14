@@ -1,7 +1,8 @@
 // Live preview on /admin/design: the page is shown in an iframe and the
 // form's unsaved settings are applied to it as they change, the same way the
 // server would render them (SiteDesign, SiteDesignHelper and the layout).
-// Saving still goes through the form.
+// Saving still goes through the form. Page content is edited elsewhere
+// (/admin/pages), so only the site-wide look is previewed here.
 (function() {
   'use strict';
 

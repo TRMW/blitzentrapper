@@ -1,0 +1,12 @@
+<%# A Page (the page editor's blocks), in the full-width or content-panel layout. %>
+<% title page.title unless content_for?(:page_title) %>
+<% if page.full_width? %>
+  <% content_for :full_page do %>
+    <main class="pb-page pb-page--full"><div class="pb-stack"><%= render_page_blocks(page.blocks) %></div></main>
+  <% end %>
+<% else %>
+  <div class="pb-page pb-page--panel">
+    <% if page.show_title? %><h1 class="pb-page__title"><%= page.title %></h1><% end %>
+    <div class="pb-stack"><%= render_page_blocks(page.blocks) %></div>
+  </div>
+<% end %>

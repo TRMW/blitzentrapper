@@ -1,0 +1,24 @@
+<% title "Edit #{@page.path}" %>
+<%# The Puck editor (app/javascript/page_editor.jsx) reads these settings. %>
+<% settings = {
+     data: @page.data,
+     title: @page.title,
+     path: @page.path,
+     saveUrl: admin_page_path(@page.slug),
+     previewUrl: preview_admin_page_path(@page.slug),
+     uploadUrl: admin_page_uploads_path,
+     pagesUrl: admin_pages_path,
+     builtinImages: page_builtin_images,
+     metadata: {
+       logoUrl: design_image_url(:logo),
+       shows: page_upcoming_shows(20).map { |show|
+         { id: show.id, date: show.date.strftime("%b %-d"), venue: show.venue, city: page_show_city(show), url: show_path(show) }
+       }
+     },
+     canvasStyles: {
+       links: [ site_design.google_fonts_url, stylesheet_path("application") ].compact,
+       inline: [ site_design_css, site_design.safe_custom_css ].compact_blank
+     }
+   } %>
+<script type="application/json" id="page-editor-settings"><%= json_escape(settings.to_json).html_safe %></script>
+<div id="page-editor"></div>
