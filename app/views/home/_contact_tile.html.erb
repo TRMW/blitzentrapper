@@ -1,0 +1,15 @@
+<%# Keep in step with contactTileElement in site_design_preview.js. %>
+<%= tag.div class: [ "contact-tile", "contact-tile--#{tile.kind}", { "contact-tile--wide" => tile.wide? } ], style: contact_tile_style(tile) do %>
+  <% if tile.image? %>
+    <% if (src = contact_tile_image_url(tile)) %>
+      <%= tag.a href: tile.link_url.presence, class: "contact-tile__link" do %>
+        <%= image_tag src, alt: "", class: "contact-tile__image", style: "object-fit: #{ContactTile::IMAGE_FITS.key?(tile.image_fit) ? tile.image_fit : "cover"}" %>
+      <% end %>
+    <% end %>
+  <% else %>
+    <div class="contact-tile__text">
+      <%= tag.h2 tile.heading, class: "contact-tile__heading" if tile.heading.present? %>
+      <div class="contact-tile__body"><%= simple_format(tile.body) %></div>
+    </div>
+  <% end %>
+<% end %>

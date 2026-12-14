@@ -3,7 +3,7 @@ Blitzen::Application.routes.draw do
 
   # These are essentially static pages, so routing them through
   # HomeController to avoid having to create empty controllers for each
-  get "contact" => "home#about", :as => :contact
+  get "contact" => "home#contact", :as => :contact
   get "about" => redirect("/contact"), :as => :about
   get "videos" => "home#videos", :as => :videos
 

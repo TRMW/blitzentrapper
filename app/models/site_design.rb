@@ -94,26 +94,26 @@ class SiteDesign < ActiveRecord::Base
         "Centered (icons above)" => { "nav-direction" => "column", "nav-justify" => "center" }
       }
     },
-    about_columns: {
-      group: :about, label: "Columns",
-      options: { "1" => { "about-columns" => "1" }, "2" => { "about-columns" => "2" }, "3" => { "about-columns" => "3" } }
+    contact_columns: {
+      group: :contact, label: "Columns",
+      options: { "1" => { "contact-columns" => "1" }, "2" => { "contact-columns" => "2" }, "3" => { "contact-columns" => "3" } }
     },
-    about_gap: {
-      group: :about, label: "Between tiles",
+    contact_gap: {
+      group: :contact, label: "Between tiles",
       options: {
-        "Thin lines" => { "about-gap" => "1px", "about-gap-color" => "#333333" },
-        "Nothing" => { "about-gap" => "0", "about-gap-color" => "transparent" },
-        "Small gap" => { "about-gap" => "10px", "about-gap-color" => "transparent" },
-        "Large gap" => { "about-gap" => "24px", "about-gap-color" => "transparent" }
+        "Thin lines" => { "contact-gap" => "1px", "contact-gap-color" => "#333333" },
+        "Nothing" => { "contact-gap" => "0", "contact-gap-color" => "transparent" },
+        "Small gap" => { "contact-gap" => "10px", "contact-gap-color" => "transparent" },
+        "Large gap" => { "contact-gap" => "24px", "contact-gap-color" => "transparent" }
       }
     },
-    about_tile_height: {
-      group: :about, label: "Tile height",
+    contact_tile_height: {
+      group: :contact, label: "Tile height",
       options: {
-        "Fit the content" => { "about-tile-height" => "0" },
-        "Short" => { "about-tile-height" => "240px" },
-        "Medium" => { "about-tile-height" => "400px" },
-        "Tall" => { "about-tile-height" => "560px" }
+        "Fit the content" => { "contact-tile-height" => "0" },
+        "Short" => { "contact-tile-height" => "240px" },
+        "Medium" => { "contact-tile-height" => "400px" },
+        "Tall" => { "contact-tile-height" => "560px" }
       }
     },
     button_shape: {
@@ -173,10 +173,10 @@ class SiteDesign < ActiveRecord::Base
     nav_text_case: "As typed",
     nav_font_weight: "Bold",
     nav_alignment: "Right (icons left)",
-    about_title: "Contact",
-    about_columns: "2",
-    about_gap: "Thin lines",
-    about_tile_height: "Medium",
+    contact_title: "Contact",
+    contact_columns: "2",
+    contact_gap: "Thin lines",
+    contact_tile_height: "Medium",
     link_underline: "Always",
     heading_font: "Cormorant Garamond",
     body_font: "Helvetica",
@@ -222,19 +222,19 @@ class SiteDesign < ActiveRecord::Base
 
   # The band site's Contact page (www.blitzentrapper.net/about-3), shown on
   # /contact until an admin saves tiles of their own.
-  DEFAULT_ABOUT_TILES = [
-    { kind: "image", default_image: "design/about-logo.jpg", background_color: "#e8e6e6", image_fit: "cover" },
+  DEFAULT_CONTACT_TILES = [
+    { kind: "image", default_image: "design/contact-logo.jpg", background_color: "#e8e6e6", image_fit: "cover" },
     { kind: "text", heading: "Management", background_color: "#a3d9f6", text_color: "#0057e1", text_align: "center",
       body: "Brady Brock\n<a href=\"mailto:bradyandrewbrock@gmail.com\">bradyandrewbrock@gmail.com</a>" },
     { kind: "text", heading: "Booking", background_color: "#a3d9f6", text_color: "#0057e1", text_align: "center",
       body: "Peter Loomis,\nNew Frontier\n615-321-6152\n<a href=\"mailto:Peter@newfrontiertouring.com\">Peter@newfrontiertouring.com</a>" },
-    { kind: "image", default_image: "design/about-peaches.jpg", background_color: "#e8e6e6", image_fit: "cover" }
+    { kind: "image", default_image: "design/contact-peaches.jpg", background_color: "#e8e6e6", image_fit: "cover" }
   ].freeze
 
   IMAGES.each_key { |name| has_one_attached name }
 
-  has_many :about_tiles, -> { order(:position, :id) }, dependent: :destroy, inverse_of: :site_design
-  accepts_nested_attributes_for :about_tiles, allow_destroy: true
+  has_many :contact_tiles, -> { order(:position, :id) }, dependent: :destroy, inverse_of: :site_design
+  accepts_nested_attributes_for :contact_tiles, allow_destroy: true
 
   validates(*ALL_COLORS.keys, format: { with: HEX_COLOR, message: "must be a hex color like #ff8800" }, allow_blank: true)
   validates(*FONT_FIELDS.keys, inclusion: { in: FONTS.keys }, allow_blank: true)
@@ -268,10 +268,10 @@ class SiteDesign < ActiveRecord::Base
 
   # The /contact page's tiles: the saved ones once an admin has saved the
   # page, the band site's until then (unsaved, so the form saves them).
-  def about_tile_list
-    return about_tiles.reject(&:marked_for_destruction?) if about_tiles_customized?
+  def contact_tile_list
+    return contact_tiles.reject(&:marked_for_destruction?) if contact_tiles_customized?
 
-    DEFAULT_ABOUT_TILES.each_with_index.map { |attrs, index| AboutTile.new(attrs.merge(position: index)) }
+    DEFAULT_CONTACT_TILES.each_with_index.map { |attrs, index| ContactTile.new(attrs.merge(position: index)) }
   end
 
   def font_stack(field)

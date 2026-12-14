@@ -10,11 +10,11 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_040000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
-  create_table "about_tiles", force: :cascade do |t|
+  create_table "contact_tiles", force: :cascade do |t|
     t.bigint "site_design_id", null: false
     t.integer "position", default: 0, null: false
     t.string "kind", default: "text", null: false
@@ -29,7 +29,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_030000) do
     t.string "default_image"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["site_design_id"], name: "index_about_tiles_on_site_design_id"
+    t.index ["site_design_id"], name: "index_contact_tiles_on_site_design_id"
   end
 
   create_table "active_storage_attachments", force: :cascade do |t|
@@ -188,11 +188,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_030000) do
     t.string "nav_text_case"
     t.string "nav_font_weight"
     t.string "nav_alignment"
-    t.string "about_title"
-    t.string "about_columns"
-    t.string "about_gap"
-    t.string "about_tile_height"
-    t.boolean "about_tiles_customized", default: false, null: false
+    t.string "contact_title"
+    t.string "contact_columns"
+    t.string "contact_gap"
+    t.string "contact_tile_height"
+    t.boolean "contact_tiles_customized", default: false, null: false
   end
 
   create_table "songs", id: :serial, force: :cascade do |t|
@@ -273,7 +273,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_030000) do
     t.integer "user_id"
   end
 
-  add_foreign_key "about_tiles", "site_designs"
+  add_foreign_key "contact_tiles", "site_designs"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "archive_recordings", "archive_recordings", column: "duplicate_of_id", on_delete: :nullify
   add_foreign_key "archive_recordings", "shows", on_delete: :nullify

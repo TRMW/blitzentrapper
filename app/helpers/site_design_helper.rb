@@ -50,8 +50,8 @@ module SiteDesignHelper
     }
   end
 
-  # An about tile's image: its upload, else its built-in image, else nil.
-  def about_tile_image_url(tile)
+  # A contact tile's image: its upload, else its built-in image, else nil.
+  def contact_tile_image_url(tile)
     if tile.image.attached? && tile.image.blob.persisted?
       tile.image.variable? && tile.image.content_type != "image/gif" ? url_for(tile.image.variant(resize: "1600x1600>")) : url_for(tile.image)
     elsif tile.default_image.present?
@@ -59,11 +59,11 @@ module SiteDesignHelper
     end
   end
 
-  def about_tile_style(tile)
+  def contact_tile_style(tile)
     styles = []
     styles << "--tile-background: #{tile.background_color}" if tile.background_color.to_s.match?(SiteDesign::HEX_COLOR)
     styles << "--tile-color: #{tile.text_color}" if tile.text_color.to_s.match?(SiteDesign::HEX_COLOR)
-    styles << "text-align: #{tile.text_align}" if AboutTile::ALIGNMENTS.key?(tile.text_align)
+    styles << "text-align: #{tile.text_align}" if ContactTile::ALIGNMENTS.key?(tile.text_align)
     styles.join("; ")
   end
 end

@@ -1,0 +1,11 @@
+<% contact_title = site_design.setting(:contact_title) %>
+<% title contact_title.presence || "Contact" %>
+
+<div class="contact">
+  <%= tag.h1 contact_title, class: "contact__title", hidden: contact_title.blank? %>
+  <div class="contact-grid">
+    <% site_design.contact_tile_list.each do |tile| %>
+      <%= render "home/contact_tile", tile: tile %>
+    <% end %>
+  </div>
+</div>

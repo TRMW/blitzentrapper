@@ -213,7 +213,7 @@
       if (featureBody) { featureBody.replaceChildren(formatText(doc, value('feature_body'))); }
       setHref(doc.querySelector('.homepage__feature-link'), value('feature_url').trim());
 
-      applyAbout(doc);
+      applyContact(doc);
 
       // Custom CSS goes last, like the layout's site-design-custom tag.
       var custom = doc.getElementById('site-design-custom');
@@ -226,7 +226,7 @@
     }
 
     // /contact: the title and the tiles, rebuilt from the tile editor
-    // (about_tiles_editor.js) like home/_about_tile.html.erb renders them.
+    // (contact_tiles_editor.js) like home/_contact_tile.html.erb renders them.
     function tileValue(tile, field) {
       // A check box comes after its hidden "0" field, so prefer the visible one.
       var inputs = tile.querySelectorAll('[name$="[' + field + ']"]');
@@ -237,17 +237,17 @@
     }
 
     function tileImageUrl(tile) {
-      var file = tile.querySelector('[data-about-tile-image]');
+      var file = tile.querySelector('[data-contact-tile-image]');
       if (file && file.dataset.previewUrl) { return file.dataset.previewUrl; }
-      var remove = tile.querySelector('[data-about-tile-remove-image]');
+      var remove = tile.querySelector('[data-contact-tile-remove-image]');
       if (remove && remove.checked) { return null; }
       return file && file.dataset.currentUrl ? file.dataset.currentUrl : null;
     }
 
-    function aboutTileElement(doc, tile) {
+    function contactTileElement(doc, tile) {
       var kind = tileValue(tile, 'kind');
       var el = doc.createElement('div');
-      el.className = 'about-tile about-tile--' + kind + (tileValue(tile, 'wide') ? ' about-tile--wide' : '');
+      el.className = 'contact-tile contact-tile--' + kind + (tileValue(tile, 'wide') ? ' contact-tile--wide' : '');
       el.style.setProperty('--tile-background', tileValue(tile, 'background_color'));
       el.style.setProperty('--tile-color', tileValue(tile, 'text_color'));
       el.style.textAlign = tileValue(tile, 'text_align');
@@ -255,10 +255,10 @@
         var src = tileImageUrl(tile);
         if (src) {
           var link = doc.createElement('a');
-          link.className = 'about-tile__link';
+          link.className = 'contact-tile__link';
           setHref(link, tileValue(tile, 'link_url').trim());
           var img = doc.createElement('img');
-          img.className = 'about-tile__image';
+          img.className = 'contact-tile__image';
           img.alt = '';
           img.src = src;
           img.style.objectFit = tileValue(tile, 'image_fit') || 'cover';
@@ -267,16 +267,16 @@
         }
       } else {
         var text = doc.createElement('div');
-        text.className = 'about-tile__text';
+        text.className = 'contact-tile__text';
         var heading = tileValue(tile, 'heading');
         if (heading.trim()) {
           var h2 = doc.createElement('h2');
-          h2.className = 'about-tile__heading';
+          h2.className = 'contact-tile__heading';
           h2.textContent = heading;
           text.appendChild(h2);
         }
         var body = doc.createElement('div');
-        body.className = 'about-tile__body';
+        body.className = 'contact-tile__body';
         body.appendChild(formatText(doc, tileValue(tile, 'body')));
         text.appendChild(body);
         el.appendChild(text);
@@ -284,17 +284,17 @@
       return el;
     }
 
-    function applyAbout(doc) {
-      var title = doc.querySelector('.about__title');
+    function applyContact(doc) {
+      var title = doc.querySelector('.contact__title');
       if (title) {
-        title.textContent = value('about_title');
-        setHidden(title, !value('about_title').trim());
+        title.textContent = value('contact_title');
+        setHidden(title, !value('contact_title').trim());
       }
-      var grid = doc.querySelector('.about-grid');
+      var grid = doc.querySelector('.contact-grid');
       if (!grid) { return; }
-      var elements = Array.prototype.filter.call(form.querySelectorAll('[data-about-tiles] [data-about-tile]'), function(tile) {
+      var elements = Array.prototype.filter.call(form.querySelectorAll('[data-contact-tiles] [data-contact-tile]'), function(tile) {
         return !tile.hidden;
-      }).map(function(tile) { return aboutTileElement(doc, tile); });
+      }).map(function(tile) { return contactTileElement(doc, tile); });
       grid.replaceChildren.apply(grid, elements);
     }
 
@@ -334,11 +334,11 @@
         if (uploads[name]) { URL.revokeObjectURL(uploads[name]); }
         uploads[name] = input.files && input.files[0] ? URL.createObjectURL(input.files[0]) : null;
       }
-      if (input.matches('[data-about-tile-image]')) {
+      if (input.matches('[data-contact-tile-image]')) {
         if (input.dataset.previewUrl) { URL.revokeObjectURL(input.dataset.previewUrl); }
         var url = input.files && input.files[0] ? URL.createObjectURL(input.files[0]) : '';
         input.dataset.previewUrl = url;
-        var thumb = input.closest('[data-about-tile]').querySelector('[data-about-tile-thumb]');
+        var thumb = input.closest('[data-contact-tile]').querySelector('[data-contact-tile-thumb]');
         if (thumb) {
           thumb.src = url || input.dataset.currentUrl || '';
           thumb.hidden = !thumb.getAttribute('src');

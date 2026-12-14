@@ -1,12 +1,12 @@
 # A tile on the /contact page: a block of text or an image, laid out in the
-# grid that SiteDesign's about_* settings describe. Edited with the rest of
+# grid that SiteDesign's contact_* settings describe. Edited with the rest of
 # the site design at /admin/design.
-class AboutTile < ActiveRecord::Base
+class ContactTile < ActiveRecord::Base
   KINDS = { "text" => "Text", "image" => "Image" }.freeze
   ALIGNMENTS = { "left" => "Left", "center" => "Center", "right" => "Right" }.freeze
   IMAGE_FITS = { "cover" => "Fill the tile (crop)", "contain" => "Fit inside the tile" }.freeze
   # Built-in images a tile can use without an upload.
-  DEFAULT_IMAGES = %w[design/about-logo.jpg design/about-peaches.jpg].freeze
+  DEFAULT_IMAGES = %w[design/contact-logo.jpg design/contact-peaches.jpg].freeze
 
   belongs_to :site_design
   has_one_attached :image

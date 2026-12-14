@@ -168,58 +168,58 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
   test "/contact shows the built-in contact tiles, and /about goes there" do
     get "/contact"
     assert_response :success
-    assert_select "h1.about__title", text: "Contact"
-    assert_select ".about-tile", 4
-    assert_select ".about-tile h2", text: "Management"
-    assert_select ".about-tile a[href='mailto:Peter@newfrontiertouring.com']"
-    assert_select ".about-tile img[src*='design/about-logo']"
+    assert_select "h1.contact__title", text: "Contact"
+    assert_select ".contact-tile", 4
+    assert_select ".contact-tile h2", text: "Management"
+    assert_select ".contact-tile a[href='mailto:Peter@newfrontiertouring.com']"
+    assert_select ".contact-tile img[src*='design/contact-logo']"
     get "/about"
     assert_redirected_to "/contact"
     get "/"
     assert_select ".site-nav__link[href='/contact']", text: "Contact"
   end
 
-  test "an admin edits the about page's tiles and layout" do
+  test "an admin edits the contact page's tiles and layout" do
     log_in("Matt")
     get "/admin/design"
     assert_select "[data-preview-page='/contact']"
 
     patch "/admin/design", params: { site_design: {
-      about_title: "Get in touch", about_columns: "3", about_gap: "Small gap", about_tiles_customized: "1",
-      about_tiles_attributes: {
+      contact_title: "Get in touch", contact_columns: "3", contact_gap: "Small gap", contact_tiles_customized: "1",
+      contact_tiles_attributes: {
         "0" => { kind: "text", heading: "Press", body: "Ask us", background_color: "#ABCDEF", text_align: "left", wide: "1", position: "1" },
-        "1" => { kind: "image", default_image: "design/about-peaches.jpg", image_fit: "contain", link_url: "/shows", position: "0" }
+        "1" => { kind: "image", default_image: "design/contact-peaches.jpg", image_fit: "contain", link_url: "/shows", position: "0" }
       }
     } }
     assert_redirected_to "/admin/design"
     design = SiteDesign.first
-    assert_equal [ "image", "text" ], design.about_tiles.map(&:kind)
-    assert_equal "#abcdef", design.about_tiles.last.background_color
+    assert_equal [ "image", "text" ], design.contact_tiles.map(&:kind)
+    assert_equal "#abcdef", design.contact_tiles.last.background_color
 
     get "/contact"
-    assert_select "h1.about__title", text: "Get in touch"
-    assert_select "style#site-design", /--about-columns: 3;/
-    assert_select ".about-tile", 2
-    assert_select ".about-tile--wide h2", text: "Press"
-    assert_select ".about-tile a.about-tile__link[href='/shows'] img[src*='design/about-peaches']"
+    assert_select "h1.contact__title", text: "Get in touch"
+    assert_select "style#site-design", /--contact-columns: 3;/
+    assert_select ".contact-tile", 2
+    assert_select ".contact-tile--wide h2", text: "Press"
+    assert_select ".contact-tile a.contact-tile__link[href='/shows'] img[src*='design/contact-peaches']"
 
-    tile = design.about_tiles.last
-    patch "/admin/design", params: { site_design: { about_tiles_customized: "1",
-      about_tiles_attributes: { "0" => { id: tile.id, _destroy: "1" } } } }
-    assert_equal 1, design.about_tiles.reload.size
+    tile = design.contact_tiles.last
+    patch "/admin/design", params: { site_design: { contact_tiles_customized: "1",
+      contact_tiles_attributes: { "0" => { id: tile.id, _destroy: "1" } } } }
+    assert_equal 1, design.contact_tiles.reload.size
   end
 
-  test "an admin can leave the about page with no tiles" do
+  test "an admin can leave the contact page with no tiles" do
     log_in("Matt")
-    patch "/admin/design", params: { site_design: { about_tiles_customized: "1" } }
+    patch "/admin/design", params: { site_design: { contact_tiles_customized: "1" } }
     get "/contact"
-    assert_select ".about-tile", 0
+    assert_select ".contact-tile", 0
   end
 
-  test "bad about tiles are rejected" do
+  test "bad contact tiles are rejected" do
     log_in("Matt")
-    patch "/admin/design", params: { site_design: { about_tiles_customized: "1",
-      about_tiles_attributes: { "0" => { kind: "text", link_url: "javascript:alert(1)", background_color: "red" } } } }
+    patch "/admin/design", params: { site_design: { contact_tiles_customized: "1",
+      contact_tiles_attributes: { "0" => { kind: "text", link_url: "javascript:alert(1)", background_color: "red" } } } }
     assert_response :unprocessable_entity
     assert_nil SiteDesign.first
   end

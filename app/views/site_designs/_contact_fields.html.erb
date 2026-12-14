@@ -1,0 +1,25 @@
+<fieldset data-preview-page="<%= contact_path %>">
+  <legend>Contact page (<%= link_to "/contact", contact_path %>)</legend>
+  <%# Saving the form saves the tiles, including the built-in ones. %>
+  <%= f.hidden_field :contact_tiles_customized, value: "1" %>
+  <%= f.label :contact_title, "Title" %>
+  <%= f.text_field :contact_title, value: @design.setting(:contact_title) %>
+  <div class="site-design-form__grid">
+    <%= render "style_choices", f: f, group: :contact %>
+  </div>
+
+  <h3 class="site-design-form__subheading">Tiles</h3>
+  <div class="field-description">Tiles fill the grid left to right, top to bottom. Phones show one column.</div>
+  <div class="contact-tiles-editor" data-contact-tiles>
+    <%= f.fields_for :contact_tiles, @design.contact_tile_list, include_id: false do |t| %>
+      <%= render "contact_tile_fields", t: t %>
+    <% end %>
+  </div>
+  <template data-contact-tile-template>
+    <%= f.fields_for :contact_tiles, ContactTile.new(kind: "text", text_align: "center"), child_index: "NEW_TILE", include_id: false do |t| %>
+      <%= render "contact_tile_fields", t: t %>
+    <% end %>
+  </template>
+  <button type="button" class="button" data-contact-tile-add="text">Add a text tile</button>
+  <button type="button" class="button" data-contact-tile-add="image">Add an image tile</button>
+</fieldset>
