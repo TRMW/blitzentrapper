@@ -77,6 +77,14 @@ Fans' live recordings (the band has allowed non-commercial taping since 2009) ar
 - Admins fix things on a show's edit page: add a recording by link (it stays on that show), or hide one. Rows an admin hid or added are never changed by the sync.
 - When two uploads are the same show at 16 and 24 bits, only the 16-bit one shows.
 
+### Site design
+
+The site is styled after the band's main site (www.blitzentrapper.net, on Wix since late 2026; the forum and shows pages stay here). Admins change the look at `/admin/design` (`SiteDesignsController`, linked as "design" in the admin bar): colors, top nav, button and link styles (`SiteDesign::STYLE_CHOICES`, grouped by `:group`), fonts (a curated list in `SiteDesign::FONTS`, loaded from Google Fonts), the logo and background images, the header's nav buttons and social links, and extra CSS.
+
+- `SiteDesign` is a single row. A NULL column uses `SiteDesign::DEFAULTS`, a missing image the file in `app/assets/images/design`, so changing a default in code reaches every setting nobody has changed. An empty string is kept, which hides that text or icon.
+- The layout turns the settings into CSS custom properties (`site_design_style_tag`, built by `site_design_css`), which the stylesheets use with fallbacks that match the defaults.
+- The design page has a live preview: an iframe of `/`, `/shows` or `/contact` that `site_design_preview.js` updates from the unsaved form as you type (CSS variables, images from the file picker, nav, custom CSS).
+
 ### Admin emails
 
 `AdminMailer` emails the addresses in `ADMIN_EMAIL` (comma-separated):

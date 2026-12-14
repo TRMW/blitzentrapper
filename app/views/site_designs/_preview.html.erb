@@ -1,0 +1,18 @@
+<%# Live preview of the design form's unsaved settings (site_design_preview.js). %>
+<div class="design-preview" data-design-preview>
+  <div class="design-preview__toolbar">
+    <label for="design-preview-page">Preview</label>
+    <select id="design-preview-page" data-design-preview-page>
+      <option value="<%= root_path %>">Forum</option>
+      <option value="<%= shows_path %>">Shows</option>
+      <option value="<%= contact_path %>">Contact</option>
+    </select>
+    <div class="design-preview__widths" role="group" aria-label="Preview width">
+      <button type="button" class="design-preview__width is-active" data-design-preview-width="1280">Desktop</button>
+      <button type="button" class="design-preview__width" data-design-preview-width="390">Phone</button>
+    </div>
+  </div>
+  <div class="design-preview__viewport" data-design-preview-viewport>
+    <iframe class="design-preview__frame" src="<%= root_path %>" title="Site preview" data-design-preview-frame></iframe>
+  </div>
+</div>

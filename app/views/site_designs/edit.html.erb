@@ -1,0 +1,106 @@
+<% title "Site design" %>
+<%# Just the admin bar and the form: the preview shows the site's header. %>
+<% content_for :bare_page, true %>
+
+<div class="site-design-form">
+  <div class="site-design-form__layout">
+  <%= render "preview" %>
+
+  <%= form_with model: @design, url: site_design_path, method: :patch, multipart: true,
+        class: "site-design-form__form", data: { design_preview_config: design_preview_config.to_json } do |f| %>
+    <%= render "shared/error_messages", object: @design %>
+
+    <fieldset>
+      <legend>Colors</legend>
+      <div class="site-design-form__grid">
+        <% SiteDesign::COLORS.each do |field, label| %>
+          <%= render "color_field", f: f, field: field, label: label %>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Top nav</legend>
+      <div class="site-design-form__grid">
+        <% SiteDesign::NAV_COLORS.each do |field, label| %>
+          <%= render "color_field", f: f, field: field, label: label %>
+        <% end %>
+        <%= render "style_choices", f: f, group: :nav %>
+        <div>
+          <%= f.label :nav_font, SiteDesign::FONT_FIELDS[:nav_font] %>
+          <%= f.select :nav_font, SiteDesign::FONTS.keys, selected: @design.setting(:nav_font) %>
+        </div>
+      </div>
+      <div class="field-description">The buttons themselves (labels and links) are under Header below.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Buttons and links</legend>
+      <div class="site-design-form__grid">
+        <% SiteDesign::BUTTON_COLORS.each do |field, label| %>
+          <%= render "color_field", f: f, field: field, label: label %>
+        <% end %>
+        <%= render "style_choices", f: f, group: :buttons %>
+      </div>
+      <div class="field-description">"Links" is the color of links on the forum and shows pages.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Fonts</legend>
+      <div class="site-design-form__grid">
+        <% SiteDesign::FONT_FIELDS.except(:nav_font).each do |field, label| %>
+          <div>
+            <%= f.label field, label %>
+            <%= f.select field, SiteDesign::FONTS.keys, selected: @design.setting(field) %>
+          </div>
+        <% end %>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Images</legend>
+      <% SiteDesign::IMAGES.each do |name, (label, _default)| %>
+        <div class="site-design-form__image">
+          <%= image_tag design_image_url(name), alt: "", class: "site-design-form__thumb" %>
+          <div>
+            <%= f.label name, label %>
+            <%= f.file_field name, accept: SiteDesign::IMAGE_TYPES.join(","), data: { design_image: name } %>
+            <% if @design.public_send(name).attached? %>
+              <%= check_box_tag "remove_images[]", name, false, id: "remove_#{name}", data: { design_remove_image: name } %>
+              <%= label_tag "remove_#{name}", "Go back to the built-in image" %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </fieldset>
+
+    <fieldset>
+      <legend>Header</legend>
+      <%= f.label :nav_links, "Nav buttons" %>
+      <div class="field-description">One per line: <code>Label | link</code>. Links start with https:// or / (a page on this site).</div>
+      <%= f.text_area :nav_links, value: @design.setting(:nav_links), rows: 7 %>
+      <%= f.label :instagram_url, "Instagram link" %>
+      <%= f.url_field :instagram_url, value: @design.setting(:instagram_url) %>
+      <%= f.label :facebook_url, "Facebook link" %>
+      <%= f.url_field :facebook_url, value: @design.setting(:facebook_url) %>
+      <div class="field-description">Clear a link to hide its icon.</div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Custom CSS</legend>
+      <div class="field-description">Added after the site's own styles, for anything the settings above don't cover.</div>
+      <%= f.text_area :custom_css, value: @design.setting(:custom_css), rows: 6, class: "site-design-form__code" %>
+    </fieldset>
+
+    <div class="site-design-form__actions">
+      <%= f.submit "Save design", class: "button" %>
+      <span class="field-description">The preview shows your changes before you save them.</span>
+    </div>
+  <% end %>
+  </div>
+
+  <% if @design.persisted? %>
+    <%= button_to "Reset everything to the built-in design", site_design_path, method: :delete,
+          form_class: "button_to button_to--destructive", data: { confirm: "Reset all colors, fonts, images and text to the defaults?" } %>
+  <% end %>
+</div>

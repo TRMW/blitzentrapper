@@ -16,6 +16,9 @@ Blitzen::Application.routes.draw do
   get "blog"=> redirect("/")
 
   get "admin/traffic" => "traffic#index", :as => :traffic
+  get "admin/design" => "site_designs#edit", :as => :edit_site_design
+  patch "admin/design" => "site_designs#update", :as => :site_design
+  delete "admin/design" => "site_designs#destroy"
   get "admin/moderation" => "moderation#index", :as => :moderation
   post "admin/moderation/:id/approve" => "moderation#approve", :as => :approve_held_post
   post "admin/moderation/:id/reject" => "moderation#reject", :as => :reject_held_post

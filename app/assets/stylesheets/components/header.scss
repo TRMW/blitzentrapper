@@ -1,48 +1,111 @@
 @use "theme" as *;
 
+// The site header, styled after the band's main site: social icons and pill
+// nav buttons over a dark panel, with the logo below.
 .header {
-  margin-bottom: $padding-large;
+  background: var(--header-color, #1d2546);
+  color: var(--header-text-color, white);
+  padding: $padding-small $padding-small $padding-medium;
+  margin-top: $padding-small;
+
+  @media screen and (max-width: $site-width) {
+    margin-top: 0;
+  }
+}
+
+.header__logo-link {
+  display: block;
+  width: 55%;
+  max-width: 380px;
+  margin: $padding-small auto 0;
 }
 
 .header__logo {
   display: block;
-  // 75% of the content width (it used to fill it), centered over the nav.
-  width: 75%;
+  width: 100%;
   height: auto;
-  margin: 0 auto $padding-small;
 }
 
-.header__nav {
-  text-align: center;
-
-  ul {
-    display: flex;
-    justify-content: center;
-  }
-}
-
-.header__nav__item {
-  font-size: 18px;
-  padding: 8px;
-  font-weight: bold;
+// The nav's look comes from the Top nav settings (SiteDesign::STYLE_CHOICES);
+// the fallbacks are the defaults.
+.site-nav {
+  display: flex;
+  flex-direction: var(--nav-direction, row);
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--header-text-color, white);
 
   @media screen and (max-width: $stacking-breakpoint) {
-    font-size: 16px;
-    padding-left: 6px;
-    padding-right: 6px;
+    flex-direction: column-reverse;
+  }
+}
+
+.site-nav__social {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.site-nav__social-link {
+  display: block;
+  color: inherit;
+  opacity: 0.75;
+
+  &:hover {
+    opacity: 1;
   }
 
-  &:first-child {
-    padding-left: 0;
+  svg {
+    display: block;
+  }
+}
+
+.site-nav__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: var(--nav-justify, flex-end);
+  gap: 8px;
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    justify-content: center;
+    gap: 6px;
+  }
+}
+
+.site-nav__link {
+  display: inline-block;
+  padding: var(--nav-padding, 8px 14px);
+  border: solid 2px var(--nav-link-border, transparent);
+  border-radius: var(--nav-button-radius, 999px);
+  background: var(--nav-link-background, var(--accent-color, #fff86b));
+  color: var(--nav-link-color, var(--accent-text-color, #242323));
+  font-family: var(--nav-font, Poppins, sans-serif);
+  font-size: var(--nav-font-size, 15px);
+  font-weight: var(--nav-font-weight, 600);
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-decoration: none;
+  text-transform: var(--nav-text-transform, none);
+  white-space: nowrap;
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease, color 120ms ease;
+
+  &:hover {
+    background: var(--nav-link-hover-background, var(--nav-hover-color, #fff86b));
+    color: var(--nav-link-hover-color, var(--accent-text-color, #242323));
+    text-decoration: var(--nav-link-hover-decoration, none);
+    transform: translateY(-1px);
+    box-shadow: var(--nav-link-hover-shadow, 0 3px 10px rgba(0, 0, 0, 0.3));
   }
 
-  &:last-child {
-    padding-right: 0;
+  @media screen and (max-width: $stacking-breakpoint) {
+    font-size: calc(var(--nav-font-size, 15px) - 2px);
+    padding: 6px 11px;
   }
 }
 
 .header__subnav {
-  margin-top: 10px;
+  margin-bottom: $padding-medium;
   padding: 14px;
   border: solid 1px $border-color-light;
   display: flex;

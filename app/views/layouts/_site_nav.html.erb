@@ -1,0 +1,17 @@
+<div class="site-nav">
+  <div class="site-nav__social">
+    <% url = site_design.setting(:instagram_url) %>
+    <a <%= tag.attributes(href: url.presence, hidden: url.blank?) %> class="site-nav__social-link" data-social="instagram" aria-label="Instagram">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6Zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM21.9 8.2c-.1-1.6-.4-3-1.6-4.2s-2.6-1.5-4.2-1.6C14.5 2.3 9.5 2.3 7.9 2.4 6.3 2.5 4.9 2.8 3.7 4S2.2 6.6 2.1 8.2C2 9.8 2 14.2 2.1 15.8c.1 1.6.4 3 1.6 4.2s2.6 1.5 4.2 1.6c1.6.1 6.6.1 8.2 0 1.6-.1 3-.4 4.2-1.6s1.5-2.6 1.6-4.2c.1-1.6.1-6 0-7.6Zm-2 9.4a3.2 3.2 0 0 1-1.8 1.8c-1.3.5-4.3.4-5.6.4s-4.4.1-5.6-.4a3.2 3.2 0 0 1-1.8-1.8c-.5-1.3-.4-4.3-.4-5.6s-.1-4.4.4-5.6a3.2 3.2 0 0 1 1.8-1.8C8.2 4.1 11.2 4.2 12.5 4.2s4.4-.1 5.6.4a3.2 3.2 0 0 1 1.8 1.8c.5 1.3.4 4.3.4 5.6s.1 4.4-.4 5.6Z"/></svg>
+    </a>
+    <% url = site_design.setting(:facebook_url) %>
+    <a <%= tag.attributes(href: url.presence, hidden: url.blank?) %> class="site-nav__social-link" data-social="facebook" aria-label="Facebook">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg>
+    </a>
+  </div>
+  <nav class="site-nav__links" aria-label="Site">
+    <% site_design.nav_link_list.each do |label, url| %>
+      <%= link_to label, url, class: "site-nav__link" %>
+    <% end %>
+  </nav>
+</div>
