@@ -32,7 +32,8 @@ Blitzen::Application.routes.draw do
   post "admin/moderation/:id/approve" => "moderation#approve", :as => :approve_held_post
   post "admin/moderation/:id/reject" => "moderation#reject", :as => :reject_held_post
   post "page_views" => "page_views#create", :as => :page_views
-  get "shows/admin" => "shows#admin", :as => :shows_admin
+  get "admin/shows" => "shows#admin", :as => :shows_admin
+  get "shows/admin" => redirect("/admin/shows")
   get "shows/archive" => "shows#archive_index", :as => :archive_index
   get "shows/archive/:year" => "shows#year", :as => :show_year
   get "shows/archive/:year/setlistfm" => "shows#year_setlistfm", :as => :show_year_setlistfm
@@ -42,9 +43,9 @@ Blitzen::Application.routes.draw do
   get "shows/cancel_setlist/:id" => "shows#cancel_setlist", :as => :cancel_setlist
   post "shows/refresh" => "shows#refresh"
   # Internet Archive recordings, for admins (Shows::RecordingsController).
-  post "shows/admin/recordings" => "shows/recordings#create", :as => :shows_recordings
-  patch "shows/admin/recordings/:id/hide" => "shows/recordings#hide", :as => :hide_shows_recording
-  patch "shows/admin/recordings/:id/unhide" => "shows/recordings#unhide", :as => :unhide_shows_recording
+  post "admin/shows/recordings" => "shows/recordings#create", :as => :shows_recordings
+  patch "admin/shows/recordings/:id/hide" => "shows/recordings#hide", :as => :hide_shows_recording
+  patch "admin/shows/recordings/:id/unhide" => "shows/recordings#unhide", :as => :unhide_shows_recording
 
   get "forum/page/:page" => "topics#index"
   post "forum/search" => "topics#search"

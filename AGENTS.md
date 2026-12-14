@@ -59,7 +59,7 @@ Run `bin/lint` before opening or updating a PR and fix everything it reports. Th
 
 ### Bandsintown sync
 
-Shows come from the Bandsintown events API (`Show.get_shows`). Admins can run it from "Refresh Shows" on `/shows/admin`, and `bin/rails update_shows` runs it from the command line. In production a separate Railway cron service, `bandsintown-sync`, runs `bin/rails update_shows` nightly (10:00 UTC) and reports Sentry cron check-ins under the monitor `bandsintown-sync`.
+Shows come from the Bandsintown events API (`Show.get_shows`). Admins can run it from "Refresh Shows" on `/admin/shows`, and `bin/rails update_shows` runs it from the command line. In production a separate Railway cron service, `bandsintown-sync`, runs `bin/rails update_shows` nightly (10:00 UTC) and reports Sentry cron check-ins under the monitor `bandsintown-sync`.
 
 - `BANDSINTOWN_APP_ID` must be the API key Bandsintown issued for the artist (Bandsintown for Artists > Settings > General > Get API Key). Any other value gets a 403.
 - `BANDSINTOWN_SYNC_SCHEDULE` (optional) is the crontab Sentry expects; keep it equal to the cron service's schedule.
