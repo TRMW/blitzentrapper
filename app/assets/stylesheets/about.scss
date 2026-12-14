@@ -1,0 +1,83 @@
+@use "theme" as *;
+
+// /about: a grid of text and image tiles (AboutTile), laid out by the site
+// design's About page settings. The fallbacks are the defaults, which match
+// the band site's Contact page.
+.about__title {
+  text-align: center;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--about-columns, 2), minmax(0, 1fr));
+  gap: var(--about-gap, 1px);
+  background: var(--about-gap-color, #333);
+  border: solid var(--about-gap, 1px) var(--about-gap-color, #333);
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.about-tile {
+  position: relative;
+  min-height: var(--about-tile-height, 400px);
+  background: var(--tile-background, var(--panel-color, white));
+  color: var(--tile-color, var(--text-color, #242323));
+  overflow: hidden;
+
+  @media screen and (max-width: $stacking-breakpoint) {
+    min-height: min(var(--about-tile-height, 400px), 320px);
+  }
+}
+
+.about-tile--wide {
+  grid-column: 1 / -1;
+}
+
+.about-tile--text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-tile__text {
+  width: 100%;
+  padding: $padding-medium $padding-small;
+}
+
+.about-tile__heading {
+  margin: 0 0 $padding-small;
+  font-family: var(--body-font, Helvetica, Arial, sans-serif);
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.about-tile__body {
+  p {
+    margin: 0 0 0.8em;
+    line-height: 1.8;
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+.about-tile__link {
+  display: block;
+  position: absolute;
+  inset: 0;
+}
+
+.about-tile__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+// An image tile has no content to size it, so it keeps some height even
+// when tiles fit their content.
+.about-tile--image {
+  min-height: max(var(--about-tile-height, 400px), 240px);
+}

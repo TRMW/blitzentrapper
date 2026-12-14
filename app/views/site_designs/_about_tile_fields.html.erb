@@ -1,0 +1,73 @@
+<% tile = t.object %>
+<div class="about-tile-form" data-about-tile>
+  <div class="about-tile-form__bar">
+    <strong data-about-tile-label>Tile</strong>
+    <span class="about-tile-form__tools">
+      <button type="button" data-about-tile-move="-1" aria-label="Move up">↑</button>
+      <button type="button" data-about-tile-move="1" aria-label="Move down">↓</button>
+      <button type="button" data-about-tile-remove>Remove</button>
+    </span>
+  </div>
+  <%= t.hidden_field :id, data: { about_tile_id: true } if tile.persisted? %>
+  <%= t.hidden_field :position, data: { about_tile_position: true } %>
+  <%= t.hidden_field :_destroy, value: "0", data: { about_tile_destroy: true } %>
+  <%= t.hidden_field :default_image %>
+
+  <div class="site-design-form__grid">
+    <div>
+      <%= t.label :kind, "Kind" %>
+      <%= t.select :kind, AboutTile::KINDS.invert, {}, data: { about_tile_kind: true } %>
+    </div>
+    <div class="site-design-form__color">
+      <%= t.label :background_color, "Background" %>
+      <%= t.color_field :background_color, value: tile.background_color.presence || "#ffffff" %>
+    </div>
+    <div>
+      <%= t.check_box :wide %>
+      <%= t.label :wide, "Full width" %>
+    </div>
+  </div>
+
+  <div data-about-tile-for="text" <%= "hidden" unless tile.text? %>>
+    <%= t.label :heading, "Heading" %>
+    <%= t.text_field :heading %>
+    <%= t.label :body, "Text" %>
+    <div class="field-description">Each line shows on its own line; a blank line starts a paragraph. You can use &lt;a href="…"&gt; (including mailto:), &lt;strong&gt; and &lt;em&gt;.</div>
+    <%= t.text_area :body, rows: 4 %>
+    <div class="site-design-form__grid">
+      <div class="site-design-form__color">
+        <%= t.label :text_color, "Text color" %>
+        <%= t.color_field :text_color, value: tile.text_color.presence || "#242323" %>
+      </div>
+      <div>
+        <%= t.label :text_align, "Alignment" %>
+        <%= t.select :text_align, AboutTile::ALIGNMENTS.invert, selected: tile.text_align.presence || "center" %>
+      </div>
+    </div>
+  </div>
+
+  <div data-about-tile-for="image" <%= "hidden" unless tile.image? %>>
+    <div class="site-design-form__image">
+      <% current = about_tile_image_url(tile) %>
+      <%= tag.img src: current, alt: "", class: "site-design-form__thumb", hidden: current.nil?, data: { about_tile_thumb: true } %>
+      <div>
+        <%= t.label :image, "Image" %>
+        <%= t.file_field :image, accept: SiteDesign::IMAGE_TYPES.join(","), data: { about_tile_image: true, current_url: current } %>
+        <% if current %>
+          <%= t.check_box :remove_image, data: { about_tile_remove_image: true } %>
+          <%= t.label :remove_image, "Remove the image" %>
+        <% end %>
+      </div>
+    </div>
+    <div class="site-design-form__grid">
+      <div>
+        <%= t.label :image_fit, "Fit" %>
+        <%= t.select :image_fit, AboutTile::IMAGE_FITS.invert, selected: tile.image_fit.presence || "cover" %>
+      </div>
+      <div>
+        <%= t.label :link_url, "Link (optional)" %>
+        <%= t.url_field :link_url %>
+      </div>
+    </div>
+  </div>
+</div>

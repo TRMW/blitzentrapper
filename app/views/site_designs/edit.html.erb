@@ -90,7 +90,7 @@
       <div class="field-description">Clear a link to hide its icon.</div>
     </fieldset>
 
-    <fieldset>
+    <fieldset data-preview-page="<%= home_path %>">
       <legend>Home page (<%= link_to "/home", home_path %>)</legend>
       <%= f.label :home_headline, "Headline" %>
       <%= f.text_field :home_headline, value: @design.setting(:home_headline) %>
@@ -111,6 +111,8 @@
       <%= f.label :feature_url, "Feature image link" %>
       <%= f.url_field :feature_url, value: @design.setting(:feature_url) %>
     </fieldset>
+
+    <%= render "about_fields", f: f %>
 
     <fieldset>
       <legend>Custom CSS</legend>

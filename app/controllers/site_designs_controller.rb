@@ -24,10 +24,14 @@ class SiteDesignsController < ApplicationController
     redirect_to edit_site_design_path, notice: "Reset the site design to the defaults."
   end
 
+  ABOUT_TILE_FIELDS = %i[id _destroy position kind heading body background_color text_color text_align wide
+                         image_fit link_url default_image image remove_image].freeze
+
   private
 
     def design_params
-      params.fetch(:site_design, {}).permit(*SiteDesign::DEFAULTS.keys, *SiteDesign::IMAGES.keys).tap do |attrs|
+      params.fetch(:site_design, {}).permit(*SiteDesign::DEFAULTS.keys, *SiteDesign::IMAGES.keys, :about_tiles_customized,
+                                            about_tiles_attributes: ABOUT_TILE_FIELDS).tap do |attrs|
         # A setting left at its default is saved blank, so it follows the
         # default if that changes later.
         SiteDesign::DEFAULTS.each do |field, default|
@@ -35,6 +39,7 @@ class SiteDesignsController < ApplicationController
         end
         # An empty file field means "keep the current image".
         SiteDesign::IMAGES.each_key { |name| attrs.delete(name) if attrs[name].blank? }
+        attrs[:about_tiles_attributes]&.each_value { |tile| tile.delete(:image) if tile[:image].blank? }
       end
     end
 

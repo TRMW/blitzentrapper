@@ -165,6 +165,65 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     assert_match "must be a PNG, JPEG, GIF or WebP image", response.body
   end
 
+  test "/about shows the built-in contact tiles, and /contact goes there" do
+    get "/about"
+    assert_response :success
+    assert_select "h1.about__title", text: "Contact"
+    assert_select ".about-tile", 4
+    assert_select ".about-tile h2", text: "Management"
+    assert_select ".about-tile a[href='mailto:Peter@newfrontiertouring.com']"
+    assert_select ".about-tile img[src*='design/about-logo']"
+    get "/contact"
+    assert_redirected_to "/about"
+    get "/"
+    assert_select ".site-nav__link[href='/about']", text: "Contact"
+  end
+
+  test "an admin edits the about page's tiles and layout" do
+    log_in("Matt")
+    get "/admin/design"
+    assert_select "[data-preview-page='/about']"
+
+    patch "/admin/design", params: { site_design: {
+      about_title: "Get in touch", about_columns: "3", about_gap: "Small gap", about_tiles_customized: "1",
+      about_tiles_attributes: {
+        "0" => { kind: "text", heading: "Press", body: "Ask us", background_color: "#ABCDEF", text_align: "left", wide: "1", position: "1" },
+        "1" => { kind: "image", default_image: "design/about-peaches.jpg", image_fit: "contain", link_url: "/shows", position: "0" }
+      }
+    } }
+    assert_redirected_to "/admin/design"
+    design = SiteDesign.first
+    assert_equal [ "image", "text" ], design.about_tiles.map(&:kind)
+    assert_equal "#abcdef", design.about_tiles.last.background_color
+
+    get "/about"
+    assert_select "h1.about__title", text: "Get in touch"
+    assert_select "style#site-design", /--about-columns: 3;/
+    assert_select ".about-tile", 2
+    assert_select ".about-tile--wide h2", text: "Press"
+    assert_select ".about-tile a.about-tile__link[href='/shows'] img[src*='design/about-peaches']"
+
+    tile = design.about_tiles.last
+    patch "/admin/design", params: { site_design: { about_tiles_customized: "1",
+      about_tiles_attributes: { "0" => { id: tile.id, _destroy: "1" } } } }
+    assert_equal 1, design.about_tiles.reload.size
+  end
+
+  test "an admin can leave the about page with no tiles" do
+    log_in("Matt")
+    patch "/admin/design", params: { site_design: { about_tiles_customized: "1" } }
+    get "/about"
+    assert_select ".about-tile", 0
+  end
+
+  test "bad about tiles are rejected" do
+    log_in("Matt")
+    patch "/admin/design", params: { site_design: { about_tiles_customized: "1",
+      about_tiles_attributes: { "0" => { kind: "text", link_url: "javascript:alert(1)", background_color: "red" } } } }
+    assert_response :unprocessable_entity
+    assert_nil SiteDesign.first
+  end
+
   private
 
     def log_in(login)

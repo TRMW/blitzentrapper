@@ -94,6 +94,28 @@ class SiteDesign < ActiveRecord::Base
         "Centered (icons above)" => { "nav-direction" => "column", "nav-justify" => "center" }
       }
     },
+    about_columns: {
+      group: :about, label: "Columns",
+      options: { "1" => { "about-columns" => "1" }, "2" => { "about-columns" => "2" }, "3" => { "about-columns" => "3" } }
+    },
+    about_gap: {
+      group: :about, label: "Between tiles",
+      options: {
+        "Thin lines" => { "about-gap" => "1px", "about-gap-color" => "#333333" },
+        "Nothing" => { "about-gap" => "0", "about-gap-color" => "transparent" },
+        "Small gap" => { "about-gap" => "10px", "about-gap-color" => "transparent" },
+        "Large gap" => { "about-gap" => "24px", "about-gap-color" => "transparent" }
+      }
+    },
+    about_tile_height: {
+      group: :about, label: "Tile height",
+      options: {
+        "Fit the content" => { "about-tile-height" => "0" },
+        "Short" => { "about-tile-height" => "240px" },
+        "Medium" => { "about-tile-height" => "400px" },
+        "Tall" => { "about-tile-height" => "560px" }
+      }
+    },
     button_shape: {
       group: :buttons, label: "Button shape",
       options: SHAPES.transform_values { |radius| { "button-radius" => radius } }
@@ -151,13 +173,17 @@ class SiteDesign < ActiveRecord::Base
     nav_text_case: "As typed",
     nav_font_weight: "Bold",
     nav_alignment: "Right (icons left)",
+    about_title: "Contact",
+    about_columns: "2",
+    about_gap: "Thin lines",
+    about_tile_height: "Medium",
     link_underline: "Always",
     heading_font: "Cormorant Garamond",
     body_font: "Helvetica",
     nav_font: "Poppins",
     nav_links: <<~LINKS.strip,
       Home | /home
-      Contact | https://www.blitzentrapper.net/about-3
+      Contact | /about
       Merchandise | https://store.blitzentrapper.net/
       Shows | /shows
       Eric's Substack | https://ericeearley.substack.com/
@@ -194,7 +220,21 @@ class SiteDesign < ActiveRecord::Base
   IMAGE_TYPES = %w[image/png image/jpeg image/gif image/webp].freeze
   MAX_IMAGE_SIZE = 10.megabytes
 
+  # The band site's Contact page (www.blitzentrapper.net/about-3), shown on
+  # /about until an admin saves tiles of their own.
+  DEFAULT_ABOUT_TILES = [
+    { kind: "image", default_image: "design/about-logo.jpg", background_color: "#e8e6e6", image_fit: "cover" },
+    { kind: "text", heading: "Management", background_color: "#a3d9f6", text_color: "#0057e1", text_align: "center",
+      body: "Brady Brock\n<a href=\"mailto:bradyandrewbrock@gmail.com\">bradyandrewbrock@gmail.com</a>" },
+    { kind: "text", heading: "Booking", background_color: "#a3d9f6", text_color: "#0057e1", text_align: "center",
+      body: "Peter Loomis,\nNew Frontier\n615-321-6152\n<a href=\"mailto:Peter@newfrontiertouring.com\">Peter@newfrontiertouring.com</a>" },
+    { kind: "image", default_image: "design/about-peaches.jpg", background_color: "#e8e6e6", image_fit: "cover" }
+  ].freeze
+
   IMAGES.each_key { |name| has_one_attached name }
+
+  has_many :about_tiles, -> { order(:position, :id) }, dependent: :destroy, inverse_of: :site_design
+  accepts_nested_attributes_for :about_tiles, allow_destroy: true
 
   validates(*ALL_COLORS.keys, format: { with: HEX_COLOR, message: "must be a hex color like #ff8800" }, allow_blank: true)
   validates(*FONT_FIELDS.keys, inclusion: { in: FONTS.keys }, allow_blank: true)
@@ -224,6 +264,14 @@ class SiteDesign < ActiveRecord::Base
   def style_vars(field)
     options = STYLE_CHOICES.fetch(field)[:options]
     options.fetch(setting(field), options.fetch(DEFAULTS.fetch(field)))
+  end
+
+  # The /about page's tiles: the saved ones once an admin has saved the
+  # page, the band site's until then (unsaved, so the form saves them).
+  def about_tile_list
+    return about_tiles.reject(&:marked_for_destruction?) if about_tiles_customized?
+
+    DEFAULT_ABOUT_TILES.each_with_index.map { |attrs, index| AboutTile.new(attrs.merge(position: index)) }
   end
 
   def font_stack(field)
