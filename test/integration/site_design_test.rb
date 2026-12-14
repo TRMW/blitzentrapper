@@ -19,6 +19,36 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     assert_select "img.header__logo[src*='design/logo']"
   end
 
+  test "admin pages show the header without the logo" do
+    log_in("Matt")
+    get "/admin/shows"
+    assert_response :success
+    assert_select "header.header .site-nav"
+    assert_select "img.header__logo", 0
+    get "/admin/traffic"
+    assert_select "img.header__logo", 0
+    get "/"
+    assert_select "img.header__logo"
+    get "/shows/admin"
+    assert_redirected_to "/admin/shows"
+  end
+
+  test "only Matt sees the shows, traffic and moderation links" do
+    User.create!(login: "earley", email: "eric@example.com", password: "password123")
+    log_in("earley")
+    get "/"
+    assert_select ".userbar__actions a[href='/admin/design']"
+    assert_select ".userbar__actions a[href='/admin/pages']"
+    assert_select ".userbar__actions a[href='/admin/shows']", 0
+    assert_select ".userbar__actions a[href='/admin/traffic']", 0
+    assert_select ".userbar__actions a[href='/admin/moderation']", 0
+    log_in("Matt")
+    get "/"
+    assert_select ".userbar__actions a[href='/admin/shows']"
+    assert_select ".userbar__actions a[href='/admin/traffic']"
+    assert_select ".userbar__actions a[href='/admin/moderation']"
+  end
+
   test "only admins can open the design page" do
     get "/admin/design"
     assert_redirected_to "/"
