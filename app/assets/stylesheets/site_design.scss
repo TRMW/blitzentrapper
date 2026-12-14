@@ -9,11 +9,30 @@
     border-radius: $border-radius;
   }
 
+  // Each section's title stays at the top of the screen while you scroll
+  // through its fields. A floated legend is an ordinary block inside the
+  // fieldset (not drawn into its border), which lets it stick.
   legend {
-    padding: 0 6px;
+    float: left;
+    width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-bottom: $padding-small;
+    padding: 8px 0;
+    background: var(--panel-color, white);
     font-family: var(--heading-font, Georgia, serif);
     font-size: 22px;
     font-weight: 600;
+
+    // Below the preview, which sticks to the top on narrow screens.
+    @media screen and (max-width: 900px) {
+      top: 45vh;
+    }
+
+    + * {
+      clear: both;
+    }
   }
 
   input[type=text],
