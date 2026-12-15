@@ -157,10 +157,10 @@ class SiteDesign < ActiveRecord::Base
     body_font: "Helvetica",
     nav_font: "Poppins",
     nav_links: <<~LINKS.strip,
-      Home | /home
+      Home | https://www.blitzentrapper.net/
       Contact | /contact
       Merchandise | https://store.blitzentrapper.net/
-      Shows | /shows
+      Shows | https://www.bandsintown.com/a/49919-blitzen-trapper
       Eric's Substack | https://ericeearley.substack.com/
       BT Forum | /
     LINKS
