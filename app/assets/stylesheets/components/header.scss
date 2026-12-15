@@ -1,9 +1,8 @@
 @use "theme" as *;
 
-// The site header, styled after the band's main site: social icons and pill
-// nav buttons over a dark panel, with the logo below.
+// The site header, styled after the band's main site: social icons, pill nav
+// buttons and the logo straight over the page background, with no panel.
 .header {
-  background: var(--header-color, #1d2546);
   color: var(--header-text-color, white);
   padding: $padding-small $padding-small $padding-medium;
   margin-top: $padding-small;
