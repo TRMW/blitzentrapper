@@ -1,10 +1,12 @@
 # Nightly Internet Archive sync, run after update_shows in the same Railway
-# cron service so new shows can be matched. Its own Sentry monitor means a
-# failure here doesn't hide a good Bandsintown run, or the other way round.
+# cron service so new shows can be matched. It checks in to the same Sentry
+# monitor, `bandsintown-sync`, because Sentry's plan includes only one cron
+# monitor. A failed show sync stops the run before this one, and this one's
+# check-in comes last, so the monitor goes red when either sync fails.
 # A failed run also emails the admins.
 desc "Copy Blitzen Trapper recordings from the Internet Archive and match them to shows"
 task update_recordings: :environment do
-  puts CronMonitor.new("archive-recordings-sync").run { ArchiveRecording.sync! }
+  puts CronMonitor.new("bandsintown-sync").run { ArchiveRecording.sync! }
 rescue StandardError => e
   RecordingsMailer.deliver_safely { RecordingsMailer.sync_failed(e) }
   raise
