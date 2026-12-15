@@ -12,7 +12,7 @@ class SiteDesign < ActiveRecord::Base
 
   COLORS = {
     background_color: "Page background (behind the background image)",
-    header_color: "Header",
+    header_color: "Dark panels",
     header_text_color: "Header text",
     panel_color: "Content panel",
     text_color: "Text",
