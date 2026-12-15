@@ -161,9 +161,12 @@
   &.pb-valign-end { justify-content: flex-end; }
 
   // The stack fills the box (the editor stretches it anyway), so line up
-  // its blocks inside it.
+  // its blocks inside it. It stays full width even when .pb-valign-* sets
+  // align-items (meant for Columns' rows), or a cropped image, which has no
+  // width of its own, collapses to nothing.
   > .pb-stack {
     flex: 1;
+    align-self: stretch;
     justify-content: center;
   }
 

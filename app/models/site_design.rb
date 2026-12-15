@@ -158,7 +158,7 @@ class SiteDesign < ActiveRecord::Base
     nav_font: "Poppins",
     nav_links: <<~LINKS.strip,
       Home | https://www.blitzentrapper.net/
-      Contact | /contact
+      Contact | https://www.blitzentrapper.net/about-3
       Merchandise | https://store.blitzentrapper.net/
       Shows | https://www.bandsintown.com/a/49919-blitzen-trapper
       Eric's Substack | https://ericeearley.substack.com/
