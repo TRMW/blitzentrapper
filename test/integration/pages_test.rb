@@ -43,7 +43,7 @@ class PagesTest < ActionDispatch::IntegrationTest
     get "/about"
     assert_redirected_to "/contact"
     get "/"
-    assert_select ".site-nav__link[href='/contact']", text: "Contact"
+    assert_select ".site-nav__link[href='https://www.blitzentrapper.net/about-3']", text: "Contact"
   end
 
   test "only admins can use the page editor" do
