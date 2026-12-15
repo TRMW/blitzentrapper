@@ -125,9 +125,14 @@ Rails.application.configure do
   # Since Rails 7 the request payload always carries a status, so Lograge no
   # longer adds error='Class: message' for requests that raised (404s from
   # RecordNotFound included). Add it back; the daily error triage reads it.
+  # Also log who made the request and what an admin's save changed
+  # (ApplicationController#append_info_to_payload), quoted since logins can
+  # have spaces.
   config.lograge.custom_options = lambda do |event|
+    options = event.payload.slice(:user, :edit).transform_values(&:to_json)
     exception = event.payload[:exception]
-    { error: "#{exception[0]}: #{exception[1]}" } if exception
+    options[:error] = "#{exception[0]}: #{exception[1]}" if exception
+    options
   end
 
   config.middleware.use CloudflareProxy

@@ -33,6 +33,30 @@ class Page < ActiveRecord::Base
     BUILT_IN.keys.map { |slug| self.for(slug) } + custom.order(:slug).to_a
   end
 
+  # A short description of what a publish changed, for the request's log
+  # line: "added Image; edited Text x2; moved blocks; page settings".
+  # Blocks are matched by their Puck id; a change inside a block's nested
+  # blocks counts as an edit to it.
+  def self.describe_changes(before, after)
+    before = JSON.parse(before.to_json)
+    after = JSON.parse(after.to_json)
+    old_blocks = Array(before["content"]).index_by { |block| block.dig("props", "id") }
+    new_blocks = Array(after["content"]).index_by { |block| block.dig("props", "id") }
+    kept = new_blocks.keys & old_blocks.keys
+    changes = {
+      "added" => new_blocks.values_at(*(new_blocks.keys - old_blocks.keys)),
+      "removed" => old_blocks.values_at(*(old_blocks.keys - new_blocks.keys)),
+      "edited" => new_blocks.values_at(*kept.reject { |id| new_blocks[id] == old_blocks[id] })
+    }.filter_map do |verb, blocks|
+      next if blocks.empty?
+
+      "#{verb} " + blocks.map { |block| block["type"] }.tally.map { |type, count| count > 1 ? "#{type} x#{count}" : type }.join(", ")
+    end
+    changes << "moved blocks" if (old_blocks.keys & kept) != (new_blocks.keys & kept)
+    changes << "page settings" if before["root"] != after["root"]
+    changes.join("; ").presence || "no changes"
+  end
+
   def built_in?
     BUILT_IN.key?(slug)
   end

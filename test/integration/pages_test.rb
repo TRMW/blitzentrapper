@@ -164,6 +164,25 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
   end
 
+  test "the log says who published a page and what changed" do
+    User.create!(login: "earleytrapper", email: "eric@example.com", password: "password123")
+    log_in("earleytrapper")
+    text = block("Text", "text" => "<p>Hi</p>")
+    image = block("Image")
+    payload = logged_payload { patch "/admin/pages/home", params: { data: page_data([ text, image ]) }, as: :json }
+    assert_equal "earleytrapper", payload[:user]
+    assert_equal "added Text, Image; removed Section x3; page settings", payload[:edit]
+
+    edited = text.deep_merge("props" => { "text" => "<p>Hello</p>" })
+    payload = logged_payload { patch "/admin/pages/home", params: { data: page_data([ image, edited ], "title" => "Home!") }, as: :json }
+    assert_equal "edited Text; moved blocks; page settings", payload[:edit]
+
+    payload = logged_payload { patch "/admin/pages/home", params: { data: page_data([ image, edited ], "title" => "Home!") }, as: :json }
+    assert_equal "no changes", payload[:edit]
+    payload = logged_payload { delete "/admin/pages/home" }
+    assert_equal "put back the built-in page", payload[:edit]
+  end
+
   private
 
     def log_in(login)

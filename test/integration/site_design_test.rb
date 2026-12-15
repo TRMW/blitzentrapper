@@ -166,6 +166,20 @@ class SiteDesignTest < ActionDispatch::IntegrationTest
     assert_nil SiteDesign.first
   end
 
+  test "the log says who saved the design and what changed" do
+    User.create!(login: "E. Earley", email: "eric@example.com", password: "password123")
+    log_in("E. Earley")
+    logo = Rack::Test::UploadedFile.new(Rails.root.join("app/assets/images/Dice.png"), "image/png")
+    payload = logged_payload { patch "/admin/design", params: { site_design: { accent_color: "#123456", logo: logo } } }
+    assert_equal "E. Earley", payload[:user]
+    assert_equal "accent_color, logo", payload[:edit]
+
+    payload = logged_payload { patch "/admin/design", params: { site_design: { accent_color: "#123456" }, remove_images: [ "logo" ] } }
+    assert_equal "logo removed", payload[:edit]
+    payload = logged_payload { delete "/admin/design" }
+    assert_equal "reset to the defaults", payload[:edit]
+  end
+
   test "uploads must be images" do
     log_in("Matt")
     file = Rack::Test::UploadedFile.new(Rails.root.join("Rakefile"), "text/plain")
