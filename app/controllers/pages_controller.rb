@@ -24,6 +24,7 @@ class PagesController < ApplicationController
                          data: { "root" => { "props" => { "title" => title.presence || "New page", "layout" => "panel", "showTitle" => true } },
                                  "content" => [] })
     if @new_page.save
+      @edit_summary = "added the page"
       redirect_to edit_admin_page_path(@new_page.slug)
     else
       @pages = Page.for_admin
@@ -37,8 +38,10 @@ class PagesController < ApplicationController
 
   # The editor publishes with JSON: { data: <Puck data> }.
   def update
+    before = @page.data
     @page.data = params.require(:data).permit!.to_h
     if @page.save
+      @edit_summary = Page.describe_changes(before, @page.data)
       render json: { ok: true }
     else
       render json: { error: @page.errors.full_messages.to_sentence }, status: :unprocessable_entity
@@ -67,6 +70,7 @@ class PagesController < ApplicationController
   # Deletes a custom page, or puts a built-in one back to the band site's version.
   def destroy
     @page.destroy if @page.persisted?
+    @edit_summary = @page.built_in? ? "put back the built-in page" : "deleted the page"
     notice = @page.built_in? ? "Put #{@page.path} back to the built-in page." : "Deleted #{@page.path}."
     redirect_to admin_pages_path, notice: notice
   end

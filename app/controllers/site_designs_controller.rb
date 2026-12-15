@@ -9,9 +9,13 @@ class SiteDesignsController < ApplicationController
 
   def update
     @design = SiteDesign.current
-    @design.assign_attributes(design_params)
-    remove_images
+    attrs = design_params
+    @design.assign_attributes(attrs)
+    removed = remove_images
     if @design.save
+      changed = @design.saved_changes.keys - %w[id created_at updated_at] + attrs.keys.select { |name| SiteDesign::IMAGES.key?(name.to_sym) } +
+        removed.map { |name| "#{name} removed" }
+      @edit_summary = changed.uniq.join(", ").presence || "no changes"
       redirect_to edit_site_design_path, notice: "Saved the site design."
     else
       render :edit, status: :unprocessable_entity
@@ -21,6 +25,7 @@ class SiteDesignsController < ApplicationController
   # Clears every setting and upload, back to the built-in design.
   def destroy
     SiteDesign.destroy_all
+    @edit_summary = "reset to the defaults"
     redirect_to edit_site_design_path, notice: "Reset the site design to the defaults."
   end
 
@@ -42,11 +47,13 @@ class SiteDesignsController < ApplicationController
       value.to_s.gsub("\r\n", "\n").strip.casecmp?(default.to_s.strip)
     end
 
+    # Returns the names of the images it removed.
     def remove_images
-      Array(params[:remove_images]).each do |name|
-        next unless SiteDesign::IMAGES.key?(name.to_sym)
+      Array(params[:remove_images]).select do |name|
+        next false unless SiteDesign::IMAGES.key?(name.to_sym) && @design.persisted? && @design.public_send(name).attached?
 
-        @design.public_send(name).purge_later if @design.persisted?
+        @design.public_send(name).purge_later
+        true
       end
     end
 end

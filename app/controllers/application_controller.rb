@@ -17,6 +17,16 @@ class ApplicationController < ActionController::Base
   end
 
   private
+    # Lograge adds these to each request's log line (see
+    # config/environments/production.rb): who made it, when the action looked
+    # up the signed-in user, and a summary of what an admin's save changed
+    # (@edit_summary), so the logs show who edited the design and pages.
+    def append_info_to_payload(payload)
+      super
+      payload[:user] = @current_user.login if defined?(@current_user) && @current_user
+      payload[:edit] = @edit_summary if @edit_summary
+    end
+
     # Feeds the traffic dashboard (/admin/traffic) and the weekly traffic
     # report: counts successful page and feed views in TrafficCount and sends
     # the same counters to Sentry as a "Page view" log. Never lets a counting
