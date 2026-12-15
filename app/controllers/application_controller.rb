@@ -6,6 +6,10 @@ class ApplicationController < ActionController::Base
 
   after_action :count_page_view
 
+  # A page number that isn't a positive whole number (bots send things like
+  # ?page=gravitysmtp-settings) is a missing page, not a server error.
+  rescue_from WillPaginate::InvalidPage, with: :render_404
+
   helper_method :current_user_session, :current_user, :is_admin, :is_webmaster, :is_band_member, :is_team_member, :is_current_user
 
   def not_found
