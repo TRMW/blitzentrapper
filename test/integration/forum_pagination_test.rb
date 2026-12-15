@@ -22,4 +22,12 @@ class ForumPaginationTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select ".pagination .previous_page", text: "Previous"
   end
+
+  test "a page number that isn't a number is a 404, not an error" do
+    get "/", params: { page: "gravitysmtp-settings" }
+    assert_response :not_found
+
+    get "/forum/search", params: { query: "Topic", page: "0" }
+    assert_response :not_found
+  end
 end
