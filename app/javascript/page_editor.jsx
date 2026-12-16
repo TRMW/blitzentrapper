@@ -120,13 +120,17 @@ function Editor({ settings }) {
       overrides={{
         iframe: ({ children, document: doc }) => <SiteStyles document={doc} styles={settings.canvasStyles}>{children}</SiteStyles>,
         headerActions: ({ children }) => (
-          <>
+          <div className="page-editor-actions">
             {status ? <span className="page-editor-status">{status}</span> : null}
             <PreviewButton url={settings.previewUrl} />
             {children}
             <button type="button" className="page-editor-close" onClick={close}
-                    title="Close without publishing" aria-label="Close without publishing">×</button>
-          </>
+                    title="Close without publishing" aria-label="Close without publishing">
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M1 1l12 12M13 1L1 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
         )
       }}
     />

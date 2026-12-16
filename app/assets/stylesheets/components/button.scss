@@ -44,6 +44,13 @@ a.button {
     cursor: pointer;
   }
 
+  // Given class "button" (like "Start over" on /admin/pages), keep the outline
+  // but match .button's size; the 1px border makes up the last 2px of height
+  button.button {
+    padding: 0 10px;
+    line-height: $button-height - 2px;
+  }
+
   &--destructive button {
     color: $text-color;
     background-color: $error-color;
