@@ -187,7 +187,7 @@ GEM
       net-smtp
     marcel (1.2.1)
     maxmind-db (1.5.0)
-    mini_magick (5.4.0)
+    mini_magick (5.4.1)
       logger
     mini_mime (1.1.5)
     minitest (6.1.0)
@@ -390,7 +390,7 @@ DEPENDENCIES
   listen
   lograge
   maxmind-db
-  mini_magick (~> 5.0)
+  mini_magick (~> 5.4)
   minitest-mock
   pg (>= 1.6.0)
   puma

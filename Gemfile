@@ -61,7 +61,7 @@ gem "jsbundling-rails"
 # (using mini_magick here; see config.active_storage.variant_processor).
 gem "image_processing", "~> 2.3"
 # image_processing 2.x no longer depends on mini_magick itself.
-gem "mini_magick", "~> 5.0"
+gem "mini_magick", "~> 5.4"
 gem "recaptcha"
 
 # Reduces boot times through caching; required in config/boot.rb
