@@ -49,7 +49,7 @@ gem "terser"
 gem "pg", ">= 1.6.0"
 gem "authlogic"
 # json 2.10+ no longer loads ostruct (removed from default gems in Ruby 4)
-gem "json", "~> 2.21"
+gem "json", "~> 3.3"
 gem "will_paginate"
 gem "aws-sdk-s3", require: false
 gem "rails_autolink"
