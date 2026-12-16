@@ -198,11 +198,18 @@ html, body.page-editor-body { margin: 0; height: 100%; }
 .page-editor-color button:hover,
 .page-editor-image button:hover { background: var(--page-editor-yellow-soft); }
 
+/* Status, Preview, Publish and Close stay together on one line; on phones
+   Puck lets its header tools wrap, and Close used to drop onto its own line. */
+.page-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* Preview: a white nav-style button beside Publish. */
 .page-editor-preview {
   align-self: center;
   white-space: nowrap;
-  margin-right: 8px;
   padding: 6px 16px;
   border: var(--page-editor-border);
   border-radius: var(--nav-button-radius, 999px);
@@ -224,17 +231,14 @@ html, body.page-editor-body { margin: 0; height: 100%; }
   display: flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   width: 36px;
   height: 36px;
-  margin-left: 4px;
   padding: 0;
   border: solid 1px var(--header-text-color, #fff);
   border-radius: 999px;
   background: transparent;
   color: var(--header-text-color, #fff);
-  font: inherit;
-  font-size: 22px;
-  line-height: 1;
   cursor: pointer;
 }
 
