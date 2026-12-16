@@ -409,6 +409,13 @@
   text-align: right;
 
   .button, .button_to { margin: 0 0 0 6px; }
+
+  // On phones, keep the buttons their natural width (not .button's full width)
+  // and stack Start over/Delete under Edit instead of running off the page
+  @media screen and (max-width: $mobile-breakpoint) {
+    .button, .button_to { display: block; width: fit-content; margin-left: 0; }
+    .button_to { margin-top: 6px; }
+  }
 }
 
 .pages-admin__new {
