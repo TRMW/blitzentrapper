@@ -10,7 +10,21 @@ class CronMonitor
     @max_runtime = max_runtime
   end
 
+  # Railway copies the cron service into every PR preview environment, where
+  # the nightly jobs would run against the preview's copy of the database and
+  # email the admins about it. On Railway they run only in production.
+  def self.skip_reason
+    environment = ENV["RAILWAY_ENVIRONMENT_NAME"].to_s
+    "the #{environment} environment isn't production" if environment.present? && environment != "production"
+  end
+
+  # Runs the block between check-ins and returns what it returns, or a line
+  # saying why it was skipped.
   def run
+    if (reason = self.class.skip_reason)
+      return "Skipped #{@slug}: #{reason}"
+    end
+
     start
     result = yield
     finish(:ok)

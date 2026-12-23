@@ -123,7 +123,7 @@ class InternetArchive
       source: text(doc["source"]),
       lineage: text(doc["lineage"]),
       taper: text(doc["taper"]) || taper_from_creator(doc["creator"]),
-      collection: Array(doc["collection"]).join(", ").presence,
+      collection: collections(doc["collection"]),
       updated_at: parse_time(doc["oai_updatedate"])
     }
   end
@@ -133,6 +133,13 @@ class InternetArchive
   def self.taper_from_creator(value)
     creator = text(value)
     creator unless creator.nil? || creator.downcase.delete("^a-z").include?("blitzentrapper")
+  end
+
+  # The collections an item belongs to. The search API also lists every fan's
+  # favorites list ("fav-<user>") there, which changes whenever someone
+  # favorites the item without the item changing, so those are left out.
+  def self.collections(value)
+    Array(value).map(&:to_s).reject { |name| name.start_with?("fav-") }.join(", ").presence
   end
 
   # Most fields are strings, but uploaders can repeat any of them.
@@ -167,5 +174,5 @@ class InternetArchive
     times.max
   end
 
-  private_class_method :metadata, :tracks_from, :photos_from, :taper_from_creator, :get_json, :normalize, :text, :parse_date, :parse_time, :parse_length
+  private_class_method :metadata, :tracks_from, :photos_from, :taper_from_creator, :get_json, :normalize, :collections, :text, :parse_date, :parse_time, :parse_length
 end
