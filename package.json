@@ -6,7 +6,7 @@
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",
-    "@puckeditor/core": "^0.24.2",
+    "@puckeditor/core": "^0.24.3",
     "esbuild": "^0.28.2",
     "maplibre-gl": "^6.22.0",
     "react": "^19.3.1",
