@@ -722,10 +722,10 @@
     tinyglobby "^0.2.16"
     yaml "^2.9.0"
 
-"@puckeditor/core@^0.24.2":
-  version "0.24.2"
-  resolved "https://registry.yarnpkg.com/@puckeditor/core/-/core-0.24.2.tgz#d349ccb44b9b85e84bcd2cbd9bda99ecfcdc6ef9"
-  integrity sha512-ysFYLYP3hSMn2c+b6RNW1uZeQhmyMww5H3iHgwK6qO77v6vcpRdaYeW2IrP7M8d54ItJuXhqehC7f83P3pn8Gg==
+"@puckeditor/core@^0.24.3":
+  version "0.24.3"
+  resolved "https://registry.yarnpkg.com/@puckeditor/core/-/core-0.24.3.tgz#bc15165bc65eea38e2bf5c5cf339af26a1e62a5f"
+  integrity sha512-VDCzkhY36orQNbKnN6gJx8d7pLVpCQDk0PsiMggLQJ6uOPdrAv8GPZdbLod1aM1g5g/tn4PRSGBOI1E1L0B6JA==
   dependencies:
     "@dnd-kit/abstract" "0.4.0"
     "@dnd-kit/dom" "0.4.0"
@@ -763,6 +763,7 @@
     object-hash "^3.0.0"
     react-hotkeys-hook "^4.6.1"
     use-debounce "^9.0.4"
+    xss "^1.0.17"
     zustand "^5.0.3"
 
 "@radix-ui/react-arrow@1.1.20":
@@ -1518,6 +1519,11 @@ color-name@~1.1.4:
   resolved "https://registry.yarnpkg.com/color-name/-/color-name-1.1.4.tgz#c2a09a87acbde69543de6f63fa3995c826c536a2"
   integrity sha512-dOy+3AuW3a2wNbZHIuMZpTcgjGuLU/uBL/ubcZF9OXbDo8ff4O8yVp5Bf0efS8uEoYo5q4Fx7dY9OgQGXgAsQA==
 
+commander@^2.20.3:
+  version "2.20.3"
+  resolved "https://registry.yarnpkg.com/commander/-/commander-2.20.3.tgz#fd485e84c03eb4881c20722ba48035e8531aeb33"
+  integrity sha512-GpVkmM8vF2vQUkj2LvZmD35JxeJOLCwJ9cUkugyk2nuhbv3+mJvpLYYt+0+USMxE+oj+ey/lJEnhZw75x/OMcQ==
+
 concat-map@0.0.1:
   version "0.0.1"
   resolved "https://registry.yarnpkg.com/concat-map/-/concat-map-0.0.1.tgz#d8a96bd77fd68df7793a73036a3ba0d5405d477b"
@@ -1543,6 +1549,11 @@ css-box-model@^1.2.1:
   integrity sha512-a7Vr4Q/kd/aw96bnJG332W9V9LkJO69JRcaCYDUqjp6/z0w6VcZjgAcTbgFxEPfBgdnAwlh3iwu+hLopa+flJw==
   dependencies:
     tiny-invariant "^1.0.6"
+
+cssfilter@0.0.10:
+  version "0.0.10"
+  resolved "https://registry.yarnpkg.com/cssfilter/-/cssfilter-0.0.10.tgz#c6d2672632a2e5c83e013e6864a42ce8defd20ae"
+  integrity sha512-FAaLDaplstoRsDR8XGYH51znUN0UY7nMc6Z9/fvE8EXGwvJE9hu7W2vHwx1+bd6gCYnln9nLbzxFTrcO9YQDZw==
 
 data-view-buffer@^1.0.2:
   version "1.0.2"
@@ -3736,6 +3747,14 @@ ws@^8.21.0:
   version "8.23.0"
   resolved "https://registry.yarnpkg.com/ws/-/ws-8.23.0.tgz#e1af4314ad9d4cfde4684d08a9f09b322830e84e"
   integrity sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==
+
+xss@^1.0.17:
+  version "1.0.17"
+  resolved "https://registry.yarnpkg.com/xss/-/xss-1.0.17.tgz#c761ef703d9b26603d7b19898a778cbd9361059f"
+  integrity sha512-+SEr5IDSgTBnhT6bnnf0mVRHT91+HU517zkahLNhkWLz8retCgeR1YDT4OknLiExA5+chn2Wy7z3KyjvnD8A2w==
+  dependencies:
+    commander "^2.20.3"
+    cssfilter "0.0.10"
 
 yallist@^3.0.2:
   version "3.1.1"
