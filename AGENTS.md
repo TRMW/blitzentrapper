@@ -64,6 +64,7 @@ Shows come from the Bandsintown events API (`Show.get_shows`). Admins can run it
 - `BANDSINTOWN_APP_ID` must be the API key Bandsintown issued for the artist (Bandsintown for Artists > Settings > General > Get API Key). Any other value gets a 403.
 - `BANDSINTOWN_SYNC_SCHEDULE` (optional) is the crontab Sentry expects; keep it equal to the cron service's schedule.
 - Shows marked `manual` are never overwritten by the sync.
+- Railway copies the cron service into PR preview environments. `CronMonitor#run` skips both nightly tasks wherever `RAILWAY_ENVIRONMENT_NAME` is set to anything but `production`, so previews never sync or email the admins.
 - Bandsintown sends 0,0 for venues it can't place. The sync then keeps a show's existing coordinates, or looks the venue (else the city) up on OpenStreetMap Nominatim (`VenueGeocoder`, one request a second).
 - Each run imports past shows as well as upcoming ones (Bandsintown's past list goes back about a year), so shows missed while the sync was down still come in.
 
@@ -71,6 +72,7 @@ Shows come from the Bandsintown events API (`Show.get_shows`). Admins can run it
 
 Fans' live recordings (the band has allowed non-commercial taping since 2009) are in the Archive's `BlitzenTrapper` collection. `ArchiveRecording.sync!` copies that collection's metadata and each item's MP3 track list into `archive_recordings`, and matches each item to a show by date (`InternetArchive` is the API client). On show pages, matched recordings play in a "Recording" tab, the first of the setlist widget's tabs (`app/javascript/setlist/SetlistRecording.jsx`), which streams the Archive's MP3s in our own player; archive pages and the tour map get a "recording!" badge.
 
+- The sync's log line ends with `; changed: <identifiers>` when any recording changed. Fans' favorites lists (`fav-*`), which the Archive's search lists as collections, are left out of `collection`, so a favorite doesn't count as a change.
 - `bin/rails update_recordings` runs the sync (it checks in to the Sentry monitor `bandsintown-sync`, after the show sync's check-in). In production it runs after `update_shows` in the `bandsintown-sync` cron service: start command `bin/rails update_shows update_recordings`.
 - `bin/rails recordings:dry_run` prints how the matcher would sort the collection, without saving anything.
 - There's no review queue. When the sync can't place a recording (no show that day, or several it can't tell apart), or places one on a guess (a show listed twice, or a show a day away in the same city), it emails the admins (`RecordingsMailer`, to the same `ADMIN_EMAIL` as `AdminMailer`), once, on the run where that happens. A failed run emails them too.

@@ -175,6 +175,8 @@ class ArchiveRecordingTest < ActiveSupport::TestCase
                    item("bt2012", "2012-05-01"))
 
     assert_match(/3 in the collection, 1 new, 1 changed, 1 unchanged;/, summary)
+    assert_match(/; changed: bt2010\z/, summary)
+    assert_no_match(/changed:/, sync(item("bt2010", "2010-05-01", taper: "Someone New")))
   end
 
   test "keeps the old tracks when the Archive doesn't answer" do

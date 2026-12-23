@@ -19,7 +19,7 @@ class InternetArchiveTest < ActiveSupport::TestCase
   test "turns a search result into a recording's fields" do
     doc = { "identifier" => "bt2010", "title" => "Blitzen Trapper", "date" => "2010-05-01T00:00:00Z",
             "venue" => "Paradise", "coverage" => "Boston, MA", "taper" => [ "Ann", "Bob" ],
-            "collection" => [ "BlitzenTrapper", "etree" ], "oai_updatedate" => [ "2011-01-01T00:00:00Z", "2012-01-01T00:00:00Z" ] }
+            "collection" => [ "BlitzenTrapper", "etree", "fav-somefan" ], "oai_updatedate" => [ "2011-01-01T00:00:00Z", "2012-01-01T00:00:00Z" ] }
 
     fields = InternetArchive.send(:normalize, doc)
 

@@ -72,6 +72,7 @@ class ArchiveRecording < ActiveRecord::Base
     now = Time.current
     created = changed = unchanged = 0
     new_ids = []
+    changed_ids = []
     no_tracks = []
 
     items.each do |item|
@@ -90,6 +91,7 @@ class ArchiveRecording < ActiveRecord::Base
         created += 1
       elsif recording.changed?
         changed += 1
+        changed_ids << recording.identifier
       else
         unchanged += 1
       end
@@ -103,7 +105,8 @@ class ArchiveRecording < ActiveRecord::Base
     RecordingsMailer.deliver_safely { RecordingsMailer.sync_report(to_check, no_tracks) } if notify && (to_check.any? || no_tracks.any?)
 
     "Archive recordings: #{items.size} in the collection, #{created} new, #{changed} changed, #{unchanged} unchanged; " +
-      STATUSES.map { |status| "#{where(match_status: status).count} #{status}" }.join(", ")
+      STATUSES.map { |status| "#{where(match_status: status).count} #{status}" }.join(", ") +
+      (changed_ids.any? ? "; changed: #{changed_ids.join(", ")}" : "")
   end
 
   # Adds one recording an admin pasted in, such as an upload outside the
