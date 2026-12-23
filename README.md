@@ -31,7 +31,7 @@ The app runs on [Railway](https://railway.app) using [Railpack](https://railpack
 
 1. **Create a new project** on [Railway](https://railway.app) and connect this GitHub repo.
 2. Railway auto-detects the Gemfile and package.json, installs dependencies, and precompiles assets.
-3. Add a **Postgres** service from Railway's database templates. Wire the app's `DATABASE_URL` to `${{Postgres.DATABASE_PUBLIC_URL}}` (the public TCP-proxy URL — required because Railway runs the Procfile `release:` command during the Docker build, which doesn't have access to the private network).
+3. Add a **Postgres** service from Railway's database templates. Wire the app's `DATABASE_URL` to `${{Postgres.DATABASE_PUBLIC_URL}}` (the public TCP-proxy URL — required because Railway runs the Procfile `release:` command during the Docker build, which doesn't have access to the private network). Also set `DATABASE_PRIVATE_URL` to `${{Postgres.DATABASE_URL}}`: the running app connects through it over the private network, which is faster and steadier than the public proxy.
 4. In the Railway dashboard, go to **Variables** and add the following:
 
    **Required platform vars (per service):**
@@ -44,6 +44,7 @@ The app runs on [Railway](https://railway.app) using [Railpack](https://railpack
    | `NODE_ENV` | `production` |
    | `LANG` | `en_US.UTF-8` |
    | `DATABASE_URL` | `${{Postgres.DATABASE_PUBLIC_URL}}` |
+   | `DATABASE_PRIVATE_URL` | `${{Postgres.DATABASE_URL}}` |
    | `SEED_SOURCE_DATABASE_URL` | `${{shared.SEED_SOURCE_DATABASE_URL}}` |
 
    **Required secrets (copy from your previous host):**
@@ -63,7 +64,7 @@ The app runs on [Railway](https://railway.app) using [Railpack](https://railpack
 Each push to the deployed branch triggers a deploy:
 
 1. **Build** — Railpack detects Ruby + Node, runs `bundle install`, `yarn install`, `rake assets:precompile` (which also runs `yarn build` to bundle the React code with esbuild, via jsbundling-rails), and `rake db:migrate` (Railway runs the Procfile `release:` line as a build step).
-2. **Release** — `bundle exec rake db:ensure_seeded db:migrate`. In production, `db:ensure_seeded` is a no-op. In PR envs, it `pg_dump`s production and `pg_restore`s into the new PR Postgres on first deploy only.
+2. **Release** — `env DATABASE_PRIVATE_URL= bundle exec rake db:ensure_seeded db:migrate`. In production, `db:ensure_seeded` is a no-op. In PR envs, it `pg_dump`s production and `pg_restore`s into the new PR Postgres on first deploy only.
 3. **Start** — `bundle exec puma -C config/puma.rb` launches the web server.
 
 The release-phase seeding requires `pg_dump`/`pg_restore` in the deploy image; this is configured in [`railpack.json`](railpack.json) via `deploy.aptPackages`.
@@ -77,7 +78,7 @@ railway run bundle exec rake db:seed
 
 ## Database (Railway Postgres)
 
-Production uses a Railway-managed Postgres service in the `production` environment. The app expects `DATABASE_URL` to be set; when present, it overrides the default database config.
+Production uses a Railway-managed Postgres service in the `production` environment. The app expects `DATABASE_URL` to be set; when present, it overrides the default database config. When `DATABASE_PRIVATE_URL` is also set, the running app uses that instead; the release step always uses `DATABASE_URL`.
 
 ### Local development
 

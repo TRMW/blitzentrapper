@@ -20,6 +20,10 @@ production:
   database: blitzen_db_production
   pool: 5
   timeout: 5000
-  <% if ENV['DATABASE_URL'].present? %>
-  url: <%= ENV['DATABASE_URL'] %>
+  # The running app uses Railway's private network. The build can't reach it, so
+  # the Procfile's release step clears DATABASE_PRIVATE_URL and uses the public
+  # DATABASE_URL.
+  <% database_url = ENV['DATABASE_PRIVATE_URL'].presence || ENV['DATABASE_URL'].presence %>
+  <% if database_url %>
+  url: <%= database_url %>
   <% end %>
